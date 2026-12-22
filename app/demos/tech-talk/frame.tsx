@@ -51,7 +51,7 @@ export function Frame({
 
 /** CodeBlock sets its title at 0.85em, which lands under 18px. This brings it back to the code's size. */
 export function CodeTitle({ children }: { children: React.ReactNode }) {
-	return <span className="text-[1.176em]">{children}</span>;
+	return <>{children}</>;
 }
 
 /** Faint graph paper, fading out towards the bottom right. Passed to `<Slide background>`. */

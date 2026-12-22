@@ -30,15 +30,18 @@ import { cn } from "@/lib/utils"
 const tone = (token: string) =>
 	`color-mix(in oklab, var(${token}) 65%, var(--card-foreground))`
 
-const codeVars = {
-	"--code-comment": "var(--muted-foreground)",
-	"--code-punctuation": "color-mix(in oklab, var(--card-foreground) 70%, transparent)",
-	"--code-keyword": tone("--chart-1"),
-	"--code-string": tone("--chart-2"),
-	"--code-function": tone("--chart-4"),
-	"--code-number": tone("--chart-5"),
-	"--code-tag": tone("--chart-3"),
-} as React.CSSProperties
+// Each colour is a variable with its default as the fallback. Nothing is set inline,
+// so a class on the block (or any ancestor) can set the variable.
+const codeColor = {
+	comment: "var(--code-comment, var(--muted-foreground))",
+	punctuation:
+		"var(--code-punctuation, color-mix(in oklab, var(--card-foreground) 70%, transparent))",
+	keyword: `var(--code-keyword, ${tone("--chart-1")})`,
+	string: `var(--code-string, ${tone("--chart-2")})`,
+	function: `var(--code-function, ${tone("--chart-4")})`,
+	number: `var(--code-number, ${tone("--chart-5")})`,
+	tag: `var(--code-tag, ${tone("--chart-3")})`,
+}
 
 const base: React.CSSProperties = {
 	color: "inherit",
@@ -54,7 +57,7 @@ const base: React.CSSProperties = {
 	hyphens: "none",
 }
 
-const color = (name: string): React.CSSProperties => ({ color: `var(--code-${name})` })
+const color = (name: keyof typeof codeColor): React.CSSProperties => ({ color: codeColor[name] })
 
 const codeTheme: Record<string, React.CSSProperties> = {
 	'code[class*="language-"]': base,
@@ -151,7 +154,7 @@ function CodeBlock({
 				"text-[length:var(--code-block-size)] [--code-block-size:0.875rem] @3xl/slide:[--code-block-size:1rem] @5xl/slide:[--code-block-size:1.125rem]",
 				className
 			)}
-			style={{ ...codeVars, ...style }}
+			style={style}
 			{...props}
 		>
 			{title != null && (
@@ -193,7 +196,7 @@ function CodeBlock({
 					display: showLineNumbers ? undefined : "none",
 					minWidth: "2.25em",
 					paddingRight: "1em",
-					color: "var(--code-comment)",
+					color: codeColor.comment,
 					opacity: 0.7,
 					fontStyle: "normal",
 					userSelect: "none",

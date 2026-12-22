@@ -43,7 +43,7 @@ export function ReviewSlideContent() {
 			</div>
 			<HeaderWithContentContent className="grid min-h-0 grid-cols-1 items-center gap-6 @4xl/slide:grid-cols-2 @5xl/slide:gap-10">
 				<CodeBlock
-					title={<span className="text-[1.18em]">slides/pricing.tsx</span>}
+					title="slides/pricing.tsx"
 					language="diff"
 					code={diff}
 					highlightLines={[[3, 4], [6, 7]]}

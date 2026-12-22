@@ -61,7 +61,7 @@ export function ComponentSlideContent() {
 			</div>
 			<HeaderWithContentContent className="grid min-h-0 grid-cols-1 items-center gap-6 @4xl/slide:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] @5xl/slide:gap-12">
 				<CodeBlock
-					title={<span className="text-[1.18em]">slides/traction.tsx</span>}
+					title="slides/traction.tsx"
 					language="tsx"
 					code={source(size, value, trend)}
 					highlightLines={[line]}

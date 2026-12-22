@@ -42,12 +42,30 @@ function refresh(key: string, region: string) {
 
 const codeSize = "text-sm @3xl/slide:text-[0.9375rem] @[88rem]/slide:text-lg";
 
-export function FixSlide() {
-	// Step one (the <Step> below) shows the new code with the single-flight lines lit.
-	// This second step moves the highlight. A parent's steps are claimed after its
-	// children's, which is why it comes second.
+// Steps run in tree order, so this component, which sits inside the <Step>, takes its
+// turn after the Step has appeared: first the new code shows, then the highlight moves.
+function AfterCode() {
 	const second = useSlideSteps(1) > 0;
+	return (
+		<>
+			<p aria-live="polite" className={type.body}>
+				<span className="font-semibold text-primary">{second ? "Then" : "First"}</span>{" "}
+				{second
+					? "nobody waits for it: serve the old rules and refresh behind."
+					: "one rebuild per key, however many requests miss."}
+			</p>
+			<CodeBlock
+				title={<CodeTitle>{second ? "cache.ts, after: stale while revalidate" : "cache.ts, after: single-flight"}</CodeTitle>}
+				language="typescript"
+				code={after}
+				highlightLines={second ? [[4, 7]] : [[11, 18]]}
+				className={codeSize}
+			/>
+		</>
+	);
+}
 
+export function FixSlide() {
 	return (
 		<HorizontalSplit ratio={0.5} className={`items-stretch gap-6 @[88rem]/slide:gap-10 ${type.padding}`}>
 			<HorizontalSplitLeft className="flex flex-col gap-5 @xl/slide:min-h-0 @[88rem]/slide:gap-7">
@@ -63,19 +81,7 @@ export function FixSlide() {
 			</HorizontalSplitLeft>
 			<HorizontalSplitRight className="flex flex-col justify-center @xl/slide:min-h-0">
 				<Step className="flex max-h-full min-h-0 flex-col gap-4">
-					<p aria-live="polite" className={type.body}>
-						<span className="font-semibold text-primary">{second ? "Then" : "First"}</span>{" "}
-						{second
-							? "nobody waits for it: serve the old rules and refresh behind."
-							: "one rebuild per key, however many requests miss."}
-					</p>
-					<CodeBlock
-						title={<CodeTitle>{second ? "cache.ts, after: stale while revalidate" : "cache.ts, after: single-flight"}</CodeTitle>}
-						language="typescript"
-						code={after}
-						highlightLines={second ? [[4, 7]] : [[11, 18]]}
-						className={codeSize}
-					/>
+					<AfterCode />
 				</Step>
 			</HorizontalSplitRight>
 		</HorizontalSplit>
