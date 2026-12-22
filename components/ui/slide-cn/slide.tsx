@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { motion, useDragControls } from "motion/react";
+import { motion, useDragControls, useIsPresent } from "motion/react";
 import { useDeck } from "@/components/ui/slide-cn/deck";
 import { SlideFooter } from "@/components/ui/slide-cn/slide-footer";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,52 @@ import { cn } from "@/lib/utils";
  */
 
 
+// Touches that start on these are the control's own gesture, not a swipe.
+const NO_SWIPE_SELECTOR =
+	"[data-no-swipe], input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='slider'], [role='scrollbar']";
+
+type StepEntry = { id: string; count: number };
+
+const SlideStepsContext = React.createContext<{
+	entries: StepEntry[];
+	step: number;
+	register: (id: string, count: number) => void;
+	unregister: (id: string) => void;
+} | null>(null);
+
+/**
+ * useSlideSteps
+ *
+ * Claims `count` steps on the current slide and returns how many of them have been
+ * revealed so far (0 to `count`). The deck's next / previous keys walk through a slide's
+ * steps before changing slide. Several components on one slide take their turns in the
+ * order they are mounted.
+ *
+ * Outside a Slide there is nothing to step through, so it returns `count` (all revealed).
+ */
+export function useSlideSteps(count = 1) {
+	const ctx = React.useContext(SlideStepsContext);
+	const id = React.useId();
+	const register = ctx?.register;
+	const unregister = ctx?.unregister;
+
+	React.useEffect(() => {
+		if (!register || !unregister) return;
+		register(id, count);
+		return () => unregister(id);
+	}, [register, unregister, id, count]);
+
+	if (!ctx) return count;
+
+	let offset = 0;
+	for (const entry of ctx.entries) {
+		if (entry.id === id) return Math.max(0, Math.min(count, ctx.step - offset));
+		offset += entry.count;
+	}
+	// Not registered yet (first render): arriving backwards shows everything, otherwise nothing.
+	return ctx.step >= Number.MAX_SAFE_INTEGER ? count : 0;
+}
+
 type SlideProps = {
 	children: React.ReactNode;
 	background?: React.ReactNode;
@@ -42,6 +88,34 @@ type SlideProps = {
 export function Slide({ children, background, footer = <SlideFooter />, className }: SlideProps) {
 	const deck = useDeck();
 	const dragControls = useDragControls();
+
+	// Steps: components inside the slide claim them, the slide tells the deck the total.
+	const isPresent = useIsPresent();
+	const [entries, setEntries] = React.useState<StepEntry[]>([]);
+	const register = React.useCallback((id: string, count: number) => {
+		setEntries((list) => {
+			const at = list.findIndex((e) => e.id === id);
+			if (at === -1) return [...list, { id, count }];
+			if (list[at].count === count) return list;
+			return list.map((e) => (e.id === id ? { id, count } : e));
+		});
+	}, []);
+	const unregister = React.useCallback((id: string) => {
+		setEntries((list) => list.filter((e) => e.id !== id));
+	}, []);
+	const stepCount = entries.reduce((sum, e) => sum + e.count, 0);
+	const { setStepCount } = deck;
+	React.useEffect(() => {
+		if (isPresent) setStepCount(stepCount);
+	}, [isPresent, stepCount, setStepCount]);
+	// While this slide fades out the deck has already moved on. Hold the last step so
+	// revealed content does not blink away during the exit.
+	const [heldStep, setHeldStep] = React.useState(deck.step);
+	if (isPresent && heldStep !== deck.step) setHeldStep(deck.step);
+	const steps = React.useMemo(
+		() => ({ entries, step: heldStep, register, unregister }),
+		[entries, heldStep, register, unregister]
+	);
 
 	return (
 		<motion.div
@@ -70,7 +144,7 @@ export function Slide({ children, background, footer = <SlideFooter />, classNam
 				dragControls={dragControls}
 				onPointerDown={(e) => {
 					if (e.pointerType === "mouse") return;
-					if ((e.target as Element).closest("[data-no-swipe]")) return;
+					if ((e.target as Element).closest(NO_SWIPE_SELECTOR)) return;
 					dragControls.start(e);
 				}}
 				dragConstraints={{ left: 0, right: 0 }}
@@ -99,9 +173,10 @@ export function Slide({ children, background, footer = <SlideFooter />, classNam
 					}
 				}}
 			>
+				<SlideStepsContext.Provider value={steps}>
 				<div className="h-full w-full flex flex-col">
 					{/* Slide content is a container, so components size to the slide, not the window */}
-					<div data-slot="slide-content" className={cn("@container/slide flex-1 min-h-0", className)}>
+					<div data-slot="slide-content" className={cn("@container/slide flex-1 md:min-h-0 md:overflow-y-auto", className)}>
 						{children}
 					</div>
 
@@ -111,6 +186,7 @@ export function Slide({ children, background, footer = <SlideFooter />, classNam
 						</div>
 					)}
 				</div>
+				</SlideStepsContext.Provider>
 			</motion.div>
 		</motion.div>
 	);

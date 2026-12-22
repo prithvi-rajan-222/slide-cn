@@ -90,7 +90,8 @@ function SlideImageCaption({ className, ...props }: React.ComponentProps<"figcap
 		<figcaption
 			data-slot="slide-image-caption"
 			className={cn(
-				"text-center text-sm text-muted-foreground @3xl/slide:text-base",
+				"text-center text-[length:var(--slide-image-caption-size)] leading-normal text-muted-foreground",
+				"[--slide-image-caption-size:0.875rem] @3xl/slide:[--slide-image-caption-size:1rem] @5xl/slide:[--slide-image-caption-size:1.25rem]",
 				className
 			)}
 			{...props}

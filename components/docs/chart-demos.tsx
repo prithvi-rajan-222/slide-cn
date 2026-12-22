@@ -29,6 +29,7 @@ import {
 	SlideChartCaption,
 	SlideChartContent,
 	SlideChartDescription,
+	SlideChartHeader,
 	SlideChartTitle,
 } from "@/components/ui/slide-cn/slide-chart";
 
@@ -51,8 +52,10 @@ const revenueConfig = {
 export function ChartBarDemo() {
 	return (
 		<SlideChart>
-			<SlideChartTitle>Enterprise nearly caught self-serve in Q4</SlideChartTitle>
-			<SlideChartDescription>New revenue by quarter, $k</SlideChartDescription>
+			<SlideChartHeader>
+				<SlideChartTitle>Enterprise nearly caught self-serve in Q4</SlideChartTitle>
+				<SlideChartDescription>New revenue by quarter, $k</SlideChartDescription>
+			</SlideChartHeader>
 			<SlideChartContent config={revenueConfig}>
 				<BarChart accessibilityLayer data={revenue}>
 					<CartesianGrid vertical={false} />
@@ -228,8 +231,10 @@ export function ChartEmphasisBarDemo({ highlight = "APAC" }: { highlight?: strin
 
 	return (
 		<SlideChart>
-			<SlideChartTitle>APAC grew almost three times faster than anywhere else</SlideChartTitle>
-			<SlideChartDescription>Revenue growth, year on year</SlideChartDescription>
+			<SlideChartHeader>
+				<SlideChartTitle>APAC grew almost three times faster than anywhere else</SlideChartTitle>
+				<SlideChartDescription>Revenue growth, year on year</SlideChartDescription>
+			</SlideChartHeader>
 			<SlideChartContent config={regionsConfig}>
 				<BarChart accessibilityLayer data={rows} margin={{ top: 32 }} barCategoryGap="22%">
 					<XAxis dataKey="region" tickLine={false} axisLine={false} tickMargin={8} />
@@ -271,8 +276,10 @@ const retentionConfig = {
 export function ChartEmphasisLineDemo() {
 	return (
 		<SlideChart>
-			<SlideChartTitle>We keep three in four users. Nobody else keeps half.</SlideChartTitle>
-			<SlideChartDescription>Six month retention, %</SlideChartDescription>
+			<SlideChartHeader>
+				<SlideChartTitle>We keep three in four users. Nobody else keeps half.</SlideChartTitle>
+				<SlideChartDescription>Six month retention, %</SlideChartDescription>
+			</SlideChartHeader>
 			<SlideChartContent config={retentionConfig}>
 				<LineChart accessibilityLayer data={retention} margin={{ left: 8, right: 56, top: 8 }}>
 					<CartesianGrid vertical={false} />
@@ -292,6 +299,76 @@ export function ChartEmphasisLineDemo() {
 							formatter={(value: unknown) => (value === 76 ? "76%" : "")}
 						/>
 					</Line>
+				</LineChart>
+			</SlideChartContent>
+		</SlideChart>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Five series, to check a palette                                            */
+/* -------------------------------------------------------------------------- */
+
+const channels = [
+	{ month: "Jan", search: 42, social: 30, email: 22, referral: 14, direct: 9 },
+	{ month: "Feb", search: 48, social: 28, email: 25, referral: 17, direct: 12 },
+	{ month: "Mar", search: 45, social: 36, email: 21, referral: 24, direct: 11 },
+	{ month: "Apr", search: 56, social: 33, email: 29, referral: 22, direct: 16 },
+	{ month: "May", search: 61, social: 41, email: 27, referral: 31, direct: 15 },
+	{ month: "Jun", search: 70, social: 39, email: 34, referral: 30, direct: 21 },
+];
+
+const channelsConfig = {
+	search: { label: "Search", color: "var(--chart-1)" },
+	social: { label: "Social", color: "var(--chart-2)" },
+	email: { label: "Email", color: "var(--chart-3)" },
+	referral: { label: "Referral", color: "var(--chart-4)" },
+	direct: { label: "Direct", color: "var(--chart-5)" },
+} satisfies ChartConfig;
+
+const channelKeys = ["search", "social", "email", "referral", "direct"] as const;
+
+export function ChartFiveSeriesBarDemo() {
+	return (
+		<SlideChart>
+			<SlideChartTitle>Signups by channel, last three months</SlideChartTitle>
+			<SlideChartContent config={channelsConfig}>
+				<BarChart accessibilityLayer data={channels.slice(3)}>
+					<CartesianGrid vertical={false} />
+					<XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+					<YAxis tickLine={false} axisLine={false} width="auto" />
+					<ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+					<ChartLegend itemSorter={null} content={<ChartLegendContent />} />
+					{channelKeys.map((key) => (
+						<Bar key={key} dataKey={key} fill={`var(--color-${key})`} radius={4} />
+					))}
+				</BarChart>
+			</SlideChartContent>
+		</SlideChart>
+	);
+}
+
+export function ChartFiveSeriesLineDemo() {
+	return (
+		<SlideChart>
+			<SlideChartTitle>Signups by channel, six months</SlideChartTitle>
+			<SlideChartContent config={channelsConfig}>
+				<LineChart accessibilityLayer data={channels} margin={{ left: 8, right: 16, top: 8 }}>
+					<CartesianGrid vertical={false} />
+					<XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+					<YAxis tickLine={false} axisLine={false} width="auto" />
+					<ChartTooltip content={<ChartTooltipContent />} />
+					<ChartLegend itemSorter={null} content={<ChartLegendContent />} />
+					{channelKeys.map((key) => (
+						<Line
+							key={key}
+							dataKey={key}
+							type="monotone"
+							stroke={`var(--color-${key})`}
+							strokeWidth={3}
+							dot={false}
+						/>
+					))}
 				</LineChart>
 			</SlideChartContent>
 		</SlideChart>

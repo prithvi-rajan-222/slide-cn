@@ -7,7 +7,7 @@ A background is a component you pass to the `background` prop of `<Slide>`. It i
 
 ```tsx
 <Slide background={<MeshGradient />}>
-  {/* slide content */}
+  ...
 </Slide>
 ```
 
@@ -36,9 +36,22 @@ Backgrounds render their children on top of themselves, so you combine them by n
     </LinearGradient>
   }
 >
-  {/* slide content */}
+  ...
 </Slide>
 ```
+
+## Using a background outside a slide
+
+A background fills its parent (`size-full`). It does not position itself, because `Slide` already provides the layer. If you put one behind other content yourself, position it with a class:
+
+```tsx
+<div className="relative h-72">
+  <RadialGradient className="absolute inset-0" />
+  <div className="relative">Content on top</div>
+</div>
+```
+
+Earlier versions of `LinearGradient` and `RadialGradient` were `absolute inset-0` on their own. If you used one outside `<Slide background>`, add `className="absolute inset-0"` as above.
 
 ## Your own background
 

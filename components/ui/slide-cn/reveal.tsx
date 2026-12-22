@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { motion, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -21,6 +20,9 @@ import { cn } from "@/lib/utils"
  * - While hidden, the children are `inert` and out of the accessibility tree
  * - Flips about the longer axis of the content; fades instead under reduced motion
  * - Not a security feature: the hidden content is in the DOM
+ *
+ * The flip and the reduced-motion fade are both plain CSS (`motion-reduce:`), so the
+ * server render and the first client render always agree.
  */
 
 type RevealProps = Omit<React.ComponentProps<"div">, "onClick"> & {
@@ -42,21 +44,22 @@ function Reveal({
 	...props
 }: RevealProps) {
 	const [revealed, setRevealed] = React.useState(defaultRevealed)
-	// "X" flips top to bottom (wide content), "Y" flips left to right (tall content).
-	const [axis, setAxis] = React.useState<"X" | "Y">("X")
+	// "x" flips top to bottom (wide content), "y" flips left to right (tall content).
+	const [axis, setAxis] = React.useState<"x" | "y">("x")
 	const contentRef = React.useRef<HTMLDivElement>(null)
-	const reduceMotion = useReducedMotion()
 
+	// Follow the content's shape while hidden. Once revealed the axis is locked, so a
+	// later resize cannot send the open content tumbling.
 	React.useEffect(() => {
 		const node = contentRef.current
-		if (!node) return
+		if (!node || revealed) return
 		const observer = new ResizeObserver(([entry]) => {
 			const { width, height } = entry.contentRect
-			setAxis(width >= height ? "X" : "Y")
+			setAxis(width >= height ? "x" : "y")
 		})
 		observer.observe(node)
 		return () => observer.disconnect()
-	}, [])
+	}, [revealed])
 
 	// The cover becomes inert once revealed. If it had focus, hand focus to the
 	// content so it stays inside the slide and the deck keeps receiving arrow keys.
@@ -75,35 +78,25 @@ function Reveal({
 		onReveal?.()
 	}
 
-	const turn = revealed ? 180 : 0
-	const faceTransform = reduceMotion
-		? undefined
-		: axis === "X"
-			? "rotateX(180deg)"
-			: "rotateY(180deg)"
-
 	return (
 		<div
 			data-slot="reveal"
 			data-state={revealed ? "revealed" : "hidden"}
-			className={cn("min-w-0", className)}
+			data-axis={axis}
+			className={cn("group/reveal min-w-0", className)}
 			style={{ perspective: "1200px", ...style }}
 			{...props}
 		>
-			<motion.div
-				className="relative h-full"
-				style={{ transformStyle: "preserve-3d" }}
-				initial={false}
-				animate={
-					reduceMotion
-						? { rotateX: 0, rotateY: 0 }
-						: axis === "X"
-							? { rotateX: turn, rotateY: 0 }
-							: { rotateY: turn, rotateX: 0 }
-				}
-				transition={{ duration: 0.6, ease: "easeInOut" }}
+			<div
+				data-slot="reveal-flipper"
+				className={cn(
+					"relative h-full transition-transform duration-[600ms] ease-in-out [transform-style:preserve-3d]",
+					"group-data-[state=revealed]/reveal:group-data-[axis=x]/reveal:[transform:rotateX(180deg)]",
+					"group-data-[state=revealed]/reveal:group-data-[axis=y]/reveal:[transform:rotateY(180deg)]",
+					"motion-reduce:[transform:none]! motion-reduce:transition-none"
+				)}
 			>
-				{/* Cover: absolute against the wrapper so the content sets the size */}
+				{/* Cover: absolute against the flipper so the content sets the size */}
 				<button
 					type="button"
 					data-slot="reveal-cover"
@@ -111,12 +104,12 @@ function Reveal({
 					inert={revealed}
 					aria-expanded={revealed}
 					className={cn(
-						"absolute inset-0 flex cursor-pointer items-center justify-center rounded-md border border-dashed border-foreground/20 bg-muted/40 px-4 text-sm font-medium text-foreground/70 outline-none backdrop-blur-sm select-none @3xl/slide:text-base",
+						"absolute inset-0 flex cursor-pointer items-center justify-center rounded-md border border-dashed border-foreground/20 bg-muted/40 px-4 font-medium text-foreground/70 outline-none backdrop-blur-sm select-none [backface-visibility:hidden]",
+						// The size steps through a CSS variable, so it can be overridden from a parent.
+						"text-[length:var(--reveal-label-size)] [--reveal-label-size:0.875rem] @3xl/slide:[--reveal-label-size:1rem] @5xl/slide:[--reveal-label-size:1.25rem]",
 						"focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-						reduceMotion && "transition-opacity duration-300",
-						reduceMotion && revealed && "opacity-0"
+						"motion-reduce:transition-opacity motion-reduce:duration-300 motion-reduce:group-data-[state=revealed]/reveal:opacity-0"
 					)}
-					style={{ backfaceVisibility: "hidden" }}
 				>
 					{label}
 				</button>
@@ -128,15 +121,15 @@ function Reveal({
 					tabIndex={-1}
 					inert={!revealed}
 					className={cn(
-						"h-full w-full outline-none",
-						reduceMotion && "transition-opacity duration-300",
-						reduceMotion && !revealed && "opacity-0"
+						"h-full w-full outline-none [backface-visibility:hidden]",
+						"group-data-[axis=x]/reveal:[transform:rotateX(180deg)] group-data-[axis=y]/reveal:[transform:rotateY(180deg)]",
+						"motion-reduce:[transform:none]! motion-reduce:transition-opacity motion-reduce:duration-300",
+						"motion-reduce:opacity-0 motion-reduce:group-data-[state=revealed]/reveal:opacity-100"
 					)}
-					style={{ backfaceVisibility: "hidden", transform: faceTransform }}
 				>
 					{children}
 				</div>
-			</motion.div>
+			</div>
 		</div>
 	)
 }

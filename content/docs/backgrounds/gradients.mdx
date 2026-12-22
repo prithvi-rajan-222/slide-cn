@@ -41,7 +41,7 @@ Renders a diagonal gradient from top-left to bottom-right.
 import { LinearGradient } from "@/components/ui/slide-cn/backgrounds/gradients/linear";
 
 <Slide background={<LinearGradient />}>
-  {/* slide content */}
+  ...
 </Slide>
 ```
 
@@ -61,7 +61,7 @@ Without a theme, or to give one slide its own colours, pass the CSS variables wi
     />
   }
 >
-  {/* slide content */}
+  ...
 </Slide>
 ```
 
@@ -84,7 +84,7 @@ Renders an elliptical gradient from the centre outward.
 import { RadialGradient } from "@/components/ui/slide-cn/backgrounds/gradients/radial";
 
 <Slide background={<RadialGradient />}>
-  {/* slide content */}
+  ...
 </Slide>
 ```
 
@@ -102,7 +102,7 @@ import { RadialGradient } from "@/components/ui/slide-cn/backgrounds/gradients/r
     />
   }
 >
-  {/* slide content */}
+  ...
 </Slide>
 ```
 
@@ -121,7 +121,7 @@ import { DotPattern } from "@/components/ui/slide-cn/backgrounds/patterns/dots";
     </LinearGradient>
   }
 >
-  {/* slide content */}
+  ...
 </Slide>
 ```
 
@@ -132,6 +132,8 @@ Installing a theme defines `--background`, `--background-2` and `--background-3`
 ## Reference
 
 Both components render a `div` that fills the layer `Slide` provides, and accept every `div` prop.
+
+They used to be `absolute inset-0` on their own and are now `size-full`. Inside `<Slide background>` nothing changes. If you render one anywhere else, behind other content, add `className="absolute inset-0"`.
 
 <TypeTable
   type={{

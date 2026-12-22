@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import registry from "@/registry.json";
 import { Boxes, Cloud, Database, GitBranch, Layers, Zap } from "lucide-react";
 
 import { Deck } from "@/components/ui/slide-cn/deck";
@@ -110,6 +111,35 @@ function Vertex() {
 	return <img src={VERTEX_SRC} alt="Vertex" />;
 }
 
+type RegistryTheme = {
+	name: string;
+	cssVars?: { theme?: object; light?: object; dark?: object };
+};
+
+/** A panel painted in one registry theme, the way `ThemePicker` previews them. */
+function ThemePanel({
+	theme,
+	mode,
+	children,
+}: {
+	theme: string;
+	mode: "light" | "dark";
+	children: React.ReactNode;
+}) {
+	const item = (registry.items as RegistryTheme[]).find((t) => t.name === theme);
+	return (
+		<div
+			className="flex min-w-0 flex-col justify-center gap-6 rounded-xl border bg-background p-6 text-foreground"
+			style={{ ...item?.cssVars?.theme, ...item?.cssVars?.[mode] } as React.CSSProperties}
+		>
+			<p className="text-lg text-muted-foreground @5xl/slide:text-xl">
+				{theme} / {mode}
+			</p>
+			{children}
+		</div>
+	);
+}
+
 function Logos() {
 	return (
 		<>
@@ -197,12 +227,12 @@ export default function LogoCloudPreview() {
 				{/* 3. Marquee */}
 				<Slide>
 					<div className="flex h-full flex-col items-center justify-center gap-16 p-6 @3xl/slide:p-16">
-						<LogoCloud tone="muted" size="lg">
+						<LogoCloud tone="mono" size="lg" className="text-muted-foreground">
 							<LogoCloudTitle>4,000 companies ship with Northwind</LogoCloudTitle>
 							<LogoCloudMarquee>
 								<Logos />
 							</LogoCloudMarquee>
-							<LogoCloudMarquee reverse duration={45}>
+							<LogoCloudMarquee duration={45} className="*:[animation-direction:reverse]">
 								<Stack />
 								<Stack />
 							</LogoCloudMarquee>
@@ -254,10 +284,10 @@ export default function LogoCloudPreview() {
 						<Card>
 							<CardHeader>
 								<CardTitle>Backed by</CardTitle>
-								<CardDescription>Three logos, one row, muted</CardDescription>
+								<CardDescription>Three logos, mono with text-muted-foreground</CardDescription>
 							</CardHeader>
 							<CardContent>
-								<LogoCloud size="sm" tone="muted">
+								<LogoCloud size="sm" tone="mono" className="text-muted-foreground">
 									<LogoCloudList>
 										<LogoCloudItem>
 											<Halcyon />
@@ -298,6 +328,99 @@ export default function LogoCloudPreview() {
 								</LogoCloud>
 							</CardContent>
 						</Card>
+					</div>
+				</Slide>
+				{/* 6. Other themes. The image logo (vertex) is recoloured from the theme, not from .dark */}
+				<Slide>
+					<div className="grid h-full content-center gap-6 p-6 @3xl/slide:grid-cols-2 @3xl/slide:p-12">
+						<ThemePanel theme="sky-theme" mode="light">
+							<LogoCloud tone="mono">
+								<LogoCloudList>
+									<Logos />
+								</LogoCloudList>
+							</LogoCloud>
+						</ThemePanel>
+						<ThemePanel theme="rose-theme" mode="dark">
+							<LogoCloud tone="mono">
+								<LogoCloudList>
+									<Logos />
+								</LogoCloudList>
+							</LogoCloud>
+						</ThemePanel>
+					</div>
+				</Slide>
+
+				{/* 7. Awkward parents: shrink-to-fit, auto grid column, centred column, long names */}
+				<Slide>
+					<div className="flex h-full flex-col justify-center gap-8 p-6 @3xl/slide:p-12">
+						<div data-test="w-fit" className="w-fit rounded-lg border p-4">
+							<LogoCloud size="sm">
+								<LogoCloudList>
+									<Stack />
+								</LogoCloudList>
+							</LogoCloud>
+						</div>
+						<div className="flex gap-6">
+							<div data-test="flex-row" className="rounded-lg border p-4">
+								<LogoCloud size="sm">
+									<LogoCloudList>
+										<LogoCloudItem>
+											<Halcyon />
+										</LogoCloudItem>
+										<LogoCloudItem>
+											<Quanta />
+										</LogoCloudItem>
+									</LogoCloudList>
+								</LogoCloud>
+							</div>
+							<div className="grid min-w-0 flex-1 grid-cols-[auto_1fr] items-center gap-6">
+								<div data-test="grid-auto" className="rounded-lg border p-4">
+									<LogoCloud size="sm">
+										<LogoCloudMarquee>
+											<LogoCloudItem>
+												<Meridian />
+											</LogoCloudItem>
+											<LogoCloudItem>
+												<Northwind />
+											</LogoCloudItem>
+										</LogoCloudMarquee>
+									</LogoCloud>
+								</div>
+								<p className="text-lg text-muted-foreground @5xl/slide:text-xl">
+									w-fit, a flex row child and an auto grid column: the cloud keeps its width.
+								</p>
+							</div>
+						</div>
+						<div className="flex flex-col items-center">
+							<div data-test="items-center">
+								<LogoCloud size="sm">
+									<LogoCloudTitle>Centred column</LogoCloudTitle>
+									<LogoCloudList>
+										<LogoCloudItem>
+											<Halcyon />
+										</LogoCloudItem>
+										<LogoCloudItem>
+											<Quanta />
+										</LogoCloudItem>
+										<LogoCloudItem>
+											<Meridian />
+										</LogoCloudItem>
+									</LogoCloudList>
+								</LogoCloud>
+							</div>
+						</div>
+						<div data-test="narrow" className="w-72 rounded-lg border p-4 @3xl/slide:w-96">
+							<LogoCloud size="sm">
+								<LogoCloudList>
+									<LogoCloudItem>
+										<Database aria-hidden /> Managed Postgres Enterprise
+									</LogoCloudItem>
+									<LogoCloudItem>
+										<Cloud aria-hidden /> Workers for Platforms
+									</LogoCloudItem>
+								</LogoCloudList>
+							</LogoCloud>
+						</div>
 					</div>
 				</Slide>
 			</Deck>

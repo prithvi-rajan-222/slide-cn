@@ -80,7 +80,10 @@ export const existingSlides = [
 					Uses the destructive token.
 				</Callout>
 				<Callout icon={<Sparkles />} title="Custom icon" />
-				<Callout icon={null}>No icon and no title, just a sentence of body copy.</Callout>
+				<Callout icon={null}>
+					Mixed inline content flows as one sentence: <strong>bold</strong>, <code>code</code>{" "}
+					and a <a className="underline" href="#inline">link</a>.
+				</Callout>
 			</HeaderWithContentContent>
 		</HeaderWithContent>
 	</Slide>,
@@ -229,7 +232,67 @@ export const existingSlides = [
 		</HorizontalSplit>
 	</Slide>,
 
-	// 9. CodeBlock, minimal
+	// 9. Class overrides win at every slide size
+	<Slide key="overrides">
+		<HeaderWithContent className="p-16">
+			<HeaderWithContentHeader className="text-7xl">text-7xl heading, p-16 padding</HeaderWithContentHeader>
+			<HeaderWithContentContent className="flex flex-col gap-4 text-sm">
+				<p>Content with text-sm. Each size below is a plain className on the component.</p>
+				<TitleSlideSubHeading className="text-sm">TitleSlideSubHeading with text-sm</TitleSlideSubHeading>
+				<Callout className="text-sm" title="Callout with text-sm">
+					Padding and icon scale with it.
+				</Callout>
+				<CodeBlock className="text-xs" language="tsx" code={`const size = "text-xs"`} />
+			</HeaderWithContentContent>
+		</HeaderWithContent>
+	</Slide>,
+
+	// 10. Long code scrolls inside the block; a long line scrolls sideways with the highlight
+	<Slide key="code-long">
+		<div className="grid h-full grid-cols-1 gap-6 p-6 @3xl/slide:grid-cols-2 @3xl/slide:p-10">
+			<div className="flex min-h-0 items-center">
+				<CodeBlock
+					title="forty-lines.ts"
+					language="typescript"
+					code={Array.from({ length: 40 }, (_, i) => `export const step${i + 1} = run(${i + 1})`).join("\n")}
+				/>
+			</div>
+			<div className="flex min-h-0 items-center">
+				<CodeBlock
+					title="long-line.ts"
+					language="typescript"
+					highlightLines={[2]}
+					code={`const short = 1\nconst long = [${Array.from({ length: 40 }, (_, i) => `"value-${i}"`).join(", ")}]\nconst after = 2`}
+				/>
+			</div>
+		</div>
+	</Slide>,
+
+	// 11. Timeline edge cases: wrapping labels, missing labels, a w-fit parent
+	<Slide key="timeline-edge">
+		<div className="flex min-h-full flex-col justify-center gap-10 p-6 @3xl/slide:p-10">
+			<Timeline>
+				<TimelineItem label="A label long enough to wrap onto a second line here">
+					Markers stay on one line.
+				</TimelineItem>
+				<TimelineItem label="Short">Next to a wrapping label.</TimelineItem>
+				<TimelineItem>No label at all.</TimelineItem>
+				<TimelineItem label="Last" />
+			</Timeline>
+			<div className="flex items-start gap-10">
+				<div data-test="fit" className="w-fit rounded-lg border p-4">
+					<Timeline orientation="vertical">
+						<TimelineItem label="In a w-fit parent">Does not collapse.</TimelineItem>
+						<TimelineItem>No label: content lines up with the dot.</TimelineItem>
+						<TimelineItem label="Done" />
+					</Timeline>
+				</div>
+				<p className="text-muted-foreground">The box on the left is w-fit.</p>
+			</div>
+		</div>
+	</Slide>,
+
+	// 12. CodeBlock, minimal
 	<Slide key="code-min">
 		<div className="flex h-full flex-col items-center justify-center gap-6 p-6 @3xl/slide:p-10">
 			<CodeBlock language="bash" showLineNumbers={false} code="pnpm dlx shadcn@latest add @slide-cn/slide-cn-default" className="max-w-3xl" />

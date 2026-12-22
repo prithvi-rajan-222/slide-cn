@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Deck } from "@/components/ui/slide-cn/deck";
 import { Slide } from "@/components/ui/slide-cn/slide";
 import { HorizontalSplit } from "@/components/ui/slide-cn/horizontal-split";
-import { Whiteboard } from "@/components/ui/slide-cn/whiteboard";
+import { Whiteboard, preloadWhiteboard } from "@/components/ui/slide-cn/whiteboard";
 import { sampleScene } from "@/components/docs/diagram-demos";
 
 function Heading({ children }: { children: React.ReactNode }) {
@@ -22,6 +22,9 @@ function Lede({ children }: { children: React.ReactNode }) {
 }
 
 export default function WhiteboardPreview() {
+	// Fetch Excalidraw as the deck opens, so the live slides do not wait for it.
+	React.useEffect(() => preloadWhiteboard(), []);
+
 	return (
 		<div className="fixed inset-0">
 			<Deck>
@@ -66,7 +69,7 @@ export default function WhiteboardPreview() {
 						<div className="flex flex-col gap-2">
 							<Heading>Draw on it, live</Heading>
 							<Lede>
-								The full editor. What you draw is still here when you come back to this slide.
+								The full editor. What you draw is still here when you come back. Esc or Done hands the keys back to the deck.
 							</Lede>
 						</div>
 						<Whiteboard

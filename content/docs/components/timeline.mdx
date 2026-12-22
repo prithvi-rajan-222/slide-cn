@@ -100,9 +100,11 @@ Add `align="center"` to alternate items on either side of the line:
 
 ## Composition
 
-- **Responsive by itself.** A horizontal timeline stacks when it is narrower than 42rem, wherever it is. You do not need a separate mobile version.
+- **Responsive by itself.** A horizontal timeline stacks when it is narrower than 36rem, wherever it is. You do not need a separate mobile version.
 - **Items are independent.** They take no props from the parent, so you can `map` over data, wrap an item in your own component, or render items conditionally.
-- **Inside a split or a card** it works without changes. Give the parent a width and the timeline fills it.
+- **Inside a split or a card** it works without changes. Give the parent a width and the timeline fills it. In a parent with no width of its own (`w-fit`, an `auto` grid column) it is at least 14rem wide.
+- **Labels can wrap.** In a row, all labels share one line of the grid, so the markers stay level.
+- **Text size** follows the slide. A size class on `Timeline` (for example `className="text-sm"`) replaces it at every slide size.
 
 ```tsx
 <HorizontalSplit ratio={0.4}>
@@ -131,7 +133,7 @@ Add `align="center"` to alternate items on either side of the line:
   type={{
     orientation: {
       type: '"horizontal" | "vertical"',
-      description: "Layout direction. A horizontal timeline stacks when it is narrower than 42rem.",
+      description: "Layout direction. A horizontal timeline stacks when it is narrower than 36rem.",
       default: '"horizontal"'
     },
     align: {

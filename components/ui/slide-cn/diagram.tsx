@@ -1,13 +1,16 @@
 "use client";
 
 import * as React from "react";
+// Imported statically on purpose: about 51 KB gzip, and it lets the server render the
+// figure, its label, its size and the node text instead of an empty box.
 import {
+	BaseEdge,
 	Handle,
 	MarkerType,
 	Position,
 	ReactFlow,
 	type Edge,
-	type FitViewOptions,
+	type EdgeProps,
 	type Node,
 	type NodeProps,
 	type ReactFlowInstance,
@@ -16,6 +19,7 @@ import "@xyflow/react/dist/base.css";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { useSlideSteps } from "@/components/ui/slide-cn/slide";
 
 /**
  * Diagram
@@ -24,10 +28,13 @@ import { cn } from "@/lib/utils";
  * A thin adapter over React Flow (`@xyflow/react`) that:
  * - lays nodes out on a column/row grid, so there is no pixel maths. Columns are
  *   worked out from the edges when you leave them off
- * - fits the diagram to whatever space the slide gives it, and refits on resize
+ * - scales the diagram to fill the space the slide gives it, and refits on resize
  * - takes every colour from the theme tokens
- * - is static by default (no pan, zoom or drag) so it behaves like a picture
- * - can be built up or walked through step by step with `step`
+ * - is a picture by default: nothing can be dragged, selected or focused
+ * - builds up, or walks through, step by step with the deck's own next / previous keys
+ *
+ * Size limit: text stays readable from the back of a room up to 4 columns by 4 rows
+ * on a full slide (2 columns in half a split). Past that it warns in development.
  *
  * It does not wrap React Flow's API. For draggable editors, custom node types or
  * minimaps, use `<ReactFlow>` directly.
@@ -35,7 +42,7 @@ import { cn } from "@/lib/utils";
  * Usage:
  * ```tsx
  * <Diagram
- * 	aria-label="Request path"
+ * 	aria-label="Web app calls the API, which reads from Postgres"
  * 	nodes={[
  * 		{ id: "web", title: "Web app" },
  * 		{ id: "api", title: "API" },
@@ -80,49 +87,50 @@ type DiagramEdge = {
 type DiagramProps = Omit<React.ComponentProps<"div">, "children"> & {
 	nodes: DiagramNode[];
 	edges?: DiagramEdge[];
-	/** Direction of flow. By default it runs left to right and turns top to bottom when the space is narrow. */
+	/** Direction of flow. By default it runs left to right and turns top to bottom when that reads larger. */
 	orientation?: "horizontal" | "vertical";
-	/** Current step (controlled). Leave it off and the diagram keeps its own step. */
-	step?: number;
-	defaultStep?: number;
-	onStepChange?: (step: number) => void;
 	/**
 	 * "build": nodes and edges appear at their `step`.
 	 * "spotlight": everything is visible and each step highlights its nodes and edges.
 	 */
 	stepMode?: "build" | "spotlight";
-	/** Let the audience pan and zoom. Off by default so the diagram behaves like a picture. */
+	/**
+	 * Drive the step yourself. Leave it off and the deck does it: the next and previous
+	 * keys walk through the diagram's steps before changing slide.
+	 */
+	step?: number;
+	/** Let the presenter pan and zoom, for a system map too big to read at once. */
 	interactive?: boolean;
-	/** Take keyboard focus when the slide appears, so the arrow keys step through the diagram first. */
-	autoFocus?: boolean;
 };
+
+// Flow units. At zoom 1 a title is 20px and a description or label 18px, and four
+// columns are about as wide as a full slide, so smaller diagrams zoom in past that.
+const NODE_WIDTH = 228;
+const NODE_HEIGHT = 80;
+const COLUMN_GAP = NODE_WIDTH + 120;
+const ROW_GAP = NODE_HEIGHT + 44;
+const VERTICAL_COLUMN_GAP = NODE_HEIGHT + 84;
+const VERTICAL_ROW_GAP = NODE_WIDTH + 28;
+// Skip and back edges travel in a lane outside the rows they would otherwise cross.
+const LANE_GAP = 40;
+const LANE_STEP = 18;
+const MARGIN = 10;
+const MAX_ZOOM = 2;
+const MAX_COLUMNS = 4;
+const MAX_ROWS = 4;
+const ATTRIBUTION_ROOM = 20;
+const NODE_ORIGIN: [number, number] = [0.5, 0.5];
+// React Flow asks projects without a Pro subscription to keep its attribution, so it stays.
+const PRO_OPTIONS = { hideAttribution: false };
+const DEV = process.env.NODE_ENV !== "production";
 
 type ItemState = "hidden" | "dim" | "shown" | "active";
 
-type FlowNodeData = {
-	node: DiagramNode;
-	state: ItemState;
-};
-type FlowNode = Node<FlowNodeData, "diagram">;
-
-const COLUMN_GAP = 300;
-const ROW_GAP = 124;
-const NODE_WIDTH = 208;
-const NODE_HEIGHT = 68;
-const VERTICAL_COLUMN_GAP = 148;
-const VERTICAL_ROW_GAP = 236;
-// Room at the bottom keeps the React Flow attribution clear of the last row.
-const ATTRIBUTION_ROOM = 22;
-const FIT_VIEW: FitViewOptions<FlowNode> = {
-	padding: { x: "6px", top: "6px", bottom: `${ATTRIBUTION_ROOM}px` },
-	minZoom: 0.05,
-	maxZoom: 4,
-};
-const NODE_ORIGIN: [number, number] = [0.5, 0.5];
-const PRO_OPTIONS = { hideAttribution: false };
+type FlowNode = Node<{ node: DiagramNode; state: ItemState }, "diagram">;
+type LaneEdge = Edge<{ lane: number; vertical: boolean }, "lane">;
 
 const diagramNodeVariants = cva(
-	"flex w-52 items-center gap-3 rounded-xl border px-4 py-3 text-left shadow-sm transition-[opacity,box-shadow,border-color] duration-500 motion-reduce:transition-none data-[state=active]:border-primary data-[state=active]:ring-2 data-[state=active]:ring-primary/40 data-[state=dim]:opacity-35 data-[state=hidden]:opacity-0",
+	"flex w-[228px] items-center gap-3 rounded-xl border px-4 py-3.5 text-left shadow-sm transition-[opacity,visibility,box-shadow,border-color] duration-500 motion-reduce:transition-none data-[state=active]:border-primary data-[state=active]:ring-[3px] data-[state=active]:ring-primary/40 data-[state=dim]:opacity-35 data-[state=hidden]:invisible data-[state=hidden]:opacity-0",
 	{
 		variants: {
 			variant: {
@@ -145,6 +153,7 @@ function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
 			data-slot="diagram-node"
 			data-variant={variant}
 			data-state={state}
+			aria-hidden={state === "hidden" ? true : undefined}
 			className={diagramNodeVariants({ variant })}
 		>
 			{node.icon ? (
@@ -152,10 +161,9 @@ function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
 					data-slot="diagram-node-icon"
 					aria-hidden
 					className={cn(
-						"flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5",
-						variant === "primary"
-							? "bg-primary-foreground/15"
-							: "bg-muted text-foreground",
+						"flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5.5",
+						variant === "primary" && "bg-primary-foreground/15",
+						variant === "default" && "bg-muted text-foreground",
 						variant === "muted" && "bg-background",
 					)}
 				>
@@ -165,7 +173,7 @@ function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
 			<span className="flex min-w-0 flex-col gap-1">
 				<span
 					data-slot="diagram-node-title"
-					className="text-sm leading-tight font-semibold"
+					className="text-xl leading-tight font-semibold"
 				>
 					{node.title}
 				</span>
@@ -173,9 +181,9 @@ function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
 					<span
 						data-slot="diagram-node-description"
 						className={cn(
-							"text-xs leading-tight",
+							"text-lg leading-tight",
 							variant === "primary"
-								? "text-primary-foreground/75"
+								? "text-primary-foreground/80"
 								: "text-muted-foreground",
 						)}
 					>
@@ -206,26 +214,107 @@ function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
 	);
 }
 
-const NODE_TYPES = { diagram: DiagramNodeCard };
+type Point = [number, number];
 
-/** Longest-path layering: a node sits one column after its furthest upstream node. */
+/** A corner of a lane edge, rounded without overshooting a short segment. */
+function roundCorner(from: Point, at: Point, to: Point) {
+	const toward = (point: Point): Point => {
+		const length = Math.hypot(point[0] - at[0], point[1] - at[1]) || 1;
+		const reach = Math.min(14, length / 2);
+		return [
+			at[0] + ((point[0] - at[0]) / length) * reach,
+			at[1] + ((point[1] - at[1]) / length) * reach,
+		];
+	};
+	const start = toward(from);
+	const end = toward(to);
+	return `L ${start[0]} ${start[1]} Q ${at[0]} ${at[1]} ${end[0]} ${end[1]}`;
+}
+
+/** An edge that leaves its row, runs along a lane and comes back in: out, across, in. */
+function DiagramLaneEdge({
+	sourceX,
+	sourceY,
+	targetX,
+	targetY,
+	data,
+	label,
+	labelStyle,
+	labelShowBg,
+	labelBgStyle,
+	labelBgPadding,
+	labelBgBorderRadius,
+	style,
+	markerEnd,
+	markerStart,
+}: EdgeProps<LaneEdge>) {
+	const lane = data?.lane ?? 0;
+	const a: Point = [sourceX, sourceY];
+	const b: Point = data?.vertical ? [lane, sourceY] : [sourceX, lane];
+	const c: Point = data?.vertical ? [lane, targetY] : [targetX, lane];
+	const d: Point = [targetX, targetY];
+	const path = `M ${a[0]} ${a[1]} ${roundCorner(a, b, c)} ${roundCorner(b, c, d)} L ${d[0]} ${d[1]}`;
+
+	return (
+		<BaseEdge
+			path={path}
+			labelX={(b[0] + c[0]) / 2}
+			labelY={(b[1] + c[1]) / 2}
+			label={label}
+			labelStyle={labelStyle}
+			labelShowBg={labelShowBg}
+			labelBgStyle={labelBgStyle}
+			labelBgPadding={labelBgPadding}
+			labelBgBorderRadius={labelBgBorderRadius}
+			style={style}
+			markerEnd={markerEnd}
+			markerStart={markerStart}
+			interactionWidth={0}
+		/>
+	);
+}
+
+const NODE_TYPES = { diagram: DiagramNodeCard };
+const EDGE_TYPES = { lane: DiagramLaneEdge };
+
+type Cell = { column: number; row: number };
+
+/**
+ * Longest-path layering: a node sits one column after its furthest upstream node.
+ * Edges that close a cycle are found first and read backwards for layout only, so a
+ * loop lays out as a line with one return edge.
+ */
 function resolveGrid(nodes: DiagramNode[], edges: DiagramEdge[]) {
-	const ids = new Set(nodes.map((node) => node.id));
+	const valid = edges.filter((edge) => edge.from !== edge.to);
+
+	const visiting = new Set<string>();
+	const done = new Set<string>();
+	const backward = new Set<DiagramEdge>();
+	const visit = (id: string) => {
+		visiting.add(id);
+		for (const edge of valid) {
+			if (edge.from !== id) continue;
+			if (visiting.has(edge.to)) backward.add(edge);
+			else if (!done.has(edge.to)) visit(edge.to);
+		}
+		visiting.delete(id);
+		done.add(id);
+	};
+	for (const node of nodes) if (!done.has(node.id)) visit(node.id);
+
 	const column = new Map<string, number>();
 	for (const node of nodes) column.set(node.id, node.column ?? 0);
-
 	const fixed = new Set(
 		nodes.filter((node) => node.column !== undefined).map((node) => node.id),
 	);
-	// Relax at most n times, so a cycle cannot loop forever.
 	for (let pass = 0; pass < nodes.length; pass++) {
 		let changed = false;
-		for (const edge of edges) {
-			if (!ids.has(edge.from) || !ids.has(edge.to) || fixed.has(edge.to)) continue;
-			if (edge.from === edge.to) continue;
-			const next = (column.get(edge.from) ?? 0) + 1;
-			if (next > (column.get(edge.to) ?? 0) && next < nodes.length) {
-				column.set(edge.to, next);
+		for (const edge of valid) {
+			const [from, to] = backward.has(edge) ? [edge.to, edge.from] : [edge.from, edge.to];
+			if (fixed.has(to)) continue;
+			const next = (column.get(from) ?? 0) + 1;
+			if (next > (column.get(to) ?? 0)) {
+				column.set(to, next);
 				changed = true;
 			}
 		}
@@ -239,7 +328,7 @@ function resolveGrid(nodes: DiagramNode[], edges: DiagramEdge[]) {
 	}
 	const tallest = Math.max(1, ...[...byColumn.values()].map((list) => list.length));
 
-	const cells = new Map<string, { column: number; row: number }>();
+	const cells = new Map<string, Cell>();
 	for (const [key, list] of byColumn) {
 		// Columns laid out automatically are centred against the tallest one.
 		const auto = list.every((node) => node.row === undefined);
@@ -250,82 +339,129 @@ function resolveGrid(nodes: DiagramNode[], edges: DiagramEdge[]) {
 	}
 
 	const all = [...cells.values()];
-	const span = (pick: (cell: { column: number; row: number }) => number) =>
+	const span = (pick: (cell: Cell) => number) =>
 		all.length ? Math.max(...all.map(pick)) - Math.min(...all.map(pick)) : 0;
 
 	return { cells, columnSpan: span((c) => c.column), rowSpan: span((c) => c.row) };
 }
 
-function facingSides(
-	from: { x: number; y: number },
-	to: { x: number; y: number },
-	vertical: boolean,
-): [Position, Position] {
-	const dx = to.x - from.x;
-	const dy = to.y - from.y;
-	const alongX = vertical ? dy === 0 : dx !== 0;
-	if (alongX) {
-		return dx >= 0 ? [Position.Right, Position.Left] : [Position.Left, Position.Right];
-	}
-	return dy >= 0 ? [Position.Bottom, Position.Top] : [Position.Top, Position.Bottom];
+/** Does a straight edge between two cells run through another node? */
+function isBlocked(from: Cell, to: Cell, cells: Cell[]) {
+	const lowColumn = Math.min(from.column, to.column);
+	const highColumn = Math.max(from.column, to.column);
+	const lowRow = Math.min(from.row, to.row);
+	const highRow = Math.max(from.row, to.row);
+	return cells.some((cell) => {
+		if (cell === from || cell === to) return false;
+		if (lowColumn === highColumn) {
+			return cell.column === lowColumn && cell.row > lowRow && cell.row < highRow;
+		}
+		return (
+			cell.column > lowColumn &&
+			cell.column < highColumn &&
+			cell.row > lowRow - 0.75 &&
+			cell.row < highRow + 0.75
+		);
+	});
+}
+
+function subscribeToReducedMotion(onChange: () => void) {
+	const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+	query.addEventListener("change", onChange);
+	return () => query.removeEventListener("change", onChange);
+}
+
+function usePrefersReducedMotion() {
+	return React.useSyncExternalStore(
+		subscribeToReducedMotion,
+		() => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+		() => false,
+	);
 }
 
 function Diagram({
-	nodes,
-	edges = [],
+	nodes: nodesProp,
+	edges: edgesProp,
 	orientation,
 	step: stepProp,
-	defaultStep = 0,
-	onStepChange,
 	stepMode = "build",
 	interactive = false,
-	autoFocus = false,
 	className,
 	style,
-	onClick,
-	onKeyDown,
 	...props
 }: DiagramProps) {
 	const rootRef = React.useRef<HTMLDivElement>(null);
 	const flowRef = React.useRef<ReactFlowInstance<FlowNode, Edge> | null>(null);
-	const [width, setWidth] = React.useState<number | null>(null);
-	const [internalStep, setInternalStep] = React.useState(defaultStep);
+	const [box, setBox] = React.useState<{ width: number; room: number } | null>(null);
+	const [ready, setReady] = React.useState(false);
+	const reducedMotion = usePrefersReducedMotion();
+
+	// Bad input is dropped here, with a warning in development, so nothing downstream sees it.
+	const { nodes, edges } = React.useMemo(() => {
+		const seen = new Set<string>();
+		const nodes = nodesProp.filter((node) => {
+			if (!seen.has(node.id)) {
+				seen.add(node.id);
+				return true;
+			}
+			if (DEV) console.warn(`Diagram: two nodes share the id "${node.id}". The second one is ignored.`);
+			return false;
+		});
+		const edges = (edgesProp ?? []).filter((edge) => {
+			const missing = [edge.from, edge.to].find((id) => !seen.has(id));
+			if (missing === undefined) return true;
+			if (DEV) console.warn(`Diagram: an edge points at "${missing}", which is not a node id. The edge is ignored.`);
+			return false;
+		});
+		return { nodes, edges };
+	}, [nodesProp, edgesProp]);
 
 	const grid = React.useMemo(() => resolveGrid(nodes, edges), [nodes, edges]);
-	const horizontalWidth = grid.columnSpan * COLUMN_GAP + NODE_WIDTH;
-	// Too narrow to read left to right: turn the flow top to bottom.
+
+	React.useEffect(() => {
+		if (!DEV || interactive) return;
+		const columns = Math.ceil(grid.columnSpan) + 1;
+		const rows = Math.ceil(grid.rowSpan) + 1;
+		if (columns > MAX_COLUMNS || rows > MAX_ROWS) {
+			console.warn(
+				`Diagram: ${columns} columns by ${rows} rows is past the ${MAX_COLUMNS} by ${MAX_ROWS} that stays readable on a full slide. Split it across slides, or set \`interactive\`.`,
+			);
+		}
+	}, [grid, interactive]);
+
+	const horizontalSize = {
+		width: grid.columnSpan * COLUMN_GAP + NODE_WIDTH,
+		height: grid.rowSpan * ROW_GAP + NODE_HEIGHT,
+	};
+	const verticalSize = {
+		width: grid.rowSpan * VERTICAL_ROW_GAP + NODE_WIDTH,
+		height: grid.columnSpan * VERTICAL_COLUMN_GAP + NODE_HEIGHT,
+	};
+	// Left to right is the default. Turn the flow top to bottom only when left to right
+	// would fall under the readable size and top to bottom draws clearly larger.
+	const fitZoom = (size: { width: number; height: number }) =>
+		box ? Math.min(box.width / size.width, box.room / size.height, MAX_ZOOM) : 1;
 	const vertical =
 		orientation !== undefined
 			? orientation === "vertical"
-			: width !== null && grid.columnSpan > 0 && width / horizontalWidth < 0.6;
+			: grid.columnSpan > 0 &&
+				fitZoom(horizontalSize) < 0.9 &&
+				fitZoom(verticalSize) > fitZoom(horizontalSize) * 1.15;
 
-	const naturalWidth = vertical
-		? grid.rowSpan * VERTICAL_ROW_GAP + NODE_WIDTH
-		: horizontalWidth;
-	const naturalHeight = vertical
-		? grid.columnSpan * VERTICAL_COLUMN_GAP + NODE_HEIGHT
-		: grid.rowSpan * ROW_GAP + NODE_HEIGHT;
-
-	const lastStep = React.useMemo(
+	// Steps. Any numbers work: they are walked in order, so 1 and 3 is two steps, not three.
+	const stepValues = React.useMemo(
 		() =>
-			Math.max(
-				0,
-				...nodes.map((node) => node.step ?? 0),
-				...edges.map((edge) => edge.step ?? 0),
-			),
+			[...new Set([...nodes, ...edges].map((item) => item.step ?? 0))]
+				.filter((value) => value > 0)
+				.sort((a, b) => a - b),
 		[nodes, edges],
 	);
-	const step = Math.min(Math.max(stepProp ?? internalStep, 0), lastStep);
-	const stepped = lastStep > 0;
+	const controlled = stepProp !== undefined;
+	const revealed = useSlideSteps(controlled ? 0 : stepValues.length);
+	const step = controlled ? stepProp : revealed === 0 ? 0 : stepValues[revealed - 1];
+	const position = stepValues.filter((value) => value <= step).length;
 
-	const setStep = (next: number) => {
-		if (next < 0 || next > lastStep || next === step) return false;
-		if (stepProp === undefined) setInternalStep(next);
-		onStepChange?.(next);
-		return true;
-	};
-
-	const { flowNodes, flowEdges } = React.useMemo(() => {
+	const { flowNodes, flowEdges, lanes } = React.useMemo(() => {
 		const positions = new Map<string, { x: number; y: number }>();
 		for (const [id, cell] of grid.cells) {
 			positions.set(
@@ -369,163 +505,245 @@ function Diagram({
 			};
 		});
 
+		const allCells = [...grid.cells.values()];
+		// Across the flow: rows run down the page (horizontal) or across it (vertical).
+		const crossPitch = vertical ? VERTICAL_ROW_GAP : ROW_GAP;
+		const crossHalf = (vertical ? NODE_WIDTH : NODE_HEIGHT) / 2;
+		const lanes = { before: 0, after: 0 };
+		const used = { before: 0, after: 0 };
+
 		const flowEdges: Edge[] = [];
 		edges.forEach((edge, index) => {
-			const from = positions.get(edge.from);
-			const to = positions.get(edge.to);
-			if (!from || !to) return;
+			const from = grid.cells.get(edge.from);
+			const to = grid.cells.get(edge.to);
+			if (!from || !to || from === to) return;
 			const state = edgeStates[index];
-			const [sourceSide, targetSide] = facingSides(from, to, vertical);
 			const color = state === "active" ? "var(--primary)" : "var(--muted-foreground)";
-			const marker = { type: MarkerType.ArrowClosed, color, width: 16, height: 16 };
+			const marker = { type: MarkerType.ArrowClosed, color, width: 14, height: 14 };
+			const moving = Boolean(edge.animated || state === "active") && state !== "hidden";
+
+			let sourceSide: Position;
+			let targetSide: Position;
+			let lane: number | undefined;
+			if (isBlocked(from, to, allCells)) {
+				// Go round the side with fewer nodes stacked in the way of the two ends. On a
+				// tie, forward edges take the near side (top or left) and return edges the far side.
+				const stacked = (end: Cell, sign: number) =>
+					allCells.filter(
+						(cell) => cell.column === end.column && (cell.row - end.row) * sign > 0,
+					).length;
+				const costBefore = stacked(from, -1) + stacked(to, -1);
+				const costAfter = stacked(from, 1) + stacked(to, 1);
+				const side =
+					costBefore === costAfter
+						? to.column > from.column ? "before" : "after"
+						: costBefore < costAfter ? "before" : "after";
+				const low = Math.min(from.column, to.column);
+				const high = Math.max(from.column, to.column);
+				const rows = allCells
+					.filter((cell) => cell.column >= low && cell.column <= high)
+					.map((cell) => cell.row);
+				// Half of the label chip, measured across the lane. Sideways lanes carry the
+				// label's width, so they sit further out to keep it clear of the nodes.
+				const labelHalf = !edge.label ? 4 : vertical ? edge.label.length * 5.4 + 14 : 20;
+				const offset =
+					crossHalf + Math.max(LANE_GAP, vertical ? labelHalf + 12 : 0) + used[side] * LANE_STEP;
+				used[side] += 1;
+				lane =
+					side === "before"
+						? Math.min(...rows) * crossPitch - offset
+						: Math.max(...rows) * crossPitch + offset;
+				lanes[side] = Math.max(lanes[side], offset - crossHalf + labelHalf);
+				if (side === "before") sourceSide = targetSide = vertical ? Position.Left : Position.Top;
+				else sourceSide = targetSide = vertical ? Position.Right : Position.Bottom;
+			} else {
+				const sameColumn = to.column === from.column;
+				const forward = sameColumn ? to.row > from.row : to.column > from.column;
+				// Along the page's x axis: between columns when horizontal, between rows when vertical.
+				const alongX = sameColumn === vertical;
+				if (alongX) {
+					sourceSide = forward ? Position.Right : Position.Left;
+					targetSide = forward ? Position.Left : Position.Right;
+				} else {
+					sourceSide = forward ? Position.Bottom : Position.Top;
+					targetSide = forward ? Position.Top : Position.Bottom;
+				}
+			}
+
 			flowEdges.push({
 				id: `${edge.from}-${edge.to}-${index}`,
 				source: edge.from,
 				target: edge.to,
 				sourceHandle: `source-${sourceSide}`,
 				targetHandle: `target-${targetSide}`,
-				label: edge.label,
-				animated: (edge.animated || state === "active") && state !== "hidden",
+				type: lane === undefined ? "default" : "lane",
+				data: lane === undefined ? undefined : { lane, vertical },
+				// React Flow forces the label visible, so a hidden edge carries none.
+				label: state === "hidden" ? undefined : edge.label,
+				// Under reduced motion a flow edge is a still dashed line.
+				animated: moving && !reducedMotion,
 				markerEnd: marker,
 				markerStart: edge.bidirectional ? marker : undefined,
 				className: cn(
-					"transition-opacity duration-500 motion-reduce:transition-none",
-					state === "hidden" && "opacity-0",
+					"transition-[opacity,visibility] duration-500 motion-reduce:transition-none",
+					state === "hidden" && "invisible opacity-0",
 					state === "dim" && "opacity-35",
 				),
 				style: {
 					stroke: color,
-					strokeWidth: state === "active" ? 2 : 1.5,
-					strokeDasharray: edge.dashed && !edge.animated ? "6 5" : undefined,
+					strokeWidth: state === "active" ? 3 : 2,
+					strokeDasharray:
+						(edge.dashed && !moving) || (moving && reducedMotion) ? "7 6" : undefined,
 				},
-				labelStyle: { fill: "var(--muted-foreground)", fontSize: 12, fontWeight: 500 },
-				labelBgStyle: { fill: "var(--diagram-surface, var(--background))" },
-				labelBgPadding: [6, 3],
-				labelBgBorderRadius: 6,
+				// The label is a chip with its own surface, so it reads on any background.
+				labelStyle: { fill: "var(--foreground)", fontSize: 18, fontWeight: 500 },
+				labelBgStyle: { fill: "var(--muted)", stroke: "var(--border)", strokeWidth: 1 },
+				labelBgPadding: [10, 5],
+				labelBgBorderRadius: 8,
 			} as Edge);
 		});
 
-		return { flowNodes, flowEdges };
-	}, [nodes, edges, grid, vertical, step, stepMode]);
+		return { flowNodes, flowEdges, lanes };
+	}, [nodes, edges, grid, vertical, step, stepMode, reducedMotion]);
 
-	// Refit whenever the box changes size or the flow turns.
+	const laneBefore = lanes.before;
+	const laneAfter = lanes.after;
+
+	// Scale the drawing (nodes plus lanes) to the box. Returns false until nodes are measured.
+	const fit = React.useCallback(() => {
+		const instance = flowRef.current;
+		const root = rootRef.current;
+		if (!instance || !root) return false;
+		const all = instance.getNodes().map((node) => node.id);
+		if (all.length === 0) return true;
+		if (all.some((id) => !instance.getInternalNode(id)?.measured.width)) return false;
+		const bounds = instance.getNodesBounds(all);
+		const before = laneBefore + MARGIN;
+		const after = laneAfter + MARGIN;
+		const rect = vertical
+			? { x: bounds.x - before, y: bounds.y - MARGIN, width: bounds.width + before + after, height: bounds.height + MARGIN * 2 }
+			: { x: bounds.x - MARGIN, y: bounds.y - before, width: bounds.width + MARGIN * 2, height: bounds.height + before + after };
+		const width = root.clientWidth;
+		const height = root.clientHeight - ATTRIBUTION_ROOM;
+		if (width <= 0 || height <= 0) return false;
+		const zoom = Math.max(0.05, Math.min(width / rect.width, height / rect.height, MAX_ZOOM));
+		void instance.setViewport({
+			x: (width - rect.width * zoom) / 2 - rect.x * zoom,
+			y: (height - rect.height * zoom) / 2 - rect.y * zoom,
+			zoom,
+		});
+		return true;
+	}, [laneBefore, laneAfter, vertical]);
+
+	// Fit once the nodes are measured, then show. Until then the canvas is transparent,
+	// so there is no frame at the wrong size or in the wrong direction.
+	React.useEffect(() => {
+		let frame = 0;
+		let tries = 0;
+		const attempt = () => {
+			if (fit()) setReady(true);
+			else if (tries++ < 60) frame = requestAnimationFrame(attempt);
+		};
+		frame = requestAnimationFrame(attempt);
+		return () => cancelAnimationFrame(frame);
+	}, [fit, grid]);
+
 	React.useEffect(() => {
 		const root = rootRef.current;
 		if (!root) return;
 		let frame = 0;
 		const observer = new ResizeObserver(([entry]) => {
-			setWidth(entry.contentRect.width);
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => {
-				void flowRef.current?.fitView(FIT_VIEW);
+			// Height to compare the two directions against: the slide's, not our own,
+			// because our own height follows from the direction we pick.
+			const slide = root.closest<HTMLElement>("[data-slot='slide-content']");
+			setBox({
+				width: entry.contentRect.width,
+				room: (slide?.clientHeight ?? window.innerHeight) * 0.8,
 			});
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(fit);
 		});
 		observer.observe(root);
 		return () => {
 			observer.disconnect();
 			cancelAnimationFrame(frame);
 		};
-	}, []);
+	}, [fit]);
 
-	React.useEffect(() => {
-		const frame = requestAnimationFrame(() => {
-			void flowRef.current?.fitView(FIT_VIEW);
-		});
-		return () => cancelAnimationFrame(frame);
-	}, [vertical, grid]);
-
-	React.useEffect(() => {
-		const root = rootRef.current;
-		if (!autoFocus || !root) return;
-		// Focus taken for the presenter is not shown as a ring; focus reached with Tab still is.
-		root.dataset.autofocused = "";
-		root.focus({ preventScroll: true });
-		const clear = () => delete root.dataset.autofocused;
-		root.addEventListener("blur", clear, { once: true });
-		return () => root.removeEventListener("blur", clear);
-	}, [autoFocus]);
+	const natural = vertical ? verticalSize : horizontalSize;
+	const laneRoom = laneBefore + laneAfter;
+	const naturalWidth = natural.width + MARGIN * 2 + (vertical ? laneRoom : 0);
+	const naturalHeight = natural.height + MARGIN * 2 + (vertical ? 0 : laneRoom) + ATTRIBUTION_ROOM;
 
 	return (
 		<div
 			ref={rootRef}
 			data-slot="diagram"
 			data-orientation={vertical ? "vertical" : "horizontal"}
-			data-step={stepped ? step : undefined}
-			data-no-swipe={interactive ? "" : undefined}
-			role={stepped || interactive ? "group" : "img"}
-			tabIndex={stepped ? 0 : undefined}
-			className={cn(
-				"relative max-h-full min-h-0 w-full min-w-0 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-autofocused:ring-0",
-				stepped && step < lastStep && !interactive && "cursor-pointer",
-				// The moving dashes are decoration. Without motion a flow edge is a dashed line.
-				"motion-reduce:[&_.react-flow__edge.animated_path]:animate-none",
-				className,
-			)}
-			style={{ aspectRatio: `${naturalWidth} / ${naturalHeight + ATTRIBUTION_ROOM}`, ...style }}
-			onClick={(event) => {
-				onClick?.(event);
-				if (!event.defaultPrevented && !interactive) setStep(step + 1);
-			}}
-			onKeyDown={(event) => {
-				onKeyDown?.(event);
-				if (event.defaultPrevented || !stepped) return;
-				if (event.metaKey || event.ctrlKey || event.altKey) return;
-				// Only claim the key while there is a step left, so the next press reaches the deck.
-				const moved =
-					event.key === "ArrowRight" || event.key === " " || event.key === "Enter"
-						? setStep(step + 1)
-						: event.key === "ArrowLeft"
-							? setStep(step - 1)
-							: false;
-				if (moved) event.preventDefault();
-			}}
+			data-step={stepValues.length > 0 ? step : undefined}
+			// A figure, not an image: the attribution inside it is a real link.
+			role="figure"
+			className={cn("relative isolate max-h-full min-h-0 w-full min-w-0", className)}
+			// With no height from the parent, take the shape of the graph.
+			style={{ aspectRatio: `${naturalWidth} / ${naturalHeight}`, ...style }}
 			{...props}
 		>
-			<ReactFlow
-				nodes={flowNodes}
-				edges={flowEdges}
-				nodeTypes={NODE_TYPES}
-				nodeOrigin={NODE_ORIGIN}
-				onInit={(instance) => {
-					flowRef.current = instance;
-				}}
-				fitView
-				fitViewOptions={FIT_VIEW}
-				minZoom={0.05}
-				maxZoom={4}
-				// A picture by default: nothing can be dragged, selected, connected or focused.
-				nodesDraggable={false}
-				nodesConnectable={false}
-				nodesFocusable={false}
-				edgesFocusable={false}
-				elementsSelectable={false}
-				disableKeyboardA11y
-				panOnDrag={interactive}
-				zoomOnScroll={interactive}
-				zoomOnPinch={interactive}
-				zoomOnDoubleClick={false}
-				preventScrolling={interactive}
-				// React Flow's own shortcuts (Space to pan, Backspace to delete) are off,
-				// so the deck's keys keep working.
-				panActivationKeyCode={null}
-				deleteKeyCode={null}
-				selectionKeyCode={null}
-				multiSelectionKeyCode={null}
-				zoomActivationKeyCode={null}
-				// The attribution stays, as React Flow asks of projects without a Pro subscription.
-				proOptions={PRO_OPTIONS}
-				className={cn("bg-transparent!", !interactive && "pointer-events-none")}
-				style={
-					{
-						"--xy-edge-stroke": "var(--muted-foreground)",
-						"--xy-edge-label-color": "var(--muted-foreground)",
-						"--xy-attribution-background-color": "transparent",
-					} as React.CSSProperties
-				}
-			/>
+			<div
+				data-slot="diagram-canvas"
+				data-no-swipe={interactive ? "" : undefined}
+				className={cn(
+					"size-full transition-opacity duration-200 motion-reduce:transition-none",
+					ready ? "opacity-100" : "opacity-0",
+					!interactive && "pointer-events-none",
+				)}
+			>
+				<ReactFlow
+					nodes={flowNodes}
+					edges={flowEdges}
+					nodeTypes={NODE_TYPES}
+					edgeTypes={EDGE_TYPES}
+					nodeOrigin={NODE_ORIGIN}
+					onInit={(instance) => {
+						flowRef.current = instance;
+						// The picture ignores the pointer; the attribution link must not.
+						rootRef.current
+							?.querySelector<HTMLElement>(".react-flow__attribution")
+							?.style.setProperty("pointer-events", "auto");
+					}}
+					minZoom={0.05}
+					maxZoom={interactive ? MAX_ZOOM * 2 : MAX_ZOOM}
+					// A picture by default: nothing can be dragged, selected, connected or focused.
+					nodesDraggable={false}
+					nodesConnectable={false}
+					nodesFocusable={false}
+					edgesFocusable={false}
+					elementsSelectable={false}
+					disableKeyboardA11y
+					panOnDrag={interactive}
+					zoomOnScroll={interactive}
+					zoomOnPinch={interactive}
+					zoomOnDoubleClick={false}
+					preventScrolling={interactive}
+					// React Flow's own shortcuts (Space to pan, Backspace to delete) are off,
+					// so the deck's keys keep working.
+					panActivationKeyCode={null}
+					deleteKeyCode={null}
+					selectionKeyCode={null}
+					multiSelectionKeyCode={null}
+					zoomActivationKeyCode={null}
+					proOptions={PRO_OPTIONS}
+					className="bg-transparent!"
+					style={{ "--xy-attribution-background-color": "transparent" } as React.CSSProperties}
+				/>
+			</div>
+			{stepValues.length > 0 ? (
+				<span data-slot="diagram-status" aria-live="polite" className="sr-only">
+					{position > 0 ? `Step ${position} of ${stepValues.length}` : ""}
+				</span>
+			) : null}
 		</div>
 	);
 }
 
-export { Diagram, diagramNodeVariants };
+export { Diagram };
 export type { DiagramNode, DiagramEdge, DiagramProps };

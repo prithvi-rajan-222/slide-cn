@@ -32,7 +32,7 @@ function HorizontalSplit({
 		<div
 			data-slot="horizontal-split"
 			className={cn(
-				"grid h-full w-full min-w-0 grid-cols-1 items-center @2xl/slide:grid-cols-[minmax(0,var(--split-left))_minmax(0,var(--split-right))]",
+				"grid h-full w-full min-w-0 grid-cols-1 items-center @xl/slide:grid-cols-[minmax(0,var(--split-left))_minmax(0,var(--split-right))]",
 				className
 			)}
 			style={

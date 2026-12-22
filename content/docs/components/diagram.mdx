@@ -4,14 +4,16 @@ description: Architecture diagrams written as data. Boxes and arrows that fit th
 ---
 
 ## Overview
-Use a Diagram to show how parts of a system connect: services, a data pipeline, the path of a request. You list the boxes and the arrows between them. The diagram works out where each box goes, scales to the space it is given and takes its colours from your theme.
+Use a Diagram to show how parts of a system connect: services, a data pipeline, the path of a request. You list the boxes and the arrows between them. The diagram works out where each box goes, scales itself to fill the space it is given and takes its colours from your theme.
 
-It is built on [React Flow](https://reactflow.dev) and is deliberately a small part of it. A Diagram is a picture by default: nothing can be dragged, selected or focused, so it never fights the deck for the mouse or the keyboard.
+It is built on [React Flow](https://reactflow.dev) and is deliberately a small part of it. A Diagram is a picture: nothing can be dragged, selected or focused, so it never fights the deck for the mouse or the keyboard.
 
-Two things make it more than a picture on a slide:
+Two things make it more than a picture on a slide. Both use the deck's own next and previous keys, the same as [Step](/docs/components/step):
 
-- **Build mode** reveals nodes and edges one step at a time.
-- **Spotlight mode** keeps everything on screen and lights up one hop per step, for tracing a request.
+- **Build mode** reveals nodes and edges one press at a time.
+- **Spotlight mode** keeps everything on screen and lights up one hop per press, for tracing a request.
+
+**Keep it small.** Text is sized to be read from the back of a room: 20px titles and 18px labels when four columns span a full slide, larger when there are fewer. That holds up to **4 columns by 4 rows on a full slide**, and 2 columns in half a split. Past that the text has to shrink, and the component warns in the console during development. Split a bigger system across slides, or build it up in steps.
 
 Do not use it for a hand-drawn sketch. That is a [Whiteboard](/docs/components/whiteboard). For a draggable editor, custom node types or a minimap, use `<ReactFlow>` directly; this component does not wrap that API.
 
@@ -20,11 +22,11 @@ Do not use it for a hand-drawn sketch. That is a [Whiteboard](/docs/components/w
 
 This adds `@xyflow/react`. Diagram is not part of `slide-cn-default`, so decks that do not use it do not pay for it.
 
-React Flow shows a small "React Flow" attribution in the corner of every diagram. Its authors ask that only [React Flow Pro](https://reactflow.dev/pro) subscribers remove it, so the component leaves it on. If you subscribe, set `hideAttribution: true` in `PRO_OPTIONS` in your copy of `diagram.tsx`.
+React Flow shows a small "React Flow" link in the corner of every diagram. Its authors ask that only [React Flow Pro](https://reactflow.dev/pro) subscribers remove it, so the component leaves it on. If you subscribe, set `hideAttribution: true` in `PRO_OPTIONS` in your copy of `diagram.tsx`.
 
 ## Demo
-<ComponentDemo description="Use the arrow buttons to move between slides. On slides two and three, click the diagram to step through it." className="p-8 h-96 rounded-lg">
-<Deck keyboard="focus" className="h-96">
+<ComponentDemo description="Click the deck, then use the arrow keys. Slide two builds up one press at a time, slide three traces a request." className="p-8 h-[28rem] rounded-lg">
+<Deck keyboard="focus" className="h-[28rem]">
   <Slide>
     <div className="flex h-full items-center p-8">
       <DiagramArchitectureDemo />
@@ -66,7 +68,7 @@ import { Diagram } from "@/components/ui/slide-cn/diagram"
 
 ### Icons, descriptions and edge styles
 
-A node takes an `icon` (any element), a `description` and a `variant`. An edge takes a `label` and can be `animated`, `dashed` or `bidirectional`. Nodes that share a column are stacked in the order you list them.
+A node takes an `icon` (any element), a `description` and a `variant`. An edge takes a `label` and can be `animated`, `dashed` or `bidirectional`. Nodes that share a column are stacked in the order you list them. Keep titles and descriptions to a couple of words; longer text wraps inside the box.
 
 ```tsx
 import { Database, Globe, Layers, MonitorSmartphone, Server, Zap } from "lucide-react"
@@ -75,11 +77,11 @@ import { Diagram, type DiagramEdge, type DiagramNode } from "@/components/ui/sli
 
 const nodes: DiagramNode[] = [
   { id: "client", title: "Web app", description: "Next.js", icon: <MonitorSmartphone /> },
-  { id: "edge", title: "Edge", description: "CDN and auth", icon: <Globe /> },
-  { id: "api", title: "API", description: "Node, 12 pods", icon: <Server />, variant: "primary" },
+  { id: "edge", title: "Edge", description: "CDN, auth", icon: <Globe /> },
+  { id: "api", title: "API", description: "12 pods", icon: <Server />, variant: "primary" },
   { id: "cache", title: "Cache", description: "Redis", icon: <Zap /> },
-  { id: "db", title: "Postgres", description: "Primary and replica", icon: <Database /> },
-  { id: "queue", title: "Queue", description: "Background jobs", icon: <Layers /> },
+  { id: "db", title: "Postgres", description: "Primary", icon: <Database /> },
+  { id: "queue", title: "Queue", description: "Jobs", icon: <Layers /> },
 ]
 
 const edges: DiagramEdge[] = [
@@ -102,10 +104,10 @@ Set `column` and `row` when the automatic layout is not what you want. They are 
 ```tsx
 const nodes: DiagramNode[] = [
   { id: "user", title: "Question", column: 0, row: 0 },
-  { id: "docs", title: "Documents", column: 0, row: 1, variant: "muted" },
   { id: "retriever", title: "Retriever", column: 1, row: 0 },
-  { id: "store", title: "Vector store", column: 1, row: 1 },
   { id: "llm", title: "Model", column: 2, row: 0, variant: "primary" },
+  { id: "store", title: "Vector store", column: 1, row: 1 },
+  { id: "docs", title: "Documents", column: 2, row: 1, variant: "muted" },
 ]
 
 const edges: DiagramEdge[] = [
@@ -116,9 +118,31 @@ const edges: DiagramEdge[] = [
 ]
 ```
 
+### Edges that skip or loop back
+
+An edge that would run through another node goes round it in a lane above or below the row. A loop (`a → b → c → a`) is laid out as a line with one return edge. You do not need to do anything for either.
+
+```tsx
+<Diagram
+  aria-label="Plan, build, test, ship, and back to plan"
+  nodes={[
+    { id: "plan", title: "Plan" },
+    { id: "build", title: "Build" },
+    { id: "test", title: "Test" },
+    { id: "ship", title: "Ship", variant: "primary" },
+  ]}
+  edges={[
+    { from: "plan", to: "build" },
+    { from: "build", to: "test" },
+    { from: "test", to: "ship" },
+    { from: "ship", to: "plan", label: "feedback", animated: true },
+  ]}
+/>
+```
+
 ### Build it up
 
-Give nodes a `step`. Step 0 is what the slide opens with, and each later step adds the nodes with that number. An edge appears along with the later of its two nodes.
+Give nodes a `step`. Nodes without one are there when the slide opens, and each press of the next key adds the nodes with the next step number. An edge appears along with the later of its two nodes.
 
 ```tsx
 const nodes: DiagramNode[] = [
@@ -134,12 +158,10 @@ const edges: DiagramEdge[] = [
   { from: "api", to: "cache" },
 ]
 
-<Diagram autoFocus aria-label="The system, one layer at a time" nodes={nodes} edges={edges} />
+<Diagram aria-label="The system, one layer at a time" nodes={nodes} edges={edges} />
 ```
 
-Clicking the diagram moves to the next step. While the diagram has keyboard focus, the right arrow, Space and Enter move forward and the left arrow moves back. Once the last step is showing, the keys go to the deck again, so one more press moves to the next slide.
-
-`autoFocus` gives the diagram focus when its slide appears, which is what you want with a clicker in a full-screen deck. Leave it off for a deck embedded in a page.
+There is nothing to click and nothing to focus. The deck walks through the steps with the same keys, swipes and buttons that change slide, and moves on after the last one. Going back to the slide from the next one shows the finished diagram. Step numbers only need to be in order: 1 and 3 is two presses, not three. A Diagram shares the slide with [Step](/docs/components/step) and other stepped content, each taking its turn in the order they appear.
 
 ### Trace a request
 
@@ -153,12 +175,12 @@ const edges: DiagramEdge[] = [
   { from: "api", to: "db", label: "4. query", step: 4 },
 ]
 
-<Diagram autoFocus stepMode="spotlight" aria-label="A request, hop by hop" nodes={nodes} edges={edges} />
+<Diagram stepMode="spotlight" aria-label="A request, hop by hop" nodes={nodes} edges={edges} />
 ```
 
 ### Drive the step yourself
 
-Pass `step` and `onStepChange` to control it from other content on the slide, such as a caption that changes with each hop.
+Pass `step` to control it from your own state, for example buttons and a caption that changes with each hop. A controlled diagram does not take part in the deck's steps.
 
 ```tsx
 const [step, setStep] = React.useState(0)
@@ -167,7 +189,6 @@ const [step, setStep] = React.useState(0)
 <Diagram
   stepMode="spotlight"
   step={step}
-  onStepChange={setStep}
   aria-label="A request, hop by hop"
   nodes={nodes}
   edges={edges}
@@ -176,7 +197,7 @@ const [step, setStep] = React.useState(0)
 
 ## Composition
 
-**Sizing.** A Diagram is as wide as its parent and takes its height from the shape of the graph. It never grows taller than its parent. To make it fill a region instead, give it a height: `className="h-full"` or `className="flex-1"`. Either way the graph is scaled to fit and refits when the slide is resized.
+**Sizing.** A Diagram is as wide as its parent and takes its height from the shape of the graph. It never grows taller than its parent. To make it fill a region instead, give it a height: `className="h-full"` or `className="flex-1"`. Either way the graph is scaled to fill the box, up to twice its base size, and refits when the slide is resized.
 
 ```tsx
 <Slide>
@@ -189,21 +210,15 @@ const [step, setStep] = React.useState(0)
 </Slide>
 ```
 
-**Narrow spaces.** When the space is too narrow to read the graph left to right (a phone, a slim column), the flow turns top to bottom on its own. Set `orientation` to fix it one way.
+**Narrow spaces.** When left to right would make the text too small (half a [HorizontalSplit](/docs/layouts/horizontal-split), a phone), the flow turns top to bottom on its own if that draws it larger. Set `orientation` to fix it one way.
 
-**Keep it small.** Text scales with the diagram. Four columns across a full slide is comfortable; the same graph in half a [HorizontalSplit](/docs/layouts/horizontal-split) is hard to read from the back of a room. Use three columns or fewer in a split.
+**On a card or a coloured background.** Edge labels are chips with their own surface and border, so they read on any background without setup.
 
-**On a card or a coloured background.** Edge labels sit on a patch of the page background so the line does not run through the text. On any other surface, say which colour to use:
+**Pan and zoom.** `interactive` lets you drag the canvas and scroll to zoom. It is for the one case where a system map is too big to read at once and you want to zoom into a corner of it during questions. The deck's touch swipe is turned off over an interactive diagram, and the size warning is skipped.
 
-```tsx
-<Card className="[--diagram-surface:var(--card)]">
-  <CardContent>
-    <Diagram aria-label="System architecture" nodes={nodes} edges={edges} />
-  </CardContent>
-</Card>
-```
+**Accessibility.** The diagram is a `figure`; give it an `aria-label` that says what it shows. While it is stepped, the current position ("Step 2 of 4") is announced, and nodes that are not revealed yet are hidden from assistive technology too. Under reduced motion, animated edges become still dashed lines.
 
-**Pan and zoom.** `interactive` lets the audience drag the canvas and scroll to zoom. Use it for a diagram that is too big for one slide. The deck's touch swipe is turned off over an interactive diagram.
+**Bad input.** A second node with an `id` already in use, and an edge that points at an `id` that does not exist, are left out, with a console warning in development that names the id.
 
 ## Reference
 
@@ -225,7 +240,7 @@ Also accepts every `div` prop. Give it an `aria-label` that says what the diagra
     },
     orientation: {
       type: '"horizontal" | "vertical"',
-      description: "Direction of flow. When omitted it runs left to right and turns top to bottom in narrow spaces.",
+      description: "Direction of flow. When omitted it runs left to right, and turns top to bottom when that keeps the text larger.",
     },
     stepMode: {
       type: '"build" | "spotlight"',
@@ -234,25 +249,11 @@ Also accepts every `div` prop. Give it an `aria-label` that says what the diagra
     },
     step: {
       type: "number",
-      description: "The current step, when you control it. Omit it and the diagram keeps its own.",
-    },
-    defaultStep: {
-      type: "number",
-      description: "The step to open on when uncontrolled.",
-      default: "0",
-    },
-    onStepChange: {
-      type: "(step: number) => void",
-      description: "Called when a click or a key asks for another step.",
-    },
-    autoFocus: {
-      type: "boolean",
-      description: "Take keyboard focus when the slide appears, so the arrow keys step through the diagram before the deck moves on.",
-      default: "false",
+      description: "The current step, when you control it. Omit it and the deck drives the steps with its next and previous keys.",
     },
     interactive: {
       type: "boolean",
-      description: "Allow panning and zooming. Clicking no longer advances the step.",
+      description: "Allow panning and zooming, for a map too big to read at once.",
       default: "false",
     },
   }}

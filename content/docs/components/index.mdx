@@ -14,6 +14,7 @@ Every presentation uses these.
 | [Deck](./components/deck) | The root. Holds the slides, tracks the current one and handles the keyboard, swipe and transitions. |
 | [Slide](./components/slide) | One slide. Takes an optional `background` and `footer`. |
 | [Slide Footer](./components/slide-footer) | The strip at the bottom of each slide with the slide number. Rendered by default. Read this page to change or remove it. |
+| [Step](./components/step) | Holds content back until you reach it. The next key reveals a slide's steps one at a time before moving on. |
 
 ## Content
 
@@ -26,6 +27,22 @@ Place these inside a slide or a layout.
 | [Timeline](./components/timeline) | Steps in order: a roadmap, a history, a process. |
 | [Slide Image](./components/slide-image) | An image in a fixed-ratio frame with a caption. |
 | [Reveal](./components/reveal) | Content you want to keep hidden until you click it. |
+| [Stat](./components/stat) | One big number, or a row of them, with a label, a trend and an optional count-up. |
+| [Quote](./components/quote) | A testimonial or pull quote with an author. |
+| [Logo Cloud](./components/logo-cloud) | Customer, partner or tech-stack logos fitted to one height, as a grid or a marquee. |
+| [Agenda](./components/agenda) | The outline of the talk. Re-show it between sections with the current one marked, and jump to a section by clicking it. |
+
+## For technical talks
+
+| Component | Use it for |
+| --- | --- |
+| [Terminal](./components/terminal) | A command-line session that types itself out when the slide appears. |
+| [Browser Frame](./components/browser-frame) | A screenshot, a live component or a real page inside browser chrome. |
+| [Chart](./components/chart) | shadcn charts sized and scaled for a slide, with a title and a source line. |
+| [Diagram](./components/diagram) | An architecture diagram from a list of nodes and edges, built up step by step. Uses React Flow. |
+| [Whiteboard](./components/whiteboard) | An Excalidraw sketch on a slide, or a live board to draw on during the talk. |
+
+Chart, Diagram and Whiteboard bring in a library each, so they are not part of the default preset. Install them when you need them.
 
 ## shadcn/ui components
 

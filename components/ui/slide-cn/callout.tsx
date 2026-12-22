@@ -22,17 +22,26 @@ import { cn } from "@/lib/utils"
  */
 
 const calloutVariants = cva(
-	"grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-lg border p-4 text-base @3xl/slide:gap-x-4 @3xl/slide:p-5 @3xl/slide:text-lg [&>svg]:mt-0.5 [&>svg]:size-[1.25em] [&>svg]:shrink-0",
+	[
+		"grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[0.75em] rounded-lg border p-[1em]",
+		// The size steps through a CSS variable, so a plain className such as "text-sm" still wins.
+		"text-[length:var(--callout-size)] leading-relaxed",
+		"[--callout-size:1rem] @3xl/slide:[--callout-size:1.125rem] @5xl/slide:[--callout-size:1.5rem]",
+		"[&>svg]:mt-[0.2em] [&>svg]:size-[1.25em] [&>svg]:shrink-0",
+	],
 	{
 		variants: {
 			variant: {
 				info: "border-primary/20 bg-primary/5 text-foreground [&>svg]:text-primary",
-				// Success and warning have no theme token, so they use the palette directly.
+				// Success, warning and error use the palette directly. Theme tokens have no
+				// success or warning, and `destructive` text on a tinted box is unreadable
+				// in themes whose background is already red.
 				success:
-					"border-green-600/25 bg-green-500/10 text-green-900 dark:border-green-400/25 dark:text-green-200",
+					"border-green-600/30 bg-green-50 text-green-900 dark:border-green-400/30 dark:bg-green-500/15 dark:text-green-100",
 				warning:
-					"border-yellow-600/30 bg-yellow-500/10 text-yellow-900 dark:border-yellow-400/25 dark:text-yellow-200",
-				error: "border-destructive/30 bg-destructive/10 text-destructive",
+					"border-yellow-600/40 bg-yellow-50 text-yellow-900 dark:border-yellow-400/30 dark:bg-yellow-500/15 dark:text-yellow-100",
+				error:
+					"border-red-600/30 bg-red-50 text-red-900 dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-100",
 			},
 		},
 		defaultVariants: {
@@ -80,10 +89,8 @@ function Callout({
 			{...props}
 		>
 			{icon === undefined ? <Icon aria-hidden /> : icon}
-			<div
-				data-slot="callout-content"
-				className="grid min-w-0 gap-1 leading-relaxed [&_p]:leading-relaxed"
-			>
+			{/* One block wrapper, so text mixed with inline elements flows as a sentence */}
+			<div data-slot="callout-content" className="min-w-0">
 				{title != null && title !== false && <CalloutTitle>{title}</CalloutTitle>}
 				{children}
 			</div>
@@ -95,7 +102,7 @@ function CalloutTitle({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="callout-title"
-			className={cn("leading-snug font-semibold tracking-tight", className)}
+			className={cn("mb-[0.25em] leading-snug font-semibold tracking-tight last:mb-0", className)}
 			{...props}
 		/>
 	)

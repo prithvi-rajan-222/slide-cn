@@ -123,7 +123,7 @@ export default function BrowserFramePreviewPage() {
 						<HeaderWithContentContent className="grid gap-6 @4xl/slide:min-h-0 @4xl/slide:grid-cols-2">
 							<BrowserFrame className="h-72 @4xl/slide:h-full">
 								<BrowserFrameBar>
-									<BrowserFrameUrl>acme.dev/changelog</BrowserFrameUrl>
+									<BrowserFrameUrl>acme.dev/changelog/2026/releases?filter=breaking-changes&sort=newest&page=2</BrowserFrameUrl>
 								</BrowserFrameBar>
 								<BrowserFrameContent>
 									<div className="flex flex-col gap-4 p-6">

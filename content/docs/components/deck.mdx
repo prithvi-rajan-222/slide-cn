@@ -68,7 +68,41 @@ By default a deck listens for the arrow keys and Space anywhere on the page, whi
 </Deck>
 ```
 
-Either way, the deck never takes keys away from inputs, text areas, sliders or other controls inside a slide.
+### Keys the deck leaves alone
+
+Whatever the mode, the deck does not act on a key when:
+
+- the key is pressed in something you type in or adjust: `input`, `textarea`, `select`, `video`, `audio`, a `contenteditable` element, or an element with the role `textbox`, `combobox`, `slider`, `spinbutton`, `listbox`, `menu`, `menubar`, `tablist`, `tree`, `grid` or `radiogroup`
+- Space is pressed on something Space activates: a button, link, `summary`, or an element with the role `button`, `link`, `tab`, `menuitem`, `option`, `checkbox`, `radio` or `switch`. The arrow keys still change slides from there.
+- focus is in a focusable region that scrolls in that direction, for example a long code block you have tabbed into
+- Shift, Ctrl, Alt or Cmd is held
+- another handler has already called `preventDefault()`
+- the key was pressed inside a different deck
+
+## Labels and translation
+
+The deck's own text is set through props:
+
+```tsx
+<Deck
+  aria-label="Quarterly review"
+  slideNavProps={{
+    prevLabel: "Zurück",
+    nextLabel: "Weiter",
+    prevAriaLabel: "Vorherige Folie",
+    nextAriaLabel: "Nächste Folie",
+  }}
+  navigationToastProps={{
+    desktopMessage: "Mit den Pfeiltasten blättern",
+    mobileMessage: "Zum Blättern wischen",
+    dismissLabel: "Hinweis schließen",
+  }}
+>
+  <Slide>...</Slide>
+</Deck>
+```
+
+The previous and next buttons appear when the mouse is near the left or right edge of the deck, or when they have keyboard focus. They never cover slide content, and they are hidden on small screens where you swipe.
 
 ## Reference
 
@@ -89,8 +123,17 @@ Either way, the deck never takes keys away from inputs, text areas, sliders or o
       default: "true",
     },
     navigationToastProps: {
-      type: "{ duration?: number; desktopMessage?: string; mobileMessage?: string; className?: string }",
+      type: "{ duration?: number; desktopMessage?: string; mobileMessage?: string; dismissLabel?: string; className?: string }",
       description: "Options passed to the navigation hint.",
+    },
+    slideNavProps: {
+      type: "{ prevLabel?: ReactNode; nextLabel?: ReactNode; prevAriaLabel?: string; nextAriaLabel?: string }",
+      description: "Text and accessible names of the previous and next buttons.",
+    },
+    "aria-label": {
+      type: "string",
+      description: "Accessible name of the deck, which is exposed as a group.",
+      default: '"Slide deck"',
     },
     className: {
       type: "string",

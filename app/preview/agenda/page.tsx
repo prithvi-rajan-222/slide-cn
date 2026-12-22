@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import registry from "@/registry.json";
 
 import { Deck } from "@/components/ui/slide-cn/deck";
 import { Slide } from "@/components/ui/slide-cn/slide";
@@ -66,6 +67,35 @@ function TalkAgenda({
 				</AgendaItem>
 			))}
 		</Agenda>
+	);
+}
+
+type RegistryTheme = {
+	name: string;
+	cssVars?: { theme?: object; light?: object; dark?: object };
+};
+
+/** A panel painted in one registry theme, the way `ThemePicker` previews them. */
+function ThemePanel({
+	theme,
+	mode,
+	children,
+}: {
+	theme: string;
+	mode: "light" | "dark";
+	children: React.ReactNode;
+}) {
+	const item = (registry.items as RegistryTheme[]).find((t) => t.name === theme);
+	return (
+		<div
+			className="flex min-w-0 flex-col justify-center gap-4 rounded-xl border bg-background p-6 text-foreground"
+			style={{ ...item?.cssVars?.theme, ...item?.cssVars?.[mode] } as React.CSSProperties}
+		>
+			<p className="text-lg text-muted-foreground @5xl/slide:text-xl">
+				{theme} / {mode}
+			</p>
+			{children}
+		</div>
 	);
 }
 
@@ -206,6 +236,39 @@ export default function AgendaPreview() {
 							</Card>
 						</HeaderWithContentContent>
 					</HeaderWithContent>
+				</Slide>
+				{/* 6. Other themes, and a link inside an item that jumps */}
+				<Slide>
+					<div className="grid h-full content-center gap-6 p-6 @3xl/slide:grid-cols-2 @3xl/slide:p-12">
+						<ThemePanel theme="sky-theme" mode="light">
+							<TalkAgenda current={1} />
+						</ThemePanel>
+						<ThemePanel theme="rose-theme" mode="dark">
+							<Agenda>
+								<AgendaItem state="done" slide={0}>
+									<AgendaItemTitle>Back to the start</AgendaItemTitle>
+									<AgendaItemDescription>
+										The row jumps to slide 1, and{" "}
+										<a
+											href="#linked"
+											className="underline underline-offset-4"
+										>
+											this link
+										</a>{" "}
+										still goes where it says
+									</AgendaItemDescription>
+								</AgendaItem>
+								<AgendaItem state="current" slide={5}>
+									<AgendaItemTitle>Themes</AgendaItemTitle>
+									<AgendaItemDescription>Text in a row can be selected</AgendaItemDescription>
+									<AgendaItemMeta>now</AgendaItemMeta>
+								</AgendaItem>
+								<AgendaItem state="upcoming" slide={4}>
+									<AgendaItemTitle>Workshop day</AgendaItemTitle>
+								</AgendaItem>
+							</Agenda>
+						</ThemePanel>
+					</div>
 				</Slide>
 			</Deck>
 		</div>

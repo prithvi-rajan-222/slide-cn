@@ -23,6 +23,17 @@
         "https://slide-cn.com/r/code-block.json",
         "https://slide-cn.com/r/reveal.json",
         "https://slide-cn.com/r/timeline.json",
+        "https://slide-cn.com/r/stat.json",
+        "https://slide-cn.com/r/quote.json",
+        "https://slide-cn.com/r/logo-cloud.json",
+        "https://slide-cn.com/r/agenda.json",
+        "https://slide-cn.com/r/terminal.json",
+        "https://slide-cn.com/r/browser-frame.json",
+        "https://slide-cn.com/r/gradient-linear.json",
+        "https://slide-cn.com/r/gradient-radial.json",
+        "https://slide-cn.com/r/gradient-mesh.json",
+        "https://slide-cn.com/r/noise.json",
+        "https://slide-cn.com/r/step.json",
         "accordion",
         "card"
       ]
@@ -37,8 +48,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "button",
-        "use-mobile"
+        "button"
       ],
       "files": [
         {
@@ -137,7 +147,6 @@
         "motion"
       ],
       "registryDependencies": [
-        "use-mobile",
         "https://slide-cn.com/r/deck.json"
       ],
       "files": [
@@ -158,8 +167,7 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "button",
-        "use-mobile"
+        "button"
       ],
       "files": [
         {
@@ -246,12 +254,6 @@
       "type": "registry:component",
       "title": "Slide image",
       "description": "Set of components to add an image and caption to a slide",
-      "dependencies": [
-        "next"
-      ],
-      "registryDependencies": [
-        "aspect-ratio"
-      ],
       "files": [
         {
           "path": "components/ui/slide-cn/slide-image.tsx",
@@ -325,9 +327,6 @@
       "type": "registry:component",
       "title": "Reveal",
       "description": "A component that reveals its content on click",
-      "dependencies": [
-        "motion"
-      ],
       "files": [
         {
           "path": "components/ui/slide-cn/reveal.tsx",
@@ -350,6 +349,251 @@
       ]
     },
     {
+      "name": "step",
+      "type": "registry:component",
+      "title": "Step",
+      "description": "Reveal a slide one piece at a time with the next key",
+      "dependencies": [
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/step.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/step.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "registry:component",
+      "title": "Stat",
+      "description": "A big number with label, trend and optional count-up, alone or in a group",
+      "dependencies": [
+        "motion",
+        "lucide-react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/stat.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/stat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "quote",
+      "type": "registry:component",
+      "title": "Quote",
+      "description": "A testimonial or pull quote with typographic quote marks and an author",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/quote.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/quote.tsx"
+        }
+      ]
+    },
+    {
+      "name": "logo-cloud",
+      "type": "registry:component",
+      "title": "Logo Cloud",
+      "description": "A grid or marquee of logos fitted to one height, with an optional monochrome tone",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/logo-cloud.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/logo-cloud.tsx"
+        }
+      ]
+    },
+    {
+      "name": "agenda",
+      "type": "registry:component",
+      "title": "Agenda",
+      "description": "A numbered talk outline with progress state and jump-to-slide items",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/agenda.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/agenda.tsx"
+        }
+      ]
+    },
+    {
+      "name": "terminal",
+      "type": "registry:component",
+      "title": "Terminal",
+      "description": "A terminal window that types out commands and shows their output when the slide appears",
+      "dependencies": [
+        "motion",
+        "lucide-react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/terminal.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/terminal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "browser-frame",
+      "type": "registry:component",
+      "title": "Browser Frame",
+      "description": "Browser chrome around a screenshot, a live component or an iframe",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/browser-frame.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/browser-frame.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slide-chart",
+      "type": "registry:component",
+      "title": "Slide Chart",
+      "description": "A frame that sizes shadcn charts (Recharts) to a slide, scales their type, and adds a title and source caption",
+      "registryDependencies": [
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/slide-chart.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/slide-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "diagram",
+      "type": "registry:component",
+      "title": "Diagram",
+      "description": "Architecture diagrams declared as nodes and edges, fitted to the slide, with step-by-step build and spotlight modes. Built on React Flow.",
+      "dependencies": [
+        "@xyflow/react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/diagram.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/diagram.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
+      ],
+      "devDependencies": [
+        "@types/node"
+      ]
+    },
+    {
+      "name": "whiteboard",
+      "type": "registry:component",
+      "title": "Whiteboard",
+      "description": "An Excalidraw drawing on a slide: a saved scene as a themed SVG, or a live editor to draw during the talk.",
+      "dependencies": [
+        "@excalidraw/excalidraw"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/whiteboard.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/whiteboard.tsx"
+        }
+      ],
+      "devDependencies": [
+        "@types/node"
+      ]
+    },
+    {
+      "name": "gradient-mesh",
+      "type": "registry:component",
+      "title": "Mesh Gradient",
+      "description": "A soft multi-point gradient background built from the theme's background tokens",
+      "files": [
+        {
+          "path": "components/ui/slide-cn/backgrounds/gradients/mesh.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/backgrounds/gradients/mesh.tsx"
+        }
+      ]
+    },
+    {
+      "name": "aurora",
+      "type": "registry:component",
+      "title": "Aurora",
+      "description": "A slowly drifting gradient background that respects reduced motion",
+      "files": [
+        {
+          "path": "components/ui/slide-cn/backgrounds/aurora.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/backgrounds/aurora.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pattern-grid",
+      "type": "registry:component",
+      "title": "Grid Pattern",
+      "description": "A faded grid background",
+      "files": [
+        {
+          "path": "components/ui/slide-cn/backgrounds/patterns/grid.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/backgrounds/patterns/grid.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pattern-dots",
+      "type": "registry:component",
+      "title": "Dot Pattern",
+      "description": "A faded dot grid background",
+      "files": [
+        {
+          "path": "components/ui/slide-cn/backgrounds/patterns/dots.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/backgrounds/patterns/dots.tsx"
+        }
+      ]
+    },
+    {
+      "name": "noise",
+      "type": "registry:component",
+      "title": "Noise",
+      "description": "A film-grain texture to layer over other backgrounds",
+      "files": [
+        {
+          "path": "components/ui/slide-cn/backgrounds/noise.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/backgrounds/noise.tsx"
+        }
+      ]
+    },
+    {
       "name": "sky-theme",
       "type": "registry:theme",
       "title": "Sky Theme",
@@ -367,11 +611,11 @@
           "--card": "oklch(0.82 0.05 210)",
           "--popover": "oklch(0.78 0.05 210)",
           "--muted": "oklch(0.84 0.05 210)",
-          "--primary": "oklch(0.8892 0.05781 250)",
+          "--primary": "oklch(0.40 0.10 250)",
           "--secondary": "oklch(0.70 0.03 250)",
           "--accent": "oklch(0.8940 0.05781 290)",
           "--destructive": "oklch(0.55 0.22 25)",
-          "--ring": "oklch(0.8892 0.05781 250)",
+          "--ring": "oklch(0.55 0.10 250)",
           "--foreground": "oklch(0.13 0 0)",
           "--card-foreground": "oklch(0.13 0 0)",
           "--popover-foreground": "oklch(0.13 0 0)",
@@ -381,7 +625,12 @@
           "--accent-foreground": "oklch(0.13 0 0)",
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.13 0 0 / 10%)",
-          "--input": "oklch(0.13 0 0 / 10%)"
+          "--input": "oklch(0.13 0 0 / 10%)",
+          "--chart-1": "oklch(0.54 0.19 257)",
+          "--chart-2": "oklch(0.46 0.15 143)",
+          "--chart-3": "oklch(0.56 0.19 351)",
+          "--chart-4": "oklch(0.26 0.15 264)",
+          "--chart-5": "oklch(0.30 0.12 29)"
         },
         "dark": {
           "--background": "oklch(0.3763 0.08125 290)",
@@ -404,7 +653,12 @@
           "--accent-foreground": "oklch(0.95 0 0)",
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.95 0 0 / 10%)",
-          "--input": "oklch(0.95 0 0 / 10%)"
+          "--input": "oklch(0.95 0 0 / 10%)",
+          "--chart-1": "oklch(0.71 0.14 262)",
+          "--chart-2": "oklch(0.97 0.13 107)",
+          "--chart-3": "oklch(0.72 0.13 60)",
+          "--chart-4": "oklch(0.90 0.08 324)",
+          "--chart-5": "oklch(0.79 0.14 166)"
         }
       }
     },
@@ -440,7 +694,12 @@
           "--accent-foreground": "oklch(0.13 0 0)",
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.13 0 0 / 10%)",
-          "--input": "oklch(0.13 0 0 / 10%)"
+          "--input": "oklch(0.13 0 0 / 10%)",
+          "--chart-1": "oklch(0.28 0.11 22)",
+          "--chart-2": "oklch(0.48 0.19 262)",
+          "--chart-3": "oklch(0.46 0.12 132)",
+          "--chart-4": "oklch(0.23 0.10 262)",
+          "--chart-5": "oklch(0.49 0.19 344)"
         },
         "dark": {
           "--background": "oklch(0.4000 0.1300 10)",
@@ -463,7 +722,12 @@
           "--accent-foreground": "oklch(0.95 0 0)",
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.95 0 0 / 10%)",
-          "--input": "oklch(0.95 0 0 / 10%)"
+          "--input": "oklch(0.95 0 0 / 10%)",
+          "--chart-1": "oklch(0.81 0.10 21)",
+          "--chart-2": "oklch(0.79 0.18 123)",
+          "--chart-3": "oklch(0.80 0.10 255)",
+          "--chart-4": "oklch(0.97 0.17 109)",
+          "--chart-5": "oklch(0.91 0.13 176)"
         }
       }
     },
@@ -499,7 +763,12 @@
           "--accent-foreground": "oklch(0.13 0 0)",
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.13 0 0 / 10%)",
-          "--input": "oklch(0.13 0 0 / 10%)"
+          "--input": "oklch(0.13 0 0 / 10%)",
+          "--chart-1": "oklch(0.52 0.11 111)",
+          "--chart-2": "oklch(0.28 0.19 265)",
+          "--chart-3": "oklch(0.57 0.19 348)",
+          "--chart-4": "oklch(0.29 0.11 30)",
+          "--chart-5": "oklch(0.56 0.19 256)"
         },
         "dark": {
           "--background": "oklch(0.2998 0.0719 100)",
@@ -522,7 +791,12 @@
           "--accent-foreground": "oklch(0.95 0 0)",
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.95 0 0 / 10%)",
-          "--input": "oklch(0.95 0 0 / 10%)"
+          "--input": "oklch(0.95 0 0 / 10%)",
+          "--chart-1": "oklch(0.97 0.14 108)",
+          "--chart-2": "oklch(0.70 0.14 60)",
+          "--chart-3": "oklch(0.69 0.14 271)",
+          "--chart-4": "oklch(0.89 0.10 327)",
+          "--chart-5": "oklch(0.78 0.14 168)"
         }
       }
     }

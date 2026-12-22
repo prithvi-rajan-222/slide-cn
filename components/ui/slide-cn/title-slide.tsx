@@ -16,6 +16,9 @@ import { cn } from "@/lib/utils"
  * 	</TitleSlide>
  * </Slide>
  * ```
+ *
+ * Type sizes step with the slide through CSS variables, so a plain `className`
+ * such as `text-7xl` still wins at every size.
  */
 function TitleSlide({ className, ...props }: React.ComponentProps<"div">) {
 	return (
@@ -35,7 +38,8 @@ function TitleSlideHeading({ className, ...props }: React.ComponentProps<"h1">) 
 		<h1
 			data-slot="title-slide-heading"
 			className={cn(
-				"text-4xl font-bold tracking-tight text-balance text-foreground @2xl/slide:text-5xl @4xl/slide:text-6xl",
+				"text-[length:var(--title-slide-heading-size)] leading-[1.1] font-bold tracking-tight text-balance text-foreground",
+				"[--title-slide-heading-size:2.25rem] @xl/slide:[--title-slide-heading-size:3rem] @4xl/slide:[--title-slide-heading-size:3.75rem]",
 				className
 			)}
 			{...props}
@@ -48,7 +52,8 @@ function TitleSlideSubHeading({ className, ...props }: React.ComponentProps<"p">
 		<p
 			data-slot="title-slide-sub-heading"
 			className={cn(
-				"text-lg text-balance text-muted-foreground @2xl/slide:text-xl @4xl/slide:text-2xl",
+				"text-[length:var(--title-slide-sub-heading-size)] leading-snug text-balance text-muted-foreground",
+				"[--title-slide-sub-heading-size:1.125rem] @xl/slide:[--title-slide-sub-heading-size:1.25rem] @4xl/slide:[--title-slide-sub-heading-size:1.5rem] @5xl/slide:[--title-slide-sub-heading-size:1.75rem]",
 				className
 			)}
 			{...props}
@@ -60,7 +65,11 @@ function TitleSlideMeta({ className, ...props }: React.ComponentProps<"p">) {
 	return (
 		<p
 			data-slot="title-slide-meta"
-			className={cn("text-sm text-muted-foreground", className)}
+			className={cn(
+				"text-[length:var(--title-slide-meta-size)] leading-normal text-muted-foreground",
+				"[--title-slide-meta-size:0.875rem] @4xl/slide:[--title-slide-meta-size:1rem] @5xl/slide:[--title-slide-meta-size:1.25rem]",
+				className
+			)}
 			{...props}
 		/>
 	)

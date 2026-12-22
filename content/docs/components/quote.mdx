@@ -6,7 +6,7 @@ description: A testimonial or pull quote with real quote marks, balanced lines a
 ## Overview
 Use a Quote when someone else's words make your point: a customer testimonial, a line from a review, a pull quote from a paper. It sets the text large and balanced, adds the quote marks for you, and lays out the author with an optional avatar.
 
-A quote sizes to the space it is given, not to the slide, so the same markup works full screen, beside an image or three across in cards.
+Its type scales with the slide, so it stays readable whether the deck is full screen or embedded in a page. Pick a `size` for how much room the quote has: `lg` for a slide of its own, the default beside an image or other content, `sm` for several quotes in cards.
 
 Do not use it to emphasise your own statement. That is a heading, or a [Callout](/docs/components/callout) for a note or warning.
 
@@ -75,7 +75,7 @@ The avatar is the shadcn [Avatar](https://ui.shadcn.com/docs/components/avatar).
 
 ## Usage
 
-Write the text without quote marks. `QuoteContent` adds the opening and closing marks, and when the quote is left-aligned the opening mark hangs outside the text edge so the first letter lines up with the author below.
+Write the text without quote marks. `QuoteContent` adds the opening and closing marks. When the quote is left-aligned the opening mark hangs to the left of the text, so the first letter lines up with the lines below it and with the author. The quote keeps a small inset for the mark, so a parent with `overflow-hidden` cannot clip it.
 
 ```tsx
 import {
@@ -97,7 +97,7 @@ import {
 </Quote>
 ```
 
-Put the text straight inside `QuoteContent`, not in a `<p>`. A paragraph would push the marks onto their own lines.
+For a longer quote you can put `<p>` elements inside `QuoteContent`. The opening mark goes on the first paragraph and the closing mark on the last.
 
 ### Full-slide quote
 `Quote` does not position itself. Centre it with the parent, and use `align="center"` to centre the text and stack the author.
@@ -153,12 +153,12 @@ Add `QuoteMark` for one large mark above the text. The inline marks turn off on 
 </Quote>
 ```
 
-`QuoteMark` uses the `primary` colour. Change it with a class, for example `className="text-muted-foreground"`.
+`QuoteMark` uses the muted foreground colour so it stays visible on every theme, and it scales with the quote. Change the colour with a class, for example `className="text-primary"`.
 
 ## Composition
 
 ### Next to an image
-Put the quote in one half of a split. It reads the width of its half and picks a smaller type size than it would full screen.
+Put the quote in one half of a split. The default size is made for this: large enough to read from the back of the room, small enough to fit half a slide.
 
 ```tsx
 <HorizontalSplit className="gap-12 p-12">
@@ -166,7 +166,7 @@ Put the quote in one half of a split. It reads the width of its half and picks a
   <div className="flex flex-col justify-center">
     <Quote>
       <QuoteMark />
-      <QuoteContent>The same markup works full width or beside a picture.</QuoteContent>
+      <QuoteContent>We ship the deck with the release now. Same repo, same review.</QuoteContent>
       <QuoteAuthor>
         <QuoteName>Elena Novak</QuoteName>
         <QuoteRole>Product Manager, Fieldnote</QuoteRole>
@@ -200,11 +200,16 @@ Use `size="sm"` inside a `Card`. `justify-between` on the quote pins the authors
 </div>
 ```
 
-### Give it a width
-A quote measures its own width to pick a type size, so its parent has to give it one. A flex or grid cell, a card or a split half all do. A shrink-to-fit parent (`w-fit`, `inline-flex`, an `auto` grid column) does not, and the quote collapses to nothing. Give that parent a width, or set one on the quote itself, for example `className="w-80"`.
-
 ### Other languages
-The marks come from the CSS `quotes` property, so you can change them for another language with a class on `QuoteContent`, for example `className="[quotes:'«'_'»']"`.
+The marks follow the language of the page. Set `lang` on the quote when it differs, and the browser picks the right marks.
+
+```tsx
+<Quote lang="de">
+  <QuoteContent>Die Folien liegen jetzt neben dem Code.</QuoteContent>
+</Quote>
+```
+
+To choose the marks yourself, set the CSS `quotes` property with a class on `QuoteContent`, for example `className="[quotes:'«'_'»']"`.
 
 ## Reference
 
@@ -220,7 +225,7 @@ Renders a `figure`. Accepts all `figure` props.
     },
     size: {
       type: '"sm" | "default" | "lg"',
-      description: "Scale of the text, author and avatar. Each size also steps up as the quote gets wider.",
+      description: "How big the quote is. Every size also steps up with the width of the slide.",
       default: '"default"'
     },
   }}

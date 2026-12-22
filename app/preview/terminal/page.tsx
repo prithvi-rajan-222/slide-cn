@@ -53,7 +53,7 @@ export default function TerminalPreviewPage() {
 									✔ Added 14 components to components/ui/slide-cn
 								</TerminalOutput>
 								<TerminalCommand>pnpm dev</TerminalCommand>
-								<TerminalOutput variant="primary">Ready on http://localhost:3000</TerminalOutput>
+								<TerminalOutput>Ready on http://localhost:3000</TerminalOutput>
 								<TerminalCommand />
 							</TerminalContent>
 						</Terminal>
@@ -130,8 +130,6 @@ export default function TerminalPreviewPage() {
 								<TerminalContent>
 									<TerminalCommand>pnpm test</TerminalCommand>
 									<TerminalOutput>default: 48 tests in 6 files</TerminalOutput>
-									<TerminalOutput variant="foreground">foreground: running ...</TerminalOutput>
-									<TerminalOutput variant="primary">primary: watching for changes</TerminalOutput>
 									<TerminalOutput variant="success">success: 47 passed</TerminalOutput>
 									<TerminalOutput variant="error">error: 1 failed</TerminalOutput>
 								</TerminalContent>
@@ -141,7 +139,7 @@ export default function TerminalPreviewPage() {
 									<TerminalCommand prompt="❯">echo &quot;no header, custom prompt&quot;</TerminalCommand>
 									<TerminalOutput>no header, custom prompt</TerminalOutput>
 									<TerminalCommand prompt=">>>">print(sum(range(10)))</TerminalCommand>
-									<TerminalOutput variant="foreground">45</TerminalOutput>
+									<TerminalOutput>45</TerminalOutput>
 									<TerminalCommand prompt="❯" />
 								</TerminalContent>
 							</Terminal>

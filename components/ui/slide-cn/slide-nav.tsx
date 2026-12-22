@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import { Button } from "@/components/ui/button"
 import { useDeck } from "@/components/ui/slide-cn/deck"
 import { cn } from "@/lib/utils"
@@ -8,9 +10,11 @@ import { cn } from "@/lib/utils"
  * SlideNav
  *
  * Previous and next buttons at the edges of the deck. `Deck` renders this for you.
- * Each button appears when hovered or focused with the keyboard, and both are
- * hidden on small screens, where swiping takes over.
+ * A button appears while the mouse is within the edge zone on its side, or when it
+ * has keyboard focus. Both are hidden on small screens, where swiping takes over.
  */
+
+const EDGE = 96
 
 type SlideNavProps = {
 	/** Visible text of the previous button. */
@@ -32,19 +36,53 @@ function SlideNav({
 	const deck = useDeck()
 	const atStart = deck.index === 0
 	const atEnd = deck.index >= deck.total - 1
+	const anchorRef = React.useRef<HTMLDivElement>(null)
+	const [edge, setEdge] = React.useState<"prev" | "next" | null>(null)
 
-	// At either end the button is only aria-disabled: a truly disabled button would
-	// drop focus, and a keyboard="focus" deck would stop hearing the arrow keys.
-	// The zones sit above the slide but let clicks through. Only the buttons take
-	// pointer events, so slide content near the edges stays usable.
+	// The zones never take pointer events, so they cannot block slide content. The
+	// hover is worked out from the mouse position over the deck instead.
+	React.useEffect(() => {
+		const root = anchorRef.current?.closest<HTMLElement>("[data-slot='deck']")
+		if (!root) return
+		const onMove = (event: PointerEvent) => {
+			if (event.pointerType !== "mouse") return
+			const rect = root.getBoundingClientRect()
+			const next =
+				event.clientX - rect.left < EDGE
+					? "prev"
+					: rect.right - event.clientX < EDGE
+						? "next"
+						: null
+			setEdge((current) => (current === next ? current : next))
+		}
+		const onLeave = () => setEdge(null)
+		root.addEventListener("pointermove", onMove)
+		root.addEventListener("pointerleave", onLeave)
+		return () => {
+			root.removeEventListener("pointermove", onMove)
+			root.removeEventListener("pointerleave", onLeave)
+		}
+	}, [])
+
 	const zone =
-		"pointer-events-none absolute inset-y-0 z-20 hidden w-24 items-center md:flex"
-	const button =
-		"pointer-events-auto opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+		"group pointer-events-none absolute inset-y-0 z-20 hidden w-24 items-center md:flex"
+	// At either end the button is aria-disabled, not disabled: a disabled button
+	// drops focus, and a keyboard="focus" deck would stop hearing the arrow keys.
+	const button = cn(
+		"pointer-events-none opacity-0 transition-opacity",
+		"group-data-[active=true]:pointer-events-auto group-data-[active=true]:opacity-100",
+		"focus-visible:pointer-events-auto focus-visible:opacity-100",
+		"aria-disabled:cursor-not-allowed group-data-[active=true]:aria-disabled:opacity-40 focus-visible:aria-disabled:opacity-40"
+	)
 
 	return (
 		<>
-			<div data-slot="slide-nav-prev" className={cn(zone, "left-0 justify-start pl-4")}>
+			<div
+				ref={anchorRef}
+				data-slot="slide-nav-prev"
+				data-active={edge === "prev"}
+				className={cn(zone, "left-0 justify-start pl-4")}
+			>
 				<Button
 					type="button"
 					onClick={deck.prev}
@@ -56,7 +94,11 @@ function SlideNav({
 				</Button>
 			</div>
 
-			<div data-slot="slide-nav-next" className={cn(zone, "right-0 justify-end pr-4")}>
+			<div
+				data-slot="slide-nav-next"
+				data-active={edge === "next"}
+				className={cn(zone, "right-0 justify-end pr-4")}
+			>
 				<Button
 					type="button"
 					onClick={deck.next}

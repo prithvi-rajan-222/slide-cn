@@ -1,7 +1,4 @@
-"use client"
-
 import * as React from "react"
-import { motion, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -12,17 +9,25 @@ const BG_3 = "var(--background-3, var(--muted))"
 const GLOW =
 	"color-mix(in oklab, var(--primary) calc(var(--slide-glow-opacity, 0.35) * 70%), transparent)"
 
+// Transform-only keyframes, so the drift runs on the compositor. React hoists and
+// de-duplicates the style tag, so many Aurora slides share one copy.
+const KEYFRAMES = `
+@keyframes slide-cn-aurora-a { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(30%, 20%, 0); } }
+@keyframes slide-cn-aurora-b { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-25%, -20%, 0); } }
+@keyframes slide-cn-aurora-c { 0%, 100% { transform: translate3d(-20%, 10%, 0); } 50% { transform: translate3d(20%, -10%, 0); } }
+`
+
 const blobs = [
-	{ color: BG_2, className: "-top-1/3 -left-1/4", x: ["0%", "30%", "0%"], y: ["0%", "20%", "0%"], duration: 18 },
-	{ color: BG_3, className: "-right-1/4 -bottom-1/3", x: ["0%", "-25%", "0%"], y: ["0%", "-20%", "0%"], duration: 22 },
-	{ color: GLOW, className: "top-0 left-0", x: ["-20%", "20%", "-20%"], y: ["10%", "-10%", "10%"], duration: 26 },
+	{ color: BG_2, className: "-top-1/3 -left-1/4", animation: "slide-cn-aurora-a 18s ease-in-out infinite" },
+	{ color: BG_3, className: "-right-1/4 -bottom-1/3", animation: "slide-cn-aurora-b 22s ease-in-out infinite" },
+	{ color: GLOW, className: "top-0 left-0", animation: "slide-cn-aurora-c 26s ease-in-out infinite" },
 ]
 
 /**
  * Aurora
  *
  * Slide background: slow drifting blurs of the theme's background tokens and primary
- * colour. Animates `transform` only and stands still under reduced motion.
+ * colour. Animates `transform` only, in CSS, and stands still under reduced motion.
  * Children are layered on top.
  *
  * ```tsx
@@ -30,8 +35,6 @@ const blobs = [
  * ```
  */
 function Aurora({ className, style, children, ...props }: React.ComponentProps<"div">) {
-	const reduceMotion = useReducedMotion()
-
 	return (
 		<div
 			data-slot="aurora"
@@ -43,16 +46,22 @@ function Aurora({ className, style, children, ...props }: React.ComponentProps<"
 			style={{ backgroundColor: "var(--background)", ...style }}
 			{...props}
 		>
+			<style href="slide-cn-aurora" precedence="default">
+				{KEYFRAMES}
+			</style>
 			<div className="absolute inset-0 -z-10">
 				{blobs.map((blob, i) => (
-					<motion.div
+					<div
 						key={i}
-						className={cn("absolute size-full rounded-full", blob.className)}
+						className={cn(
+							"absolute size-full rounded-full will-change-transform motion-reduce:animate-none!",
+							blob.className
+						)}
 						// A radial fade gives the soft edge without a blur filter.
-						style={{ background: `radial-gradient(closest-side, ${blob.color}, transparent)` }}
-						initial={false}
-						animate={reduceMotion ? undefined : { x: blob.x, y: blob.y }}
-						transition={{ duration: blob.duration, repeat: Infinity, ease: "easeInOut" }}
+						style={{
+							background: `radial-gradient(closest-side, ${blob.color}, transparent)`,
+							animation: blob.animation,
+						}}
 					/>
 				))}
 			</div>

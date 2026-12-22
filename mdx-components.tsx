@@ -29,6 +29,7 @@ import { CodeBlock as CodeBlockComponent } from "@/components/ui/slide-cn/code-b
 import { Slide } from "@/components/ui/slide-cn/slide";
 import { SlideImage, SlideImageImage, SlideImageCaption } from "@/components/ui/slide-cn/slide-image";
 import { Deck } from "@/components/ui/slide-cn/deck";
+import { Step } from "@/components/ui/slide-cn/step";
 import PixelSnow from "@/components/PixelSnow";
 import { SlideFooter } from "@/components/ui/slide-cn/slide-footer";
 import { Timeline, TimelineItem } from "@/components/ui/slide-cn/timeline";
@@ -156,6 +157,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
 		SlideImageImage,
 		SlideImageCaption,
 		Deck,
+		Step,
 		PixelSnow,
 		SlideFooter,
 		LinearGradient,

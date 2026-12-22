@@ -32,7 +32,9 @@ function VerticalSplit({
 			data-slot="vertical-split"
 			className={cn("grid h-full w-full min-w-0", className)}
 			style={{
-				gridTemplateRows: `minmax(0, ${top}fr) minmax(0, ${1 - top}fr)`,
+				// Plain fr rows: the ratio holds while content fits, and a pane grows instead of
+				// spilling over its neighbour when it does not.
+				gridTemplateRows: `${top}fr ${1 - top}fr`,
 				...style,
 			}}
 			{...props}

@@ -48,7 +48,9 @@ export const Fern = () => (
 
 Use a logo cloud for the "trusted by" slide, a list of integrations or the stack you built on. Logos never arrive in matching shapes: one is a wide wordmark, the next is a round mark, a third is a PNG. `LogoCloudItem` fits whatever you put inside it (an inline `<svg>`, an `<img>`, a lucide icon, or an icon with a name) to one height without distorting it, and `LogoCloudList` keeps the columns aligned.
 
-The cloud counts columns from its own width, not the slide's, so the same markup works across a full slide, in half of a split and inside a card.
+The list fits as many columns as it has room for, up to four, so the same markup works across a full slide, in half of a split and inside a card.
+
+LogoCloud needs React 19: the marquee ships its keyframes with `<style href precedence>` and uses the `inert` prop.
 
 Do not use it for one or two logos. Place those by hand. For a list where each entry needs a sentence of explanation, use cards.
 
@@ -71,12 +73,12 @@ Do not use it for one or two logos. Place those by hand. For a list where each e
   </LogoCloud>
 </ComponentDemo>
 
-<ComponentDemo description="A marquee on a slide, with the muted tone" className="h-96">
+<ComponentDemo description="A marquee on a slide, in one quiet colour" className="h-96">
   <div className="relative h-96 w-full">
     <Deck keyboard="focus" className="h-96" showNavigationToast={false}>
       <Slide>
         <div className="flex h-full items-center p-8">
-          <LogoCloud tone="muted">
+          <LogoCloud tone="mono" className="text-muted-foreground">
             <LogoCloudTitle>4,000 companies ship with Northwind</LogoCloudTitle>
             <LogoCloudMarquee>
               <LogoCloudItem><Northwind /></LogoCloudItem>
@@ -123,10 +125,12 @@ import {
 
 ### One colour
 
-Mixed brand colours fight with your theme. `tone="mono"` draws every logo in the foreground colour, and `tone="muted"` does the same more quietly. Inline SVGs follow the tone when they draw with `currentColor`. Images are flattened to a solid silhouette, which works for logos on a transparent background.
+Mixed brand colours fight with your theme. `tone="mono"` draws every logo in the cloud's text colour. Inline SVGs follow it when they draw with `currentColor`. Images are recoloured by an SVG filter that paints every opaque pixel in that same colour, so they follow whichever theme is active. This works for logos on a transparent background. A logo with a solid background becomes a solid rectangle, so use the transparent version.
+
+For a quieter cloud, change the text colour.
 
 ```tsx
-<LogoCloud tone="mono">
+<LogoCloud tone="mono" className="text-muted-foreground">
   <LogoCloudList>
     <LogoCloudItem>
       <AcmeLogo />
@@ -138,7 +142,7 @@ Mixed brand colours fight with your theme. `tone="mono"` draws every logo in the
 </LogoCloud>
 ```
 
-<ComponentDemo description='tone="mono" and tone="muted"' className="p-8">
+<ComponentDemo description='tone="mono", then the same with text-muted-foreground' className="p-8">
   <div className="flex w-full flex-col gap-10">
     <LogoCloud tone="mono">
       <LogoCloudList>
@@ -147,7 +151,7 @@ Mixed brand colours fight with your theme. `tone="mono"` draws every logo in the
         <LogoCloudItem><Quanta /></LogoCloudItem>
       </LogoCloudList>
     </LogoCloud>
-    <LogoCloud tone="muted">
+    <LogoCloud tone="mono" className="text-muted-foreground">
       <LogoCloudList>
         <LogoCloudItem><Northwind /></LogoCloudItem>
         <LogoCloudItem><Halcyon /></LogoCloudItem>
@@ -159,7 +163,7 @@ Mixed brand colours fight with your theme. `tone="mono"` draws every logo in the
 
 ### Icons with a name
 
-For a tech stack you often have an icon and a name, not a logo file. Put both in the item. The text is sized from the logo height.
+For a tech stack you often have an icon and a name, not a logo file. Put both in the item. The text is sized from the logo height, and a long name wraps inside its cell.
 
 ```tsx
 import { Cloud, Database, Layers } from "lucide-react"
@@ -190,7 +194,7 @@ import {
   LogoCloudMarquee,
 } from "@/components/ui/slide-cn/logo-cloud"
 
-<LogoCloud tone="muted">
+<LogoCloud tone="mono">
   <LogoCloudMarquee duration={40}>
     <LogoCloudItem>
       <AcmeLogo />
@@ -199,16 +203,10 @@ import {
       <img src="/logos/globex.svg" alt="Globex" />
     </LogoCloudItem>
   </LogoCloudMarquee>
-  <LogoCloudMarquee duration={40} reverse>
-    <LogoCloudItem>
-      <img src="/logos/initech.png" alt="Initech" />
-    </LogoCloudItem>
-    <LogoCloudItem>
-      <img src="/logos/umbrella.svg" alt="Umbrella" />
-    </LogoCloudItem>
-  </LogoCloudMarquee>
 </LogoCloud>
 ```
+
+For a second row that runs the other way, reverse its animation: `<LogoCloudMarquee className="*:[animation-direction:reverse]">`.
 
 ### Fixing a logo that looks too small
 
@@ -251,7 +249,7 @@ Set the same variable on `LogoCloud` to resize the whole cloud, or use `size="sm
 </Slide>
 ```
 
-- The list shows two columns when the cloud is narrow, three from 28rem and four from 42rem. To force a count, set `--logo-cloud-columns` on `LogoCloudList`: `className="[--logo-cloud-columns:5]"`.
+- The list shows up to four columns, and fewer when a cell would get narrower than five times the logo height. For a different maximum, set `--logo-cloud-columns` on `LogoCloudList`: `className="[--logo-cloud-columns:6]"`.
 - Inside a `Card`, use `size="sm"`.
 
 ## Reference
@@ -263,13 +261,13 @@ Renders a `div`. Accepts all `div` props.
 <TypeTable
   type={{
     tone: {
-      type: '"default" | "mono" | "muted"',
-      description: 'Colour treatment. "default" leaves logos as they are. "mono" draws them in the foreground colour. "muted" draws them in the muted foreground colour.',
+      type: '"default" | "mono"',
+      description: 'Colour treatment. "default" leaves logos as they are. "mono" draws them all in the text colour of the cloud.',
       default: '"default"'
     },
     size: {
       type: '"sm" | "default" | "lg"',
-      description: "Logo height and spacing. Sets the --logo-height CSS variable.",
+      description: "Logo height and spacing. Sets the --logo-height CSS variable: 32px, 40px and 56px on a full slide.",
       default: '"default"'
     }
   }}
@@ -281,7 +279,7 @@ Renders a `p` above the logos. Accepts all `p` props.
 
 ### LogoCloudList
 
-Renders a `ul` as a centred, wrapping grid. Accepts all `ul` props.
+Renders a `ul` as a centred, wrapping grid of equal cells. Accepts all `ul` props.
 
 ### LogoCloudMarquee
 
@@ -293,11 +291,6 @@ Renders a `div` holding the scrolling list. Accepts all `div` props.
       type: "number",
       description: "Seconds for one full loop. Use a larger number for more logos.",
       default: "30"
-    },
-    reverse: {
-      type: "boolean",
-      description: "Scroll left to right instead of right to left.",
-      default: "false"
     }
   }}
 />

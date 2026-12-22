@@ -60,7 +60,11 @@ function sequenceReducer(state: SequenceState, action: SequenceAction): Sequence
 	switch (action.type) {
 		case "register": {
 			if (state.steps.includes(action.el)) return state
-			return { ...state, steps: [...state.steps, action.el].sort(byDocumentOrder) }
+			const steps = [...state.steps, action.el].sort(byDocumentOrder)
+			// A step that mounts above the one that is playing counts as already played,
+			// so the steps after it do not run again.
+			const active = steps.indexOf(action.el) < state.active ? state.active + 1 : state.active
+			return { ...state, steps, active }
 		}
 		case "unregister": {
 			const index = state.steps.indexOf(action.el)
@@ -104,8 +108,8 @@ function useTerminalContext(part: string) {
 
 /** Replay the session, or read whether it is still playing, from inside a `Terminal`. */
 function useTerminal() {
-	const { replay, state, animated } = useTerminalContext("useTerminal")
-	return { replay, state, animated }
+	const { replay, state } = useTerminalContext("useTerminal")
+	return { replay, state }
 }
 
 const STATIC_QUERY = "(prefers-reduced-motion: reduce), print"
@@ -126,7 +130,7 @@ function usePrefersStatic() {
 }
 
 /** Registers a step with the terminal and reports where it is in the sequence. */
-function useTerminalStep(part: string) {
+function useTerminalStep(part: string, forwardedRef?: React.Ref<HTMLDivElement>) {
 	const ctx = useTerminalContext(part)
 	const { dispatch, contentRef, steps, active, animated } = ctx
 	const [el, setEl] = React.useState<HTMLElement | null>(null)
@@ -144,6 +148,20 @@ function useTerminalStep(part: string) {
 		},
 		[dispatch]
 	)
+
+	// The consumer's ref is kept apart from the registration ref, so passing one
+	// (even a new function each render) never re-registers the step.
+	React.useEffect(() => {
+		if (!el || !forwardedRef) return
+		if (typeof forwardedRef === "function") {
+			const cleanup = forwardedRef(el as HTMLDivElement)
+			return typeof cleanup === "function" ? cleanup : () => void forwardedRef(null)
+		}
+		forwardedRef.current = el as HTMLDivElement
+		return () => {
+			forwardedRef.current = null
+		}
+	}, [el, forwardedRef])
 
 	const index = el ? steps.indexOf(el) : -1
 	let status: StepStatus = "pending"
@@ -182,7 +200,11 @@ function useTerminalStep(part: string) {
 }
 
 const terminalVariants = cva(
-	"isolate flex max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-left font-mono text-card-foreground shadow-xl",
+	[
+		"isolate flex max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-left font-mono text-card-foreground shadow-xl",
+		// The size steps through a variable, so a plain `text-*` class on the root or the content wins.
+		"text-[length:var(--terminal-size)] [--terminal-size:0.875rem] @3xl/slide:[--terminal-size:1rem] @5xl/slide:[--terminal-size:1.25rem] @7xl/slide:[--terminal-size:1.5rem]",
+	],
 	{
 		variants: {
 			variant: {
@@ -263,7 +285,7 @@ function Terminal({
 	)
 }
 
-const terminalDotVariants = cva("size-2.5 rounded-full @5xl/slide:size-3", {
+const terminalDotVariants = cva("size-2.5 rounded-full @5xl/slide:size-3.5", {
 	variants: {
 		tone: {
 			close: "bg-red-400",
@@ -298,7 +320,7 @@ function TerminalTitle({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="terminal-title"
 			className={cn(
-				"col-start-2 truncate text-center text-xs text-muted-foreground @3xl/slide:text-sm @6xl/slide:text-base",
+				"col-start-2 truncate text-center text-[length:var(--terminal-title-size)] text-card-foreground/75 [--terminal-title-size:0.75rem] @3xl/slide:[--terminal-title-size:1rem] @5xl/slide:[--terminal-title-size:1.25rem]",
 				className
 			)}
 			{...props}
@@ -314,12 +336,15 @@ function TerminalReplay({ className, children, onClick, ...props }: React.Compon
 			data-slot="terminal-replay"
 			aria-label="Replay"
 			className={cn(
-				"col-start-3 inline-flex size-6 items-center justify-center justify-self-end rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 @5xl/slide:size-7 [&_svg]:size-3.5 @5xl/slide:[&_svg]:size-4",
+				"col-start-3 inline-flex size-6 items-center justify-center justify-self-end rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 @5xl/slide:size-8 [&_svg]:size-3.5 @5xl/slide:[&_svg]:size-5",
 				className
 			)}
 			onClick={(event) => {
 				onClick?.(event)
-				if (!event.defaultPrevented) replay()
+				if (event.defaultPrevented) return
+				replay()
+				// Give the keyboard back to the deck, so Space moves on and does not replay again.
+				event.currentTarget.blur()
 			}}
 			{...props}
 		>
@@ -343,7 +368,7 @@ function TerminalContent({ className, ref, ...props }: React.ComponentProps<"div
 			ref={setRef}
 			data-slot="terminal-content"
 			className={cn(
-				"flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4 text-sm leading-relaxed @3xl/slide:text-base @5xl/slide:gap-1.5 @5xl/slide:p-6 @5xl/slide:text-lg @7xl/slide:text-xl",
+				"flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4 leading-relaxed @5xl/slide:gap-1.5 @5xl/slide:p-6",
 				className
 			)}
 			{...props}
@@ -359,7 +384,7 @@ function TerminalCursor({ blink }: { blink: boolean }) {
 		<motion.span
 			aria-hidden
 			data-slot="terminal-cursor"
-			className="-mr-[1ch] border-l-[1ch] border-primary"
+			className="-mr-[1ch] border-l-[1ch] border-current"
 			animate={blink ? { opacity: [1, 1, 0, 0] } : { opacity: 1 }}
 			transition={
 				blink
@@ -382,10 +407,13 @@ function TerminalCommand({
 	children,
 	prompt = "$",
 	delay = 400,
+	ref: forwardedRef,
 	...props
 }: TerminalCommandProps) {
-	const { ref, status, complete, reveal, animated, run, speed, isLast } =
-		useTerminalStep("TerminalCommand")
+	const { ref, status, complete, reveal, animated, run, speed, isLast } = useTerminalStep(
+		"TerminalCommand",
+		forwardedRef
+	)
 
 	// Only plain text can be typed out. Anything else appears in one go.
 	const parts = React.Children.toArray(children)
@@ -429,47 +457,60 @@ function TerminalCommand({
 
 	const showCursor = status === "running" || (status === "done" && isLast)
 
+	// A step that has not played is transparent, not hidden: it keeps its space and
+	// stays readable to assistive technology whatever the animation is doing.
 	return (
 		<div
 			ref={ref}
 			data-slot="terminal-command"
 			data-state={status}
-			className={cn("flex gap-[1ch] data-[state=pending]:invisible", className)}
+			className={cn("relative flex gap-[1ch]", className)}
 			{...props}
 		>
 			<span
 				data-slot="terminal-prompt"
 				aria-hidden
-				className="shrink-0 text-muted-foreground select-none"
+				className={cn(
+					"shrink-0 text-muted-foreground select-none",
+					status === "pending" && "opacity-0"
+				)}
 			>
 				{prompt}
 			</span>
-			<span className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">
-				{text === null ? (
-					children
-				) : (
-					<>
+			{text === null ? (
+				<span
+					className={cn(
+						"min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]",
+						status === "pending" && "opacity-0"
+					)}
+				>
+					{children}
+					{showCursor && <TerminalCursor blink={animated} />}
+				</span>
+			) : (
+				<>
+					{/* The whole command, once, for screen readers. The typed copy is decoration. */}
+					<span className="sr-only">{text}</span>
+					<span aria-hidden className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
 						{text.slice(0, count)}
 						{showCursor && <TerminalCursor blink={animated} />}
-						<span className="invisible">{text.slice(count)}</span>
-					</>
-				)}
-				{text === null && showCursor && <TerminalCursor blink={animated} />}
-			</span>
+						<span className="opacity-0">{text.slice(count)}</span>
+					</span>
+				</>
+			)}
 		</div>
 	)
 }
 
 const terminalOutputVariants = cva(
-	"wrap-anywhere whitespace-pre-wrap transition-opacity duration-200 data-[state=done]:opacity-100 data-[state=pending]:invisible data-[state=pending]:opacity-0 data-[state=running]:invisible data-[state=running]:opacity-0",
+	"whitespace-pre-wrap transition-opacity duration-200 [overflow-wrap:anywhere] data-[state=done]:opacity-100 data-[state=pending]:opacity-0 data-[state=running]:opacity-0",
 	{
 		variants: {
 			variant: {
-				default: "text-muted-foreground",
-				foreground: "text-card-foreground",
-				primary: "text-primary",
-				success: "text-emerald-600 dark:text-emerald-400",
-				error: "text-destructive",
+				default: "text-card-foreground/75",
+				// Fixed light and dark pairs: these have to stay readable on tinted theme cards.
+				success: "text-emerald-800 dark:text-emerald-300",
+				error: "text-red-800 dark:text-red-300",
 			},
 		},
 		defaultVariants: {
@@ -488,9 +529,13 @@ function TerminalOutput({
 	className,
 	variant = "default",
 	delay = 200,
+	ref: forwardedRef,
 	...props
 }: TerminalOutputProps) {
-	const { ref, status, complete, reveal, animated, run } = useTerminalStep("TerminalOutput")
+	const { ref, status, complete, reveal, animated, run } = useTerminalStep(
+		"TerminalOutput",
+		forwardedRef
+	)
 
 	React.useEffect(() => {
 		if (status !== "running") return

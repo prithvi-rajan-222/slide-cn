@@ -22,8 +22,11 @@ Slide-CN is a code-first presentation framework. The repo contains both the comp
    - `Deck` — root container, manages slide index via React context, handles keyboard/touch navigation
    - `Slide` — individual slide wrapper with swipe gestures, background layer, footer support
    - Layout components: `TitleSlide`, `HorizontalSplit`, `VerticalSplit`, `HeaderWithContent`
-   - Content components: `Reveal` (progressive disclosure), `CodeBlock`, `SlideImage`, `Callout`
-   - Hooks: `useDeck()` for slide state, `useDeckController()`, `useKeyboardNavigation()`
+   - Content components: `Step` (reveal on next key), `Reveal` (reveal on click), `CodeBlock`, `SlideImage`, `Callout`, `Timeline`, `Stat`, `Quote`, `LogoCloud`, `Agenda`, `Terminal`, `BrowserFrame`, `SlideChart` (shadcn chart), `Diagram` (React Flow), `Whiteboard` (Excalidraw)
+   - Backgrounds (`backgrounds/`): `LinearGradient`, `RadialGradient`, `MeshGradient`, `Aurora`, `GridPattern`, `DotPattern`, `Noise`
+   - Hooks: `useDeck()` / `useOptionalDeck()` for slide state, `useSlideSteps()` for stepped components, `useDeckController()`, `useKeyboardNavigation()`
+   - Parts are flat named exports with `data-slot` (`TitleSlideHeading`); the older dot form (`TitleSlide.Heading`) remains as an alias
+   - **Read `COMPONENT_GUIDELINES.md` before adding or changing a component.** After changing `registry.json`, run `python3 scripts/check-registry.py` and `pnpm registry:build`
    - `TitleSlide` uses the compound component pattern (`TitleSlide.Heading`, `TitleSlide.SubHeading`, `TitleSlide.Meta`)
 
 2. **Website** (`web/features/`) — Landing page sections, each in its own feature folder (hero, features, code-example, quickstart, cta, footer, demo). Composed together in `app/page.tsx`.
@@ -40,7 +43,7 @@ Components are published via the shadcn CLI registry:
 
 ### Demos
 
-Live presentations live in `app/demos/` (route-based) and `web/features/demo/` (embedded in landing page). Each demo is a `<Deck>` with `<Slide>` children.
+Each component has a review deck under `app/preview/<name>` (not indexed). Live presentations live in `app/demos/` (route-based) and `web/features/demo/` (embedded in landing page). Each demo is a `<Deck>` with `<Slide>` children.
 
 ## Styling
 

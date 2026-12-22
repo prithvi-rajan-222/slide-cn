@@ -84,6 +84,12 @@ A deck is not always full-screen. It is embedded in docs pages, landing pages an
 - Use viewport breakpoints only in `Deck` and `Slide` themselves, for things that really depend on the device (touch scrolling).
 - Type inside a component scales in steps with the container (`text-2xl @2xl/slide:text-4xl @5xl/slide:text-6xl`). Keep body copy readable from the back of a room: the default size on a full slide should not go below `text-lg`.
 - Outside a `Slide` (a docs preview, a card) there is no container, so the unprefixed classes apply. They must look right on their own.
+- **Size type from the slide, not from the component's own width.** Reading distance depends on how big the slide is, not on how wide one cell is. A component must not make its own root a size container to scale its type: `container-type: inline-size` gives an element zero intrinsic width, so it collapses inside `w-fit`, flex rows, `auto` grid columns and centred columns. (A component may be a container for *layout* decisions such as column count, but only on an inner element that already has a definite width, never on the root.)
+- **Legibility floor on a full slide** (the `@5xl/slide` step and up, about 1024px): nothing that carries meaning under 18px, secondary text (labels, captions, author lines, deltas) at least 20px, body text at least 28px. A `size="sm"` variant means about 18px, not 14px. Check computed sizes at 1440x900, do not eyeball it.
+- **Responsive type goes through a CSS variable**, so a plain `className` override still wins. `tailwind-merge` only removes a class when the variants match, so `className="text-7xl"` does not beat a built-in `@5xl/slide:text-6xl`; the user's size is silently ignored on a full slide. Write the size once and step the variable instead:
+  `text-[length:var(--title-size)] [--title-size:2.25rem] @3xl/slide:[--title-size:3rem] @5xl/slide:[--title-size:3.75rem]`.
+  Now `className="text-7xl"` replaces the single font-size class at every width. Do the same for any other property a user is likely to override that you also vary by container (gap, padding).
+- An element cannot query itself: `@md/slide:` on the element that declares `@container/slide` never applies. Put the variant on a descendant.
 
 ## 6. Colour and theme
 

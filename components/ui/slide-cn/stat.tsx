@@ -15,8 +15,9 @@ import { cn } from "@/lib/utils";
  * - `Stat` is a `dl`, `StatLabel` a `dt`, `StatValue` and `StatDescription` are `dd`s.
  *   Write the label first so the markup is a valid description list. The value is
  *   still shown on top; put `className="order-first"` on `StatLabel` to flip that.
- * - `Stat` is its own container (`@container/stat`), so the type scales with the room
- *   the stat is given (a card, half a split, a grid cell), not with the whole slide.
+ * - Type scales with the slide (`@container/slide`). `size` sets the density: `sm` for
+ *   a grid of cards, the default for a row of three or four, `lg` for a headline
+ *   number beside other content, `xl` for a slide that is only the number.
  * - `StatNumber` counts up to its value when it appears. The final value is what the
  *   server renders, so it is correct without JavaScript and for screen readers.
  * - `StatGroup` lays stats out in columns that wrap on their own.
@@ -31,13 +32,15 @@ import { cn } from "@/lib/utils";
  * ```
  */
 
-const statVariants = cva("group/stat @container/stat flex w-full min-w-0 flex-col", {
+const statVariants = cva("group/stat flex w-full min-w-0 flex-col", {
 	variants: {
+		// Type sizes are variables, read by the parts below, so a plain `text-*` class
+		// on a part replaces the size at every step.
 		size: {
-			sm: "gap-1",
-			default: "gap-1.5",
-			lg: "gap-2 @lg/stat:gap-3",
-			xl: "gap-3 @lg/stat:gap-4",
+			sm: "gap-1 [--stat-value-size:1.875rem] @3xl/slide:[--stat-value-size:2.25rem] @5xl/slide:[--stat-value-size:3rem] [--stat-label-size:1rem] @5xl/slide:[--stat-label-size:1.125rem] [--stat-description-size:0.875rem] @3xl/slide:[--stat-description-size:1rem] @5xl/slide:[--stat-description-size:1.125rem]",
+			default: "gap-1.5 @5xl/slide:gap-2 [--stat-value-size:2.25rem] @3xl/slide:[--stat-value-size:3rem] @5xl/slide:[--stat-value-size:3.75rem] [--stat-label-size:1rem] @3xl/slide:[--stat-label-size:1.125rem] @5xl/slide:[--stat-label-size:1.25rem] [--stat-description-size:0.875rem] @3xl/slide:[--stat-description-size:1rem] @5xl/slide:[--stat-description-size:1.25rem]",
+			lg: "gap-2 @5xl/slide:gap-3 [--stat-value-size:3rem] @3xl/slide:[--stat-value-size:4.5rem] @5xl/slide:[--stat-value-size:6rem] [--stat-label-size:1.125rem] @3xl/slide:[--stat-label-size:1.25rem] @5xl/slide:[--stat-label-size:1.5rem] [--stat-description-size:1rem] @3xl/slide:[--stat-description-size:1.125rem] @5xl/slide:[--stat-description-size:1.25rem]",
+			xl: "gap-2 @3xl/slide:gap-3 @5xl/slide:gap-4 [--stat-value-size:3.75rem] @3xl/slide:[--stat-value-size:6rem] @5xl/slide:[--stat-value-size:8rem] [--stat-label-size:1.125rem] @3xl/slide:[--stat-label-size:1.5rem] @5xl/slide:[--stat-label-size:1.875rem] [--stat-description-size:1rem] @3xl/slide:[--stat-description-size:1.25rem] @5xl/slide:[--stat-description-size:1.5rem]",
 		},
 		align: {
 			start: "items-start text-left",
@@ -72,10 +75,7 @@ function StatLabel({ className, ...props }: React.ComponentProps<"dt">) {
 		<dt
 			data-slot="stat-label"
 			className={cn(
-				"order-2 text-base font-medium text-balance text-muted-foreground @2xs/stat:text-lg",
-				"group-data-[size=sm]/stat:text-sm group-data-[size=sm]/stat:@2xs/stat:text-base",
-				"group-data-[size=lg]/stat:@lg/stat:text-xl group-data-[size=lg]/stat:@2xl/stat:text-2xl",
-				"group-data-[size=xl]/stat:@lg/stat:text-2xl group-data-[size=xl]/stat:@3xl/stat:text-3xl",
+				"order-2 text-[length:var(--stat-label-size,1rem)] leading-snug font-medium text-balance text-muted-foreground",
 				className
 			)}
 			{...props}
@@ -88,10 +88,7 @@ function StatValue({ className, ...props }: React.ComponentProps<"dd">) {
 		<dd
 			data-slot="stat-value"
 			className={cn(
-				"order-1 max-w-full text-4xl wrap-anywhere leading-none font-semibold tracking-tight text-foreground tabular-nums @2xs/stat:text-5xl @lg/stat:text-6xl",
-				"group-data-[size=sm]/stat:text-2xl group-data-[size=sm]/stat:@2xs/stat:text-3xl group-data-[size=sm]/stat:@lg/stat:text-4xl",
-				"group-data-[size=lg]/stat:text-5xl group-data-[size=lg]/stat:@2xs/stat:text-6xl group-data-[size=lg]/stat:@lg/stat:text-7xl group-data-[size=lg]/stat:@2xl/stat:text-8xl",
-				"group-data-[size=xl]/stat:text-6xl group-data-[size=xl]/stat:@xs/stat:text-7xl group-data-[size=xl]/stat:@lg/stat:text-8xl group-data-[size=xl]/stat:@3xl/stat:text-9xl",
+				"order-1 max-w-full text-[length:var(--stat-value-size,2.25rem)] leading-none font-semibold tracking-tight wrap-break-word text-foreground tabular-nums",
 				className
 			)}
 			{...props}
@@ -104,10 +101,7 @@ function StatDescription({ className, ...props }: React.ComponentProps<"dd">) {
 		<dd
 			data-slot="stat-description"
 			className={cn(
-				"order-3 text-sm text-pretty text-muted-foreground @2xs/stat:text-base",
-				"group-data-[size=sm]/stat:text-xs group-data-[size=sm]/stat:@2xs/stat:text-sm",
-				"group-data-[size=lg]/stat:@lg/stat:text-lg",
-				"group-data-[size=xl]/stat:@lg/stat:text-lg group-data-[size=xl]/stat:@3xl/stat:text-xl",
+				"order-3 text-[length:var(--stat-description-size,0.875rem)] leading-normal text-pretty text-muted-foreground",
 				className
 			)}
 			{...props}
@@ -119,10 +113,11 @@ const statDeltaVariants = cva(
 	"font-medium whitespace-nowrap tabular-nums [&_svg]:me-[0.15em] [&_svg]:inline-block [&_svg]:size-[1.1em] [&_svg]:align-[-0.18em]",
 	{
 		variants: {
-			// The tokens have no "good" colour, so success is the one raw colour here.
+			// The tokens have no "good" colour, and `destructive` is tuned for fills, not
+			// for text on a coloured theme, so both tones carry their own light/dark pair.
 			tone: {
-				positive: "text-green-700 dark:text-green-400",
-				negative: "text-destructive",
+				positive: "text-green-800 dark:text-green-300",
+				negative: "text-red-800 dark:text-red-300",
 				neutral: "text-muted-foreground",
 			},
 		},
@@ -165,7 +160,6 @@ function StatDelta({
 
 function StatNumber({
 	value,
-	from = 0,
 	duration = 1.2,
 	delay = 0,
 	locale = "en-US",
@@ -174,7 +168,6 @@ function StatNumber({
 	...props
 }: Omit<React.ComponentProps<"span">, "children"> & {
 	value: number;
-	from?: number;
 	duration?: number;
 	delay?: number;
 	locale?: string;
@@ -190,24 +183,34 @@ function StatNumber({
 	const { text, formatFrame } = React.useMemo(() => {
 		const options = JSON.parse(formatKey) as Intl.NumberFormatOptions | null;
 		const formatter = new Intl.NumberFormat(locale, options ?? undefined);
+		if (options?.notation === "compact") {
+			return {
+				text: formatter.format(value),
+				formatFrame: (n: number) =>
+					formatter.format(Math.abs(value) >= 100 ? Math.round(n) || 0 : n),
+			};
+		}
 		// Keep the final value's decimals on every frame so the number does not jitter.
 		const digits =
 			formatter.formatToParts(value).find((part) => part.type === "fraction")?.value.length ?? 0;
-		const frame =
-			options?.notation === "compact"
-				? formatter
-				: new Intl.NumberFormat(locale, {
-						...options,
-						minimumFractionDigits: digits,
-						maximumFractionDigits: digits,
-					});
-		return { text: formatter.format(value), formatFrame: (n: number) => frame.format(n) };
+		const frame = new Intl.NumberFormat(locale, {
+			...options,
+			minimumFractionDigits: digits,
+			maximumFractionDigits: digits,
+		});
+		const scale = 10 ** digits;
+		return {
+			text: formatter.format(value),
+			// Round first, and turn -0 into 0, so a count towards a negative value
+			// never shows "-0".
+			formatFrame: (n: number) => frame.format(Math.round(n * scale) / scale || 0),
+		};
 	}, [value, locale, formatKey]);
 
 	React.useLayoutEffect(() => {
 		const final = finalRef.current;
 		const ticker = tickerRef.current;
-		if (!final || !ticker || reduceMotion || from === value) return;
+		if (!final || !ticker || reduceMotion || value === 0) return;
 
 		// The final value stays in the DOM (it holds the width and is what assistive
 		// tech reads); the ticker is drawn on top of it while the count runs.
@@ -216,10 +219,10 @@ function StatNumber({
 			ticker.textContent = "";
 		};
 		final.style.opacity = "0";
-		ticker.textContent = formatFrame(from);
+		ticker.textContent = formatFrame(0);
 		if (!inView) return reset;
 
-		const controls = animate(from, value, {
+		const controls = animate(0, value, {
 			duration,
 			delay,
 			ease: [0.16, 1, 0.3, 1],
@@ -232,7 +235,7 @@ function StatNumber({
 			controls.stop();
 			reset();
 		};
-	}, [inView, reduceMotion, from, value, duration, delay, formatFrame]);
+	}, [inView, reduceMotion, value, duration, delay, formatFrame]);
 
 	return (
 		<span
@@ -243,7 +246,11 @@ function StatNumber({
 			<span ref={finalRef} className="col-start-1 row-start-1">
 				{text}
 			</span>
-			<span ref={tickerRef} aria-hidden="true" className="col-start-1 row-start-1" />
+			<span
+				ref={tickerRef}
+				aria-hidden="true"
+				className="col-start-1 row-start-1 whitespace-nowrap select-none"
+			/>
 		</span>
 	);
 }

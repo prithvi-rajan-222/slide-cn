@@ -1,17 +1,21 @@
 ---
-title: Chart
-description: Put shadcn charts on a slide, sized to the slide and readable from the back of the room.
+title: Chart (SlideChart)
+description: SlideChart, registry name slide-chart, puts shadcn charts on a slide, sized to the slide and readable from the back of the room.
 ---
 
 ## Overview
 
 Slide-CN does not ship its own charting library. Charts are the shadcn [Chart](https://ui.shadcn.com/docs/components/chart) component, which is [Recharts](https://recharts.github.io) with theme tokens. You write Recharts directly and keep all of its API.
 
-What Slide-CN adds is `SlideChart`, a small frame that fixes the three things that go wrong when a dashboard chart lands on a slide:
+`SlideChart` (installed as `slide-chart`) is a small frame around it. It is deliberately thin, so here is exactly what it does:
 
+- **Structure.** A `figure` with a header (title and description), the plot, and a source caption. The title names the figure for screen readers. A chart on a slide makes one claim, and the title is where you state it.
 - **Size.** shadcn's `ChartContainer` is always 16:9, so it overflows a slide with a header and leaves a gap in a tall column. `SlideChartContent` fills the space its parent gives it, and only falls back to 16:9 when the parent has no height.
-- **Type.** Dashboard charts use 12px labels. `SlideChartContent` scales ticks, legend and tooltip with the slide, up to 20px on a full-screen slide.
-- **A point.** A chart on a slide makes one claim. `SlideChartTitle` states it, `SlideChartCaption` cites the source, and `var(--chart-muted)` greys out everything you are not talking about.
+- **Type.** Dashboard charts use 12px labels. `SlideChartContent` steps the type up with the slide, to 20px on a full-screen slide, and the tooltip, legend and their colour swatches scale with it.
+- **Emphasis.** `var(--chart-muted)` greys out everything you are not talking about.
+- **Tick colour.** Recharts 3 renamed its tick markup, so shadcn's tick colour rule no longer matches and axis labels fall back to a fixed `#666`, which is hard to read on dark and tinted themes. `SlideChartContent` points them back at `--muted-foreground`.
+
+**When plain shadcn chart is enough.** If you do not need the title and caption, most of the sizing is one line: `<ChartContainer className="aspect-auto h-full min-h-0 w-full text-xl">`. That looks nearly the same for the plot itself. What you give up is the type stepping down in a small embedded deck, the scaled tooltip and legend swatches, the tick colour fix and `--chart-muted`.
 
 Do not reach for a chart when one number tells the story. Use a big number instead, and save the chart for when the shape of the data is the point.
 
@@ -77,6 +81,7 @@ import {
   SlideChartCaption,
   SlideChartContent,
   SlideChartDescription,
+  SlideChartHeader,
   SlideChartTitle,
 } from "@/components/ui/slide-cn/slide-chart"
 
@@ -95,8 +100,10 @@ const revenueConfig = {
 export function RevenueChart() {
   return (
     <SlideChart>
-      <SlideChartTitle>Enterprise nearly caught self-serve in Q4</SlideChartTitle>
-      <SlideChartDescription>New revenue by quarter, $k</SlideChartDescription>
+      <SlideChartHeader>
+        <SlideChartTitle>Enterprise nearly caught self-serve in Q4</SlideChartTitle>
+        <SlideChartDescription>New revenue by quarter, $k</SlideChartDescription>
+      </SlideChartHeader>
       <SlideChartContent config={revenueConfig}>
         <BarChart accessibilityLayer data={revenue}>
           <CartesianGrid vertical={false} />
@@ -119,6 +126,8 @@ Three props are worth copying into every slide chart:
 - `width="auto"` on `YAxis` lets the axis grow with the larger type. The Recharts default is a fixed 60px, which clips long labels at slide scale.
 - `itemSorter={null}` on `ChartLegend` keeps the legend in the order you declared the series. Recharts sorts it alphabetically otherwise.
 - `accessibilityLayer` on the chart makes it keyboard and screen reader friendly.
+
+The tooltip and legend scale on their own. If a tooltip has long labels, pass a width to it directly: `<ChartTooltipContent className="min-w-[14em]" />`.
 
 ### Line
 
@@ -294,8 +303,10 @@ export function RegionsChart({ highlight = "APAC" }: { highlight?: string }) {
 
   return (
     <SlideChart>
-      <SlideChartTitle>APAC grew almost three times faster than anywhere else</SlideChartTitle>
-      <SlideChartDescription>Revenue growth, year on year</SlideChartDescription>
+      <SlideChartHeader>
+        <SlideChartTitle>APAC grew almost three times faster than anywhere else</SlideChartTitle>
+        <SlideChartDescription>Revenue growth, year on year</SlideChartDescription>
+      </SlideChartHeader>
       <SlideChartContent config={regionsConfig}>
         <BarChart accessibilityLayer data={rows} margin={{ top: 32 }} barCategoryGap="22%">
           <XAxis dataKey="region" tickLine={false} axisLine={false} tickMargin={8} />
@@ -371,10 +382,10 @@ Add `min-h-0` to the content area so the chart can shrink to fit under the heade
 ```tsx
 <Slide>
   <HeaderWithContent>
-    <HeaderWithContent.Header>Performance</HeaderWithContent.Header>
-    <HeaderWithContent.Content className="min-h-0">
+    <HeaderWithContentHeader>Performance</HeaderWithContentHeader>
+    <HeaderWithContentContent className="min-h-0">
       <LatencyChart />
-    </HeaderWithContent.Content>
+    </HeaderWithContentContent>
   </HeaderWithContent>
 </Slide>
 ```
@@ -386,7 +397,7 @@ A chart shows the shape, a number says how much. Put the numbers in the narrow s
 ```tsx
 <Slide>
   <HorizontalSplit ratio={0.35}>
-    <HorizontalSplit.Left className="flex flex-col justify-center p-6 @3xl/slide:p-12">
+    <HorizontalSplitLeft className="flex flex-col justify-center p-6 @3xl/slide:p-12">
       <dl className="flex flex-col gap-8">
         <div className="flex flex-col gap-1">
           <dd className="text-5xl font-bold tracking-tight @5xl/slide:text-7xl">7.4k</dd>
@@ -397,10 +408,10 @@ A chart shows the shape, a number says how much. Put the numbers in the narrow s
           <dt className="text-lg text-muted-foreground @5xl/slide:text-xl">month on month</dt>
         </div>
       </dl>
-    </HorizontalSplit.Left>
-    <HorizontalSplit.Right className="min-h-0 p-6 @3xl/slide:p-12">
+    </HorizontalSplitLeft>
+    <HorizontalSplitRight className="min-h-0 p-6 @3xl/slide:p-12">
       <SignupsChart />
-    </HorizontalSplit.Right>
+    </HorizontalSplitRight>
   </HorizontalSplit>
 </Slide>
 ```
@@ -423,7 +434,11 @@ A title, description, legend and caption together take about 160px. In a short e
 
 ## Colour, light and dark
 
-Series colours come from the `--chart-1` to `--chart-5` tokens, which have separate light and dark values, so a chart follows the mode with no extra work. Axis labels, grid lines, the tooltip and `--chart-muted` use `--muted-foreground`, `--border`, `--background` and `--foreground`, so they follow a Slide-CN theme too.
+Series colours come from the `--chart-1` to `--chart-5` tokens, which have separate light and dark values, so a chart follows the mode with no extra work. Axis labels, grid lines, the tooltip and `--chart-muted` use `--muted-foreground`, `--border`, `--background` and `--foreground`.
+
+The Slide-CN themes (Sky, Rose, Earth) each define their own five chart colours for light and for dark. They are chosen so that every colour has at least 3:1 contrast against all of that theme's backgrounds and its card colour, and so that any two of the five stay apart for people with red-green colour blindness. Use them in order: `--chart-1` is the theme's own hue, and neighbours alternate warm and cool.
+
+Two limits to know about. The dark themes have mid-tone backgrounds, so their chart colours are all light pastels and differ mostly by hue. And five is the ceiling: with more series, group the rest into "Other" or use the [emphasis](#emphasis) pattern instead of adding colours.
 
 To give one series different colours per mode, use `theme` instead of `color` in the config:
 
@@ -459,7 +474,7 @@ Hovering shows the tooltip as usual. Swipe navigation only listens to touch, so 
 
 ### SlideChart
 
-The `figure` that holds the title, plot and caption. Fills its parent.
+The `figure` that holds the header, plot and caption. It takes the width and height of its parent, because a chart has no natural height of its own.
 
 <TypeTable
   type={{
@@ -467,16 +482,20 @@ The `figure` that holds the title, plot and caption. Fills its parent.
       type: "string",
       description: "Additional classes for the figure.",
     },
-    "...props": {
-      type: 'React.ComponentProps<"figure">',
-      description: "Any figure attribute, for example aria-label when there is no title.",
+    "aria-label": {
+      type: "string",
+      description: "Names the figure when there is no SlideChartTitle. Takes priority over the title when both are present.",
     },
   }}
 />
 
+### SlideChartHeader
+
+Groups the title and description and spaces them. Renders a `div`. Optional when there is only a title.
+
 ### SlideChartTitle
 
-The claim the chart makes, as a sentence. Renders a `div`.
+The claim the chart makes, as a sentence. Renders a `div` and names the figure through `aria-labelledby`.
 
 ### SlideChartDescription
 
@@ -500,11 +519,11 @@ shadcn's `ChartContainer`, sized and typeset for a slide. Takes the same props.
     },
     className: {
       type: "string",
-      description: "Override the size or type scale, for example aspect-square or text-base.",
+      description: "Override the shape or the type size, for example aspect-square or text-base. A plain text size wins at every slide size.",
     },
   }}
 />
 
 ### SlideChartCaption
 
-The source line under the plot. Renders a `figcaption`, which also gives the figure its accessible name.
+The source line under the plot. Renders a `figcaption`.

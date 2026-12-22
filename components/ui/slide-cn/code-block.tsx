@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter"
 
@@ -18,7 +20,8 @@ import { cn } from "@/lib/utils"
  * />
  * ```
  *
- * Display only: no editing, copy button or execution.
+ * Display only: no editing, copy button or execution. Long code scrolls inside the
+ * block when the parent has a set height (the block is `max-h-full`).
  */
 
 // Syntax colours are the chart tokens pulled towards the text colour so they stay
@@ -121,13 +124,31 @@ function CodeBlock({
 	...props
 }: CodeBlockProps) {
 	const hasHighlight = !!highlightLines?.length
+	const rootRef = React.useRef<HTMLDivElement>(null)
+	// Only a block that really scrolls sideways keeps horizontal touch for itself.
+	// Otherwise a swipe that starts on the code still changes the slide.
+	const [scrollsX, setScrollsX] = React.useState(false)
+
+	React.useEffect(() => {
+		const pre = rootRef.current?.querySelector("pre")
+		if (!pre) return
+		const measure = () => setScrollsX(pre.scrollWidth > pre.clientWidth + 1)
+		measure()
+		const observer = new ResizeObserver(measure)
+		observer.observe(pre)
+		return () => observer.disconnect()
+	}, [code])
 
 	return (
 		<div
+			ref={rootRef}
 			data-slot="code-block"
 			data-language={language}
 			className={cn(
-				"w-full min-w-0 overflow-hidden rounded-lg border bg-card text-sm text-card-foreground @3xl/slide:text-base @5xl/slide:text-lg",
+				// max-h-full: in a parent with a set height, long code scrolls inside the block.
+				"flex max-h-full w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-card text-card-foreground",
+				// The size steps through a CSS variable, so a plain className such as "text-xs" still wins.
+				"text-[length:var(--code-block-size)] [--code-block-size:0.875rem] @3xl/slide:[--code-block-size:1rem] @5xl/slide:[--code-block-size:1.125rem]",
 				className
 			)}
 			style={{ ...codeVars, ...style }}
@@ -136,7 +157,7 @@ function CodeBlock({
 			{title != null && (
 				<div
 					data-slot="code-block-title"
-					className="border-b bg-muted/50 px-[1.25em] py-[0.6em] font-mono text-[0.85em] text-muted-foreground"
+					className="shrink-0 border-b bg-muted/50 px-[1.25em] py-[0.6em] font-mono text-[0.85em] text-muted-foreground"
 				>
 					{title}
 				</div>
@@ -146,6 +167,7 @@ function CodeBlock({
 				style={codeTheme}
 				showLineNumbers={showLineNumbers}
 				wrapLines={hasHighlight}
+				data-no-swipe={scrollsX ? "" : undefined}
 				lineProps={
 					hasHighlight
 						? (line: number) => {
@@ -156,7 +178,7 @@ function CodeBlock({
 										display: "block",
 										margin: "0 -1.25em",
 										padding: "0 1.25em",
-										opacity: on ? 1 : 0.45,
+										opacity: on ? 1 : 0.6,
 										background: on
 											? "color-mix(in oklab, var(--primary) 12%, transparent)"
 											: undefined,
@@ -176,9 +198,21 @@ function CodeBlock({
 				customStyle={{
 					margin: 0,
 					padding: "1em 1.25em",
-					overflowX: "auto",
+					overflow: "auto",
+					minHeight: 0,
+					flex: "1 1 auto",
+					touchAction: scrollsX ? "pan-x pan-y" : "pan-y",
 				}}
-				codeTagProps={{ style: { fontFamily: "inherit", fontSize: "inherit" } }}
+				// The code box grows to its longest line, so a highlighted line's band runs
+				// the full scroll width, not just the visible part.
+				codeTagProps={{
+					style: {
+						display: "inline-block",
+						minWidth: "100%",
+						fontFamily: "inherit",
+						fontSize: "inherit",
+					},
+				}}
 			>
 				{code}
 			</SyntaxHighlighter>

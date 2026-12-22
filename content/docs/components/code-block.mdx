@@ -70,6 +70,8 @@ const code = `export function greet(name: string) {
 
 The block fills the width of its parent and scrolls sideways if a line is too long. Size it by sizing the parent, or with a `max-w-*` class.
 
+It is never taller than its parent (`max-h-full`). When the parent has a set height, such as a split pane or a grid cell with `min-h-0`, long code scrolls inside the block instead of running off the slide.
+
 ```tsx
 <HorizontalSplit ratio={0.4}>
   <HorizontalSplitLeft className="flex flex-col justify-center gap-4 p-8">
@@ -82,7 +84,9 @@ The block fills the width of its parent and scrolls sideways if a line is too lo
 </HorizontalSplit>
 ```
 
-**Font size** steps up with the slide: `text-sm`, then `text-base`, then `text-lg` on a full-size slide. Set your own with a class, for example `className="text-xl"` for a three-line snippet.
+**Font size** steps up with the slide: 14px, then 16px, then 18px on a full-size slide. A size class replaces all three steps, so `className="text-2xl"` for a three-line snippet is 24px at every slide size.
+
+**Touch.** A swipe that starts on the code changes the slide as usual. Only a block that really overflows sideways keeps horizontal swipes for its own scrolling.
 
 **Colours** are CSS variables set on the root, built from `--chart-1` to `--chart-5`. Override one with a class:
 

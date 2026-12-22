@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-mesh",
+  "title": "Mesh Gradient",
+  "description": "A soft multi-point gradient background built from the theme's background tokens",
+  "files": [
+    {
+      "path": "components/ui/slide-cn/backgrounds/gradients/mesh.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// Themes define --background-2 and --background-3. Without a theme, fall back to\n// tints of the base tokens so the background is never blank.\nconst BG_2 = \"var(--background-2, color-mix(in oklab, var(--primary) 14%, var(--background)))\"\nconst BG_3 = \"var(--background-3, var(--muted))\"\nconst GLOW =\n\t\"color-mix(in oklab, var(--primary) calc(var(--slide-glow-opacity, 0.35) * 60%), transparent)\"\n\n/**\n * MeshGradient\n *\n * Slide background: soft pools of the theme's background tokens with a glow of the\n * primary colour. Static, pure CSS. Children are layered on top.\n *\n * ```tsx\n * <Slide background={<MeshGradient />}>...</Slide>\n * ```\n */\nfunction MeshGradient({ className, style, ...props }: React.ComponentProps<\"div\">) {\n\treturn (\n\t\t<div\n\t\t\tdata-slot=\"mesh-gradient\"\n\t\t\taria-hidden\n\t\t\tclassName={cn(\n\t\t\t\t\"relative isolate grid size-full overflow-hidden *:col-start-1 *:row-start-1\",\n\t\t\t\tclassName\n\t\t\t)}\n\t\t\tstyle={{\n\t\t\t\tbackgroundColor: \"var(--background)\",\n\t\t\t\tbackgroundImage: [\n\t\t\t\t\t`radial-gradient(at 12% 18%, ${BG_2} 0, transparent 55%)`,\n\t\t\t\t\t`radial-gradient(at 88% 12%, ${BG_3} 0, transparent 50%)`,\n\t\t\t\t\t`radial-gradient(at 78% 88%, ${BG_2} 0, transparent 55%)`,\n\t\t\t\t\t`radial-gradient(at 15% 92%, ${BG_3} 0, transparent 50%)`,\n\t\t\t\t\t`radial-gradient(at 55% 45%, ${GLOW} 0, transparent 60%)`,\n\t\t\t\t].join(\", \"),\n\t\t\t\t...style,\n\t\t\t}}\n\t\t\t{...props}\n\t\t/>\n\t)\n}\n\nexport { MeshGradient }\n",
+      "type": "registry:component",
+      "target": "components/ui/slide-cn/backgrounds/gradients/mesh.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

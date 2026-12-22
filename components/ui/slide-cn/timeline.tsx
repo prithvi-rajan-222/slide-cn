@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
  * Ordered steps joined by a line: a roadmap, a history, a process.
  *
  * - `orientation="horizontal"` (default) lays items in a row, and stacks them when the
- *   timeline itself is narrower than 42rem
+ *   timeline itself is narrower than 36rem
  * - `orientation="vertical"` always stacks; `align="center"` alternates sides
  *
  * ```tsx
@@ -19,7 +19,8 @@ import { cn } from "@/lib/utils"
  * ```
  *
  * Layout is plain CSS driven by `data-layout` on the root, so items need no props
- * from their parent and can be wrapped or mapped freely.
+ * from their parent and can be wrapped or mapped freely. In a row the items share
+ * one grid (subgrid), so markers stay on one line even when a label wraps.
  */
 
 type TimelineProps = React.ComponentProps<"div"> & {
@@ -49,15 +50,27 @@ function Timeline({
 			data-orientation={orientation}
 			data-align={align}
 			data-layout={layout}
-			className={cn("group/timeline @container/timeline w-full min-w-0", className)}
+			className={cn(
+				"group/timeline w-full min-w-0",
+				// Type steps with the slide through a CSS variable, so "text-sm" on the root still wins.
+				"text-[length:var(--timeline-size)] [--timeline-size:1rem] @3xl/slide:[--timeline-size:1.125rem] @5xl/slide:[--timeline-size:1.25rem]",
+				className
+			)}
 			{...props}
 		>
-			<ol
-				data-slot="timeline-list"
-				className="flex flex-col group-data-[layout=horizontal]/timeline:@2xl/timeline:flex-row"
-			>
-				{children}
-			</ol>
+			{/*
+			  The size container is this inner element, never the root: a size container has
+			  no intrinsic width, so the min-width keeps the timeline from collapsing inside
+			  w-fit, flex-row and auto-column parents.
+			*/}
+			<div data-slot="timeline-container" className="@container/timeline w-full min-w-56">
+				<ol
+					data-slot="timeline-list"
+					className="flex flex-col group-data-[layout=horizontal]/timeline:@xl/timeline:grid group-data-[layout=horizontal]/timeline:@xl/timeline:grid-flow-col group-data-[layout=horizontal]/timeline:@xl/timeline:auto-cols-fr group-data-[layout=horizontal]/timeline:@xl/timeline:grid-rows-[auto_auto_auto]"
+				>
+					{children}
+				</ol>
+			</div>
 		</div>
 	)
 }
@@ -96,13 +109,17 @@ function TimelineItem({
 	delete props.isFirst
 	delete props.isLast
 
+	const hasLabel = label != null && label !== false && label !== ""
+
 	return (
 		<li
 			data-slot="timeline-item"
+			data-labeled={hasLabel}
 			className={cn(
-				"group/timeline-item grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-1.5",
-				"group-data-[layout=alternate]/timeline:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] group-data-[layout=alternate]/timeline:gap-x-6",
-				"group-data-[layout=horizontal]/timeline:@2xl/timeline:flex-1 group-data-[layout=horizontal]/timeline:@2xl/timeline:content-start group-data-[layout=horizontal]/timeline:@2xl/timeline:grid-cols-1 group-data-[layout=horizontal]/timeline:@2xl/timeline:justify-items-center group-data-[layout=horizontal]/timeline:@2xl/timeline:gap-x-0 group-data-[layout=horizontal]/timeline:@2xl/timeline:gap-y-3",
+				"group/timeline-item grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-[1.25em]",
+				"group-data-[layout=alternate]/timeline:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] group-data-[layout=alternate]/timeline:gap-x-[1.5em]",
+				// In a row every item spans the list's three rows: label, marker, content.
+				"group-data-[layout=horizontal]/timeline:@xl/timeline:row-span-3 group-data-[layout=horizontal]/timeline:@xl/timeline:grid-cols-1 group-data-[layout=horizontal]/timeline:@xl/timeline:grid-rows-subgrid group-data-[layout=horizontal]/timeline:@xl/timeline:justify-items-center group-data-[layout=horizontal]/timeline:@xl/timeline:gap-x-0 group-data-[layout=horizontal]/timeline:@xl/timeline:gap-y-[0.6em]",
 				className
 			)}
 			{...props}
@@ -115,15 +132,15 @@ function TimelineItem({
 					// One custom marker widens every indicator, so dots and icons share an axis.
 					"group-has-data-[marker=custom]/timeline:min-w-9",
 					"group-data-[layout=alternate]/timeline:col-start-2",
-					"group-data-[layout=horizontal]/timeline:@2xl/timeline:row-span-1 group-has-data-[marker=custom]/timeline:group-data-[layout=horizontal]/timeline:@2xl/timeline:min-h-9 group-data-[layout=horizontal]/timeline:@2xl/timeline:row-start-2 group-data-[layout=horizontal]/timeline:@2xl/timeline:w-full group-data-[layout=horizontal]/timeline:@2xl/timeline:flex-row"
+					"group-data-[layout=horizontal]/timeline:@xl/timeline:row-span-1 group-data-[layout=horizontal]/timeline:@xl/timeline:row-start-2 group-data-[layout=horizontal]/timeline:@xl/timeline:w-full group-data-[layout=horizontal]/timeline:@xl/timeline:flex-row group-has-data-[marker=custom]/timeline:group-data-[layout=horizontal]/timeline:@xl/timeline:min-h-9"
 				)}
 			>
-				<span className="hidden h-px flex-1 bg-border group-first/timeline-item:opacity-0 group-data-[layout=horizontal]/timeline:@2xl/timeline:block" />
+				<span className="hidden h-px flex-1 bg-border group-first/timeline-item:opacity-0 group-data-[layout=horizontal]/timeline:@xl/timeline:block" />
 				{marker ? (
 					<span
 						data-slot="timeline-marker"
 						data-marker="custom"
-						className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/30 bg-background text-primary [&_svg]:size-4"
+						className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/30 bg-background text-base text-primary [&_svg]:size-4"
 					>
 						{marker}
 					</span>
@@ -131,29 +148,31 @@ function TimelineItem({
 					<span
 						data-slot="timeline-marker"
 						data-marker="dot"
-						className="mt-1 size-3 shrink-0 rounded-full bg-primary ring-4 ring-background group-has-data-[marker=custom]/timeline:mt-3 group-data-[layout=horizontal]/timeline:@2xl/timeline:mt-0"
+						className="mt-[calc(0.625em-6px)] size-3 shrink-0 rounded-full bg-primary ring-4 ring-background group-has-data-[marker=custom]/timeline:mt-3 group-data-[labeled=false]/timeline-item:mt-[calc(0.8125em-6px)] group-data-[layout=horizontal]/timeline:@xl/timeline:mt-0"
 					/>
 				)}
-				<span className="mt-1 w-px flex-1 bg-border group-last/timeline-item:opacity-0 group-data-[layout=horizontal]/timeline:@2xl/timeline:mt-0 group-data-[layout=horizontal]/timeline:@2xl/timeline:h-px group-data-[layout=horizontal]/timeline:@2xl/timeline:w-auto" />
+				<span className="mt-1 w-px flex-1 bg-border group-last/timeline-item:opacity-0 group-data-[layout=horizontal]/timeline:@xl/timeline:mt-0 group-data-[layout=horizontal]/timeline:@xl/timeline:h-px group-data-[layout=horizontal]/timeline:@xl/timeline:w-auto" />
 			</div>
 
-			<div
-				data-slot="timeline-label"
-				className={cn(
-					"col-start-2 row-start-1 text-base leading-none font-semibold text-foreground @3xl/slide:text-lg",
-					"group-data-[layout=alternate]/timeline:group-odd/timeline-item:col-start-1 group-data-[layout=alternate]/timeline:group-odd/timeline-item:text-right group-data-[layout=alternate]/timeline:group-even/timeline-item:col-start-3",
-					"group-data-[layout=horizontal]/timeline:@2xl/timeline:col-start-1 group-data-[layout=horizontal]/timeline:@2xl/timeline:flex group-data-[layout=horizontal]/timeline:@2xl/timeline:min-h-8 group-data-[layout=horizontal]/timeline:@2xl/timeline:items-end group-data-[layout=horizontal]/timeline:@2xl/timeline:pb-1 group-data-[layout=horizontal]/timeline:@2xl/timeline:text-center group-data-[layout=horizontal]/timeline:@2xl/timeline:leading-snug"
-				)}
-			>
-				{label}
-			</div>
+			{hasLabel && (
+				<div
+					data-slot="timeline-label"
+					className={cn(
+						"col-start-2 row-start-1 pb-[0.3em] leading-tight font-semibold text-foreground",
+						"group-data-[layout=alternate]/timeline:group-odd/timeline-item:col-start-1 group-data-[layout=alternate]/timeline:group-odd/timeline-item:text-right group-data-[layout=alternate]/timeline:group-even/timeline-item:col-start-3",
+						"group-data-[layout=horizontal]/timeline:@xl/timeline:col-start-1 group-data-[layout=horizontal]/timeline:@xl/timeline:self-end group-data-[layout=horizontal]/timeline:@xl/timeline:px-[0.5em] group-data-[layout=horizontal]/timeline:@xl/timeline:pb-0 group-data-[layout=horizontal]/timeline:@xl/timeline:text-center group-data-[layout=horizontal]/timeline:@xl/timeline:leading-snug group-data-[layout=horizontal]/timeline:@xl/timeline:text-balance"
+					)}
+				>
+					{label}
+				</div>
+			)}
 
 			<div
 				data-slot="timeline-content"
 				className={cn(
-					"col-start-2 row-start-2 pb-10 text-base leading-relaxed text-muted-foreground group-last/timeline-item:pb-0 @3xl/slide:text-lg",
+					"col-start-2 row-start-2 pb-[2em] leading-relaxed text-muted-foreground group-last/timeline-item:pb-0",
 					"group-data-[layout=alternate]/timeline:group-odd/timeline-item:col-start-1 group-data-[layout=alternate]/timeline:group-odd/timeline-item:text-right group-data-[layout=alternate]/timeline:group-even/timeline-item:col-start-3",
-					"group-data-[layout=horizontal]/timeline:@2xl/timeline:col-start-1 group-data-[layout=horizontal]/timeline:@2xl/timeline:row-start-3 group-data-[layout=horizontal]/timeline:@2xl/timeline:max-w-[90%] group-data-[layout=horizontal]/timeline:@2xl/timeline:pb-0 group-data-[layout=horizontal]/timeline:@2xl/timeline:text-center"
+					"group-data-[layout=horizontal]/timeline:@xl/timeline:col-start-1 group-data-[layout=horizontal]/timeline:@xl/timeline:row-start-3 group-data-[layout=horizontal]/timeline:@xl/timeline:px-[0.5em] group-data-[layout=horizontal]/timeline:@xl/timeline:pb-0 group-data-[layout=horizontal]/timeline:@xl/timeline:text-center"
 				)}
 			>
 				{children}

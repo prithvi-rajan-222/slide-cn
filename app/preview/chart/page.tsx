@@ -3,8 +3,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Deck } from "@/components/ui/slide-cn/deck";
 import { Slide } from "@/components/ui/slide-cn/slide";
-import { HeaderWithContent } from "@/components/ui/slide-cn/header-with-content";
-import { HorizontalSplit } from "@/components/ui/slide-cn/horizontal-split";
+import { HeaderWithContent, HeaderWithContentContent, HeaderWithContentHeader } from "@/components/ui/slide-cn/header-with-content";
+import { HorizontalSplit, HorizontalSplitLeft, HorizontalSplitRight } from "@/components/ui/slide-cn/horizontal-split";
 import {
 	ChartAreaDemo,
 	ChartBarDemo,
@@ -29,17 +29,17 @@ export default function ChartPreviewPage() {
 				{/* 2. Under a slide header */}
 				<Slide>
 					<HeaderWithContent>
-						<HeaderWithContent.Header>Performance</HeaderWithContent.Header>
-						<HeaderWithContent.Content className="min-h-0">
+						<HeaderWithContentHeader>Performance</HeaderWithContentHeader>
+						<HeaderWithContentContent className="min-h-0">
 							<ChartLineDemo />
-						</HeaderWithContent.Content>
+						</HeaderWithContentContent>
 					</HeaderWithContent>
 				</Slide>
 
 				{/* 3. Next to stats in a split */}
 				<Slide>
 					<HorizontalSplit ratio={0.35}>
-						<HorizontalSplit.Left className="flex flex-col justify-center gap-8 p-6 @3xl/slide:p-12">
+						<HorizontalSplitLeft className="flex flex-col justify-center gap-8 p-6 @3xl/slide:p-12">
 							<dl className="flex flex-col gap-8">
 								<div className="flex flex-col gap-1">
 									<dd className="text-5xl font-bold tracking-tight @5xl/slide:text-7xl">7.4k</dd>
@@ -50,25 +50,25 @@ export default function ChartPreviewPage() {
 									<dt className="text-lg text-muted-foreground @5xl/slide:text-xl">month on month</dt>
 								</div>
 							</dl>
-						</HorizontalSplit.Left>
-						<HorizontalSplit.Right className="min-h-0 p-6 @3xl/slide:p-12">
+						</HorizontalSplitLeft>
+						<HorizontalSplitRight className="min-h-0 p-6 @3xl/slide:p-12">
 							<ChartAreaDemo />
-						</HorizontalSplit.Right>
+						</HorizontalSplitRight>
 					</HorizontalSplit>
 				</Slide>
 
 				{/* 4. Pie beside copy */}
 				<Slide>
 					<HorizontalSplit>
-						<HorizontalSplit.Left className="flex flex-col justify-center gap-4 p-6 @3xl/slide:p-12">
+						<HorizontalSplitLeft className="flex flex-col justify-center gap-4 p-6 @3xl/slide:p-12">
 							<h2 className="text-3xl font-bold tracking-tight @5xl/slide:text-6xl">Who pays?</h2>
 							<p className="text-lg text-muted-foreground @5xl/slide:text-2xl">
 								Free is still the biggest plan, but Pro and Team together are now 41% of accounts.
 							</p>
-						</HorizontalSplit.Left>
-						<HorizontalSplit.Right className="min-h-0 p-6 @3xl/slide:p-12">
+						</HorizontalSplitLeft>
+						<HorizontalSplitRight className="min-h-0 p-6 @3xl/slide:p-12">
 							<ChartPieDemo />
-						</HorizontalSplit.Right>
+						</HorizontalSplitRight>
 					</HorizontalSplit>
 				</Slide>
 
@@ -89,8 +89,8 @@ export default function ChartPreviewPage() {
 				{/* 7. Two charts in cards */}
 				<Slide>
 					<HeaderWithContent>
-						<HeaderWithContent.Header>In cards</HeaderWithContent.Header>
-						<HeaderWithContent.Content className="grid min-h-0 grid-cols-1 gap-6 @3xl/slide:grid-cols-2">
+						<HeaderWithContentHeader>In cards</HeaderWithContentHeader>
+						<HeaderWithContentContent className="grid min-h-0 grid-cols-1 gap-6 @3xl/slide:grid-cols-2">
 							<Card className="min-h-0">
 								<CardContent className="h-full min-h-0">
 									<ChartBarDemo />
@@ -101,17 +101,17 @@ export default function ChartPreviewPage() {
 									<ChartLineDemo />
 								</CardContent>
 							</Card>
-						</HeaderWithContent.Content>
+						</HeaderWithContentContent>
 					</HeaderWithContent>
 				</Slide>
 
 				{/* 8. For comparison: shadcn's ChartContainer with no adapter */}
 				<Slide>
 					<HeaderWithContent>
-						<HeaderWithContent.Header>Without SlideChart</HeaderWithContent.Header>
-						<HeaderWithContent.Content>
+						<HeaderWithContentHeader>Without SlideChart</HeaderWithContentHeader>
+						<HeaderWithContentContent>
 							<ChartPlainShadcnDemo />
-						</HeaderWithContent.Content>
+						</HeaderWithContentContent>
 					</HeaderWithContent>
 				</Slide>
 			</Deck>

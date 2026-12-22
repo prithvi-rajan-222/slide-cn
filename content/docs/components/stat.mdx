@@ -6,7 +6,7 @@ description: One big number and what it means, alone or in a row, with an option
 ## Overview
 Use a Stat for the number you want the room to remember: traction, a benchmark, a result. It gives you a large value, a label, a line of context and a coloured trend, and it can count up to the value when the slide appears.
 
-A stat sizes to the space it is given, not to the slide. The same markup works full screen, in half a [split](/docs/layouts/horizontal-split), in a [Card](/docs/components/card) or in a grid of four.
+Its type scales with the slide, so it stays readable from the back of the room whether the deck is full screen or embedded in a page. Pick a `size` for how much room each stat has: `sm` in a grid of cards, the default in a row of three or four, `lg` beside other content in a [split](/docs/layouts/horizontal-split), `xl` when the number is the whole slide.
 
 Do not use it for a series of values over time. That is a [Chart](/docs/components/chart). For more than about six numbers, use a table.
 
@@ -105,10 +105,10 @@ For a slide that is only a number, use `size="xl"` and `align="center"`, and let
 </Slide>
 ```
 
-`lg` and `xl` are meant for short values, up to about six characters. A longer figure such as `$1,284,500` reads better at the default size, or shortened to `$1.28M`.
+`xl` is for a short value on a slide of its own, up to about eight characters. In half a split use `lg`. A long figure such as `$1,284,500` in a narrow space reads better shortened to `$1.28M`.
 
 ### Count up
-`StatNumber` counts from `0` to `value` when it comes on screen, then stops. Put units and symbols next to it as plain text.
+`StatNumber` counts from zero to `value` when it comes on screen, then stops. Put units and symbols next to it as plain text.
 
 ```tsx
 <StatValue>
@@ -126,6 +126,8 @@ It keeps the decimals of the final value on every frame, so `1.2` counts `0.0`, 
 ```
 
 The server renders the final value, so the number is right without JavaScript, and screen readers only ever get the final value. People who ask for reduced motion see the final value with no animation. If you do not want the animation at all, leave `StatNumber` out and type the value.
+
+One thing to know: when a page is loaded directly on a slide with a `StatNumber`, the server-rendered final value shows for a moment before the count starts. Moving to the slide inside a running deck does not have this.
 
 ### Trend
 `StatDelta` adds an arrow and a colour. `trend` sets the arrow. The colour follows it (up is green, down is red) unless you set `tone`, which you need when down is the good direction.
@@ -149,7 +151,7 @@ The value is shown first by default. To put the label above it, add `order-first
 ## Composition
 
 ### A row of stats
-`StatGroup` puts stats in equal columns and wraps them when they no longer fit. It works from its own width, so it does the right thing in a narrow column too.
+`StatGroup` puts stats in equal columns and wraps them when they no longer fit. It works from its own width, so it also wraps correctly inside a card or half a split.
 
 ```tsx
 <StatGroup>
@@ -215,9 +217,6 @@ Put the headline number on one side of a split and the evidence on the other.
 </HorizontalSplit>
 ```
 
-### Give it a width
-A stat measures its own width to pick a type size, so its parent has to give it one. A flex or grid cell, a card or a split half all do. A shrink-to-fit parent (`w-fit`, `inline-flex`, an `auto` grid column) does not, and the stat collapses to nothing. Give that parent a width, or set one on the stat itself, for example `className="w-80"`.
-
 ## Reference
 
 ### Stat
@@ -227,7 +226,7 @@ Renders a `dl`. Accepts all `dl` props.
   type={{
     size: {
       type: '"sm" | "default" | "lg" | "xl"',
-      description: "Scale of the value, label and description. Each size also steps up as the stat gets wider.",
+      description: "How big the stat is. Every size also steps up with the width of the slide.",
       default: '"default"'
     },
     align: {
@@ -275,11 +274,6 @@ Renders a `span`. Use it inside `StatValue`.
       description: "The number to show and count up to.",
       required: true
     },
-    from: {
-      type: "number",
-      description: "Where the count starts.",
-      default: "0"
-    },
     duration: {
       type: "number",
       description: "Length of the count in seconds.",
@@ -303,4 +297,4 @@ Renders a `span`. Use it inside `StatValue`.
 />
 
 ### StatGroup
-Renders a `div` grid of equal columns that wrap by the group's own width. Accepts all `div` props. Override the columns with a `grid-cols-*` class.
+Renders a `div` grid of equal columns that wrap when they get narrower than about 11rem. Accepts all `div` props. Override the columns with a `grid-cols-*` class.

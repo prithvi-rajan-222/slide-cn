@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "step",
+  "title": "Step",
+  "description": "Reveal a slide one piece at a time with the next key",
+  "dependencies": [
+    "@radix-ui/react-slot"
+  ],
+  "registryDependencies": [
+    "https://slide-cn.com/r/deck.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/slide-cn/step.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Slot } from \"@radix-ui/react-slot\"\n\nimport { cn } from \"@/lib/utils\"\nimport { useSlideSteps } from \"@/components/ui/slide-cn/slide\"\n\n/**\n * Step\n *\n * Content that stays hidden until the presenter reaches it. The deck's next key reveals\n * the steps on a slide one at a time, in the order they appear, before it moves to the\n * next slide. Going back hides them again.\n *\n * Usage:\n * ```tsx\n * <ul>\n *   <Step asChild><li>First point</li></Step>\n *   <Step asChild><li>Second point</li></Step>\n * </ul>\n * ```\n *\n * Notes:\n * - A hidden step keeps its space, so nothing on the slide moves when it appears\n * - Hidden steps are inert: not focusable and not read by screen readers\n * - Printing shows every step\n * - Outside a Slide, a Step is always shown\n */\nfunction Step({\n\tclassName,\n\tasChild = false,\n\t...props\n}: React.ComponentProps<\"div\"> & { asChild?: boolean }) {\n\tconst shown = useSlideSteps(1) > 0\n\tconst Comp = asChild ? Slot : \"div\"\n\n\treturn (\n\t\t<Comp\n\t\t\tdata-slot=\"step\"\n\t\t\tdata-state={shown ? \"shown\" : \"hidden\"}\n\t\t\taria-hidden={shown ? undefined : true}\n\t\t\tinert={!shown}\n\t\t\tclassName={cn(\n\t\t\t\t\"transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none\",\n\t\t\t\t\"data-[state=hidden]:translate-y-2 data-[state=hidden]:opacity-0\",\n\t\t\t\t\"print:translate-y-0 print:opacity-100\",\n\t\t\t\tclassName\n\t\t\t)}\n\t\t\t{...props}\n\t\t/>\n\t)\n}\n\nexport { Step }\n",
+      "type": "registry:component",
+      "target": "components/ui/slide-cn/step.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

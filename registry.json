@@ -33,6 +33,7 @@
         "https://slide-cn.com/r/gradient-radial.json",
         "https://slide-cn.com/r/gradient-mesh.json",
         "https://slide-cn.com/r/noise.json",
+        "https://slide-cn.com/r/step.json",
         "accordion",
         "card"
       ]
@@ -326,9 +327,6 @@
       "type": "registry:component",
       "title": "Reveal",
       "description": "A component that reveals its content on click",
-      "dependencies": [
-        "motion"
-      ],
       "files": [
         {
           "path": "components/ui/slide-cn/reveal.tsx",
@@ -347,6 +345,25 @@
           "path": "components/ui/slide-cn/timeline.tsx",
           "type": "registry:component",
           "target": "components/ui/slide-cn/timeline.tsx"
+        }
+      ]
+    },
+    {
+      "name": "step",
+      "type": "registry:component",
+      "title": "Step",
+      "description": "Reveal a slide one piece at a time with the next key",
+      "dependencies": [
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-cn/step.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/step.tsx"
         }
       ]
     },
@@ -458,9 +475,6 @@
       "type": "registry:component",
       "title": "Slide Chart",
       "description": "A frame that sizes shadcn charts (Recharts) to a slide, scales their type, and adds a title and source caption",
-      "dependencies": [
-        "recharts"
-      ],
       "registryDependencies": [
         "chart"
       ],
@@ -487,6 +501,12 @@
           "type": "registry:component",
           "target": "components/ui/slide-cn/diagram.tsx"
         }
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
+      ],
+      "devDependencies": [
+        "@types/node"
       ]
     },
     {
@@ -503,6 +523,9 @@
           "type": "registry:component",
           "target": "components/ui/slide-cn/whiteboard.tsx"
         }
+      ],
+      "devDependencies": [
+        "@types/node"
       ]
     },
     {
@@ -523,9 +546,6 @@
       "type": "registry:component",
       "title": "Aurora",
       "description": "A slowly drifting gradient background that respects reduced motion",
-      "dependencies": [
-        "motion"
-      ],
       "files": [
         {
           "path": "components/ui/slide-cn/backgrounds/aurora.tsx",
@@ -591,11 +611,11 @@
           "--card": "oklch(0.82 0.05 210)",
           "--popover": "oklch(0.78 0.05 210)",
           "--muted": "oklch(0.84 0.05 210)",
-          "--primary": "oklch(0.8892 0.05781 250)",
+          "--primary": "oklch(0.40 0.10 250)",
           "--secondary": "oklch(0.70 0.03 250)",
           "--accent": "oklch(0.8940 0.05781 290)",
           "--destructive": "oklch(0.55 0.22 25)",
-          "--ring": "oklch(0.8892 0.05781 250)",
+          "--ring": "oklch(0.55 0.10 250)",
           "--foreground": "oklch(0.13 0 0)",
           "--card-foreground": "oklch(0.13 0 0)",
           "--popover-foreground": "oklch(0.13 0 0)",
@@ -606,11 +626,11 @@
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.13 0 0 / 10%)",
           "--input": "oklch(0.13 0 0 / 10%)",
-          "--chart-1": "oklch(0.50 0.16 250)",
-          "--chart-2": "oklch(0.42 0.14 300)",
-          "--chart-3": "oklch(0.60 0.13 200)",
-          "--chart-4": "oklch(0.55 0.17 340)",
-          "--chart-5": "oklch(0.66 0.12 160)"
+          "--chart-1": "oklch(0.54 0.19 257)",
+          "--chart-2": "oklch(0.46 0.15 143)",
+          "--chart-3": "oklch(0.56 0.19 351)",
+          "--chart-4": "oklch(0.26 0.15 264)",
+          "--chart-5": "oklch(0.30 0.12 29)"
         },
         "dark": {
           "--background": "oklch(0.3763 0.08125 290)",
@@ -634,11 +654,11 @@
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.95 0 0 / 10%)",
           "--input": "oklch(0.95 0 0 / 10%)",
-          "--chart-1": "oklch(0.80 0.13 250)",
-          "--chart-2": "oklch(0.72 0.15 300)",
-          "--chart-3": "oklch(0.88 0.10 200)",
-          "--chart-4": "oklch(0.76 0.16 340)",
-          "--chart-5": "oklch(0.84 0.12 160)"
+          "--chart-1": "oklch(0.71 0.14 262)",
+          "--chart-2": "oklch(0.97 0.13 107)",
+          "--chart-3": "oklch(0.72 0.13 60)",
+          "--chart-4": "oklch(0.90 0.08 324)",
+          "--chart-5": "oklch(0.79 0.14 166)"
         }
       }
     },
@@ -675,11 +695,11 @@
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.13 0 0 / 10%)",
           "--input": "oklch(0.13 0 0 / 10%)",
-          "--chart-1": "oklch(0.50 0.16 10)",
-          "--chart-2": "oklch(0.42 0.14 50)",
-          "--chart-3": "oklch(0.60 0.13 330)",
-          "--chart-4": "oklch(0.55 0.17 85)",
-          "--chart-5": "oklch(0.66 0.12 290)"
+          "--chart-1": "oklch(0.28 0.11 22)",
+          "--chart-2": "oklch(0.48 0.19 262)",
+          "--chart-3": "oklch(0.46 0.12 132)",
+          "--chart-4": "oklch(0.23 0.10 262)",
+          "--chart-5": "oklch(0.49 0.19 344)"
         },
         "dark": {
           "--background": "oklch(0.4000 0.1300 10)",
@@ -703,11 +723,11 @@
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.95 0 0 / 10%)",
           "--input": "oklch(0.95 0 0 / 10%)",
-          "--chart-1": "oklch(0.80 0.13 10)",
-          "--chart-2": "oklch(0.72 0.15 50)",
-          "--chart-3": "oklch(0.88 0.10 330)",
-          "--chart-4": "oklch(0.76 0.16 85)",
-          "--chart-5": "oklch(0.84 0.12 290)"
+          "--chart-1": "oklch(0.81 0.10 21)",
+          "--chart-2": "oklch(0.79 0.18 123)",
+          "--chart-3": "oklch(0.80 0.10 255)",
+          "--chart-4": "oklch(0.97 0.17 109)",
+          "--chart-5": "oklch(0.91 0.13 176)"
         }
       }
     },
@@ -744,11 +764,11 @@
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.13 0 0 / 10%)",
           "--input": "oklch(0.13 0 0 / 10%)",
-          "--chart-1": "oklch(0.50 0.16 100)",
-          "--chart-2": "oklch(0.42 0.14 55)",
-          "--chart-3": "oklch(0.60 0.13 150)",
-          "--chart-4": "oklch(0.55 0.17 25)",
-          "--chart-5": "oklch(0.66 0.12 190)"
+          "--chart-1": "oklch(0.52 0.11 111)",
+          "--chart-2": "oklch(0.28 0.19 265)",
+          "--chart-3": "oklch(0.57 0.19 348)",
+          "--chart-4": "oklch(0.29 0.11 30)",
+          "--chart-5": "oklch(0.56 0.19 256)"
         },
         "dark": {
           "--background": "oklch(0.2998 0.0719 100)",
@@ -772,11 +792,11 @@
           "--destructive-foreground": "oklch(0.95 0 0)",
           "--border": "oklch(0.95 0 0 / 10%)",
           "--input": "oklch(0.95 0 0 / 10%)",
-          "--chart-1": "oklch(0.80 0.13 100)",
-          "--chart-2": "oklch(0.72 0.15 55)",
-          "--chart-3": "oklch(0.88 0.10 150)",
-          "--chart-4": "oklch(0.76 0.16 25)",
-          "--chart-5": "oklch(0.84 0.12 190)"
+          "--chart-1": "oklch(0.97 0.14 108)",
+          "--chart-2": "oklch(0.70 0.14 60)",
+          "--chart-3": "oklch(0.69 0.14 271)",
+          "--chart-4": "oklch(0.89 0.10 327)",
+          "--chart-5": "oklch(0.78 0.14 168)"
         }
       }
     }

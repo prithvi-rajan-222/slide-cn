@@ -72,6 +72,30 @@ Any React component can be a background. Slide-CN ships [several](/docs/backgrou
 
 
 
+## Padding and tall content
+
+`className` is applied to the slide's content area, so you can give every slide the same padding without a wrapper:
+
+```tsx
+<Slide className="p-8">
+  <h2 className="text-4xl font-bold">Padded content</h2>
+</Slide>
+```
+
+Content taller than the slide scrolls inside the slide. The footer stays in place below it. On a phone the whole slide scrolls, footer included.
+
+## Swiping and draggable content
+
+On touch screens a horizontal swipe changes the slide. A swipe does not start on an `input`, `textarea`, `select`, slider or `contenteditable` element. For anything else that needs its own horizontal drag (a carousel, a canvas, a map), add `data-no-swipe`:
+
+```tsx
+<Slide>
+  <div data-no-swipe className="overflow-x-auto">
+    <div className="w-[200%]">Drag me sideways without changing the slide</div>
+  </div>
+</Slide>
+```
+
 ## Reference
 <TypeTable
   type={{
@@ -86,6 +110,10 @@ Any React component can be a background. Slide-CN ships [several](/docs/backgrou
     footer: {
       type: "ReactNode",
       description: "The footer you want to set for the slide. Set to null to remove the footer."
+    },
+    className: {
+      type: "string",
+      description: "Classes for the slide's content area, for example padding."
     }
   }}
 />

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "noise",
+  "title": "Noise",
+  "description": "A film-grain texture to layer over other backgrounds",
+  "files": [
+    {
+      "path": "components/ui/slide-cn/backgrounds/noise.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst GRAIN = `url(\"data:image/svg+xml,${encodeURIComponent(\n\t'<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"200\"><filter id=\"n\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"0.85\" numOctaves=\"3\" stitchTiles=\"stitch\"/><feColorMatrix values=\"0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1 0\"/></filter><rect width=\"100%\" height=\"100%\" filter=\"url(#n)\"/></svg>'\n)}\")`\n\n/**\n * Noise\n *\n * A film-grain layer. Nest it inside another background to take the flatness off a\n * gradient. Strength follows the theme's `--slide-noise-opacity`; override it with\n * an opacity class.\n *\n * ```tsx\n * <Slide background={<MeshGradient><Noise /></MeshGradient>}>...</Slide>\n * ```\n */\nfunction Noise({ className, style, ...props }: React.ComponentProps<\"div\">) {\n\treturn (\n\t\t<div\n\t\t\tdata-slot=\"noise\"\n\t\t\taria-hidden\n\t\t\tclassName={cn(\n\t\t\t\t\"relative size-full opacity-[calc(var(--slide-noise-opacity,0.04)*4)] mix-blend-overlay\",\n\t\t\t\tclassName\n\t\t\t)}\n\t\t\tstyle={{ backgroundImage: GRAIN, backgroundSize: \"200px 200px\", ...style }}\n\t\t\t{...props}\n\t\t/>\n\t)\n}\n\nexport { Noise }\n",
+      "type": "registry:component",
+      "target": "components/ui/slide-cn/backgrounds/noise.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

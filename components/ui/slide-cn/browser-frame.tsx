@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils"
  * - The frame is as wide as its parent and never taller than it
  *   (`max-h-full`). Add `className="h-full"` to make it fill the space.
  * - `BrowserFrameContent` takes the height that is left and scrolls when its
- *   children are taller. Pass `ratio` to lock the page area to an aspect ratio.
+ *   children are taller. Pass `ratio` instead to lock the page area to an
+ *   aspect ratio; the frame is then as tall as the ratio needs.
  *
  * Usage:
  * ```tsx
@@ -34,6 +35,8 @@ function BrowserFrame({ className, ...props }: React.ComponentProps<"div">) {
 			data-slot="browser-frame"
 			className={cn(
 				"isolate flex max-h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-left text-card-foreground shadow-xl",
+				// A `ratio` on the content decides the height, even if the frame was also given one.
+				"has-[>[data-ratio]]:h-auto",
 				className
 			)}
 			{...props}
@@ -41,7 +44,7 @@ function BrowserFrame({ className, ...props }: React.ComponentProps<"div">) {
 	)
 }
 
-const browserFrameDotVariants = cva("size-2.5 rounded-full @5xl/slide:size-3", {
+const browserFrameDotVariants = cva("size-2.5 rounded-full @5xl/slide:size-3.5", {
 	variants: {
 		tone: {
 			close: "bg-red-400",
@@ -76,7 +79,8 @@ function BrowserFrameUrl({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="browser-frame-url"
 			className={cn(
-				"col-start-2 flex w-full max-w-xl items-center justify-center gap-2 justify-self-center truncate rounded-md border bg-background px-3 py-1 text-xs text-muted-foreground @3xl/slide:text-sm @6xl/slide:py-1.5 @6xl/slide:text-base [&_svg]:size-[1em] [&_svg]:shrink-0",
+				// A block with centred text, so a long address is cut at the end and the domain stays.
+				"col-start-2 block w-full max-w-2xl justify-self-center truncate rounded-md border bg-background px-3 py-1 text-center text-[length:var(--browser-frame-url-size)] text-foreground/75 [--browser-frame-url-size:0.75rem] @3xl/slide:[--browser-frame-url-size:1rem] @5xl/slide:py-1.5 @5xl/slide:[--browser-frame-url-size:1.25rem] [&_svg]:mr-[0.5em] [&_svg]:inline-block [&_svg]:size-[1em] [&_svg]:align-[-0.125em]",
 				className
 			)}
 			{...props}

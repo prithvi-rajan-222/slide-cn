@@ -26,7 +26,7 @@ It is a scripted replay, not a real shell. To show source code, use [CodeBlock](
           <TerminalOutput>Installing dependencies ...</TerminalOutput>
           <TerminalOutput delay={900} variant="success">Done. Added terminal.tsx</TerminalOutput>
           <TerminalCommand>pnpm dev</TerminalCommand>
-          <TerminalOutput variant="primary">Ready on http://localhost:3000</TerminalOutput>
+          <TerminalOutput>Ready on http://localhost:3000</TerminalOutput>
           <TerminalCommand />
         </TerminalContent>
       </Terminal>
@@ -90,8 +90,6 @@ End with an empty `TerminalCommand` to leave a prompt with a blinking cursor.
     <TerminalContent>
       <TerminalCommand>pnpm test</TerminalCommand>
       <TerminalOutput>default: 48 tests in 6 files</TerminalOutput>
-      <TerminalOutput variant="foreground">foreground: running ...</TerminalOutput>
-      <TerminalOutput variant="primary">primary: watching for changes</TerminalOutput>
       <TerminalOutput variant="success">success: 47 passed</TerminalOutput>
       <TerminalOutput variant="error">error: 1 failed</TerminalOutput>
     </TerminalContent>
@@ -139,6 +137,7 @@ The terminal follows the theme. `variant="dark"` keeps it dark on any slide by a
 - `prompt` changes the prompt for one command: `<TerminalCommand prompt=">>>">`.
 - Long lines wrap. Line breaks inside an output are kept, so a multi-line string works. Add `className="whitespace-pre"` to an output that must not wrap, such as a table; the window then scrolls sideways.
 - A command is typed character by character only when its children are plain text. If you pass elements, for example to colour a flag, the command appears in one go.
+- Screen readers get each command whole from the start, not letter by letter, and steps that have not played yet are transparent, not hidden, so the full session can be read at any point.
 
 ## Composition
 
@@ -187,7 +186,7 @@ Next to other content, put it in one side of a split:
 </Slide>
 ```
 
-The session restarts each time the slide is shown, because the deck mounts one slide at a time. To restart it yourself, add `<TerminalReplay />` to the header, or call `replay()` from `useTerminal()` in any component inside the terminal.
+The session restarts each time the slide is shown, because the deck mounts one slide at a time. To restart it yourself, add `<TerminalReplay />` to the header (it hands focus back afterwards, so Space still moves to the next slide), or call `replay()` from `useTerminal()` in any component inside the terminal.
 
 ## Reference
 
@@ -233,7 +232,7 @@ A button in the title bar that plays the session again. Takes any `button` props
 
 ### TerminalContent
 
-The scrolling body that holds the steps. Takes any `div` props. Set the text size here with `className` if you need to override the default.
+The scrolling body that holds the steps. Takes any `div` props. The text is 24px on a full-screen slide. A `text-*` class here or on `Terminal` replaces that at every slide size, for example `text-3xl` for a short session in a big room.
 
 ### TerminalCommand
 
@@ -261,8 +260,8 @@ The scrolling body that holds the steps. Takes any `div` props. Set the text siz
 <TypeTable
   type={{
     variant: {
-      type: '"default" | "foreground" | "primary" | "success" | "error"',
-      description: "Text colour of the output.",
+      type: '"default" | "success" | "error"',
+      description: "Text colour of the output. success and error use fixed green and red pairs that stay readable on tinted themes.",
       default: '"default"'
     },
     delay: {
@@ -288,10 +287,6 @@ The scrolling body that holds the steps. Takes any `div` props. Set the text siz
     state: {
       type: '"playing" | "done"',
       description: "Whether the session is still running.",
-    },
-    animated: {
-      type: "boolean",
-      description: "false when animation is off, by prop, reduced motion or print.",
     }
   }}
 />

@@ -23,11 +23,11 @@ import type { WhiteboardProps, WhiteboardScene } from "@/components/ui/slide-cn/
 
 export const architectureNodes: DiagramNode[] = [
 	{ id: "client", title: "Web app", description: "Next.js", icon: <MonitorSmartphone /> },
-	{ id: "edge", title: "Edge", description: "CDN and auth", icon: <Globe /> },
-	{ id: "api", title: "API", description: "Node, 12 pods", icon: <Server />, variant: "primary" },
+	{ id: "edge", title: "Edge", description: "CDN, auth", icon: <Globe /> },
+	{ id: "api", title: "API", description: "12 pods", icon: <Server />, variant: "primary" },
 	{ id: "cache", title: "Cache", description: "Redis", icon: <Zap /> },
-	{ id: "db", title: "Postgres", description: "Primary and replica", icon: <Database /> },
-	{ id: "queue", title: "Queue", description: "Background jobs", icon: <Layers /> },
+	{ id: "db", title: "Postgres", description: "Primary", icon: <Database /> },
+	{ id: "queue", title: "Queue", description: "Jobs", icon: <Layers /> },
 ];
 
 export const architectureEdges: DiagramEdge[] = [
@@ -41,10 +41,10 @@ export const architectureEdges: DiagramEdge[] = [
 /** The same system, revealed one layer at a time. */
 export const buildNodes: DiagramNode[] = [
 	{ id: "client", title: "Web app", description: "Next.js", icon: <MonitorSmartphone /> },
-	{ id: "api", title: "API", description: "Node, 12 pods", icon: <Server />, variant: "primary", step: 1 },
+	{ id: "api", title: "API", description: "12 pods", icon: <Server />, variant: "primary", step: 1 },
 	{ id: "cache", title: "Cache", description: "Redis", icon: <Zap />, step: 3 },
-	{ id: "db", title: "Postgres", description: "Primary and replica", icon: <Database />, step: 2 },
-	{ id: "worker", title: "Workers", description: "Background jobs", icon: <Boxes />, step: 4 },
+	{ id: "db", title: "Postgres", description: "Primary", icon: <Database />, step: 2 },
+	{ id: "worker", title: "Workers", description: "Jobs", icon: <Boxes />, step: 4 },
 	{ id: "storage", title: "Object storage", description: "Uploads", icon: <HardDrive />, column: 3, step: 4 },
 ];
 
@@ -59,10 +59,10 @@ export const buildEdges: DiagramEdge[] = [
 /** A request traced through the system: each step lights up one hop. */
 export const requestNodes: DiagramNode[] = [
 	{ id: "client", title: "Web app", description: "Next.js", icon: <MonitorSmartphone /> },
-	{ id: "edge", title: "Edge", description: "CDN and auth", icon: <Globe /> },
-	{ id: "api", title: "API", description: "Node, 12 pods", icon: <Server /> },
+	{ id: "edge", title: "Edge", description: "CDN, auth", icon: <Globe /> },
+	{ id: "api", title: "API", description: "12 pods", icon: <Server /> },
 	{ id: "cache", title: "Cache", description: "Redis", icon: <Zap /> },
-	{ id: "db", title: "Postgres", description: "Primary and replica", icon: <Database /> },
+	{ id: "db", title: "Postgres", description: "Primary", icon: <Database /> },
 ];
 
 export const requestEdges: DiagramEdge[] = [
@@ -84,34 +84,60 @@ function DemoDiagram(props: DiagramProps) {
 	);
 }
 
+// The docs demos run in a small embedded deck, so they stay at three columns.
+const docsNodes: DiagramNode[] = [
+	{ id: "client", title: "Web app", description: "Next.js", icon: <MonitorSmartphone /> },
+	{ id: "api", title: "API", description: "12 pods", icon: <Server />, variant: "primary" },
+	{ id: "cache", title: "Cache", description: "Redis", icon: <Zap /> },
+	{ id: "db", title: "Postgres", description: "Primary", icon: <Database /> },
+	{ id: "queue", title: "Queue", description: "Jobs", icon: <Layers /> },
+];
+
+const docsEdges: DiagramEdge[] = [
+	{ from: "client", to: "api", label: "HTTPS" },
+	{ from: "api", to: "cache" },
+	{ from: "api", to: "db", label: "SQL" },
+	{ from: "api", to: "queue", animated: true },
+];
+
+const docsBuildSteps: Record<string, number> = { api: 1, db: 2, cache: 3, queue: 4 };
+
 export function DiagramArchitectureDemo(props: Partial<DiagramProps>) {
 	return (
 		<DemoDiagram
-			aria-label="Web app to edge to API, which talks to a cache, Postgres and a queue"
-			nodes={architectureNodes}
-			edges={architectureEdges}
+			aria-label="Web app to API, which talks to a cache, Postgres and a queue"
+			nodes={docsNodes}
+			edges={docsEdges}
 			{...props}
 		/>
 	);
 }
+
+const docsBuildNodes = docsNodes.map((node) => ({ ...node, step: docsBuildSteps[node.id] }));
 
 export function DiagramBuildDemo(props: Partial<DiagramProps>) {
 	return (
 		<DemoDiagram
 			aria-label="The system, built up one layer at a time"
-			nodes={buildNodes}
-			edges={buildEdges}
+			nodes={docsBuildNodes}
+			edges={docsEdges}
 			{...props}
 		/>
 	);
 }
 
+const docsTraceEdges: DiagramEdge[] = [
+	{ from: "client", to: "api", label: "1. request", step: 1 },
+	{ from: "api", to: "cache", label: "2. miss", step: 2 },
+	{ from: "api", to: "db", label: "3. query", step: 3 },
+];
+
 export function DiagramSpotlightDemo(props: Partial<DiagramProps>) {
 	return (
 		<DemoDiagram
 			aria-label="A request traced from the web app to Postgres"
-			nodes={requestNodes}
-			edges={requestEdges}
+			nodes={docsNodes.slice(0, 4)}
+			edges={docsTraceEdges}
 			stepMode="spotlight"
 			{...props}
 		/>

@@ -121,7 +121,7 @@ The bar and the address are optional parts. Leave out `BrowserFrameUrl` for a ba
   </div>
 </ComponentDemo>
 
-`BrowserFrameUrl` is a flex row, so an icon can sit before the address:
+An icon can sit before the address. A long address is cut at the end, so the domain always stays visible.
 
 ```tsx
 import { Lock } from "lucide-react"
@@ -138,6 +138,8 @@ The frame is as wide as its parent and never taller than it (`max-h-full`). Ther
 
 - **Fill the space.** Put `className="h-full"` on `BrowserFrame`. The content takes the height that is left under the bar and scrolls if its children are taller.
 - **Fixed shape.** Pass `ratio` to `BrowserFrameContent`. The frame is then as tall as its width requires. If the parent is too short, the frame shrinks to fit and the ratio gives way.
+
+Use one or the other. If you set both, `ratio` wins and the frame's own height is ignored.
 
 Under a slide header:
 
@@ -201,7 +203,7 @@ The address field, centred in the bar. Takes any `div` props. It is display only
   type={{
     ratio: {
       type: "number",
-      description: "Width divided by height of the page area, for example 16 / 9. Without it the content takes the height that is left.",
+      description: "Width divided by height of the page area, for example 16 / 9. Without it the content takes the height that is left. Takes priority over a height set on BrowserFrame.",
     },
     className: {
       type: "string",

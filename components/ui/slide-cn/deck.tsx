@@ -57,9 +57,11 @@ type DeckProps = {
 	/** Labels for the previous / next buttons, for example to translate them. */
 	slideNavProps?: SlideNavProps;
 	keyboard?: "window" | "focus" | false;
+	/** Accessible name for the deck. */
+	"aria-label"?: string;
 };
 
-export function Deck({ children, className, showNavigationToast = true, navigationToastProps, slideNavProps, keyboard = "window" }: DeckProps) {
+export function Deck({ children, className, showNavigationToast = true, navigationToastProps, slideNavProps, keyboard = "window", "aria-label": label = "Slide deck" }: DeckProps) {
 	const slides = React.Children.toArray(children);
 	const deck = useDeckController(slides.length);
 	const rootRef = React.useRef<HTMLDivElement>(null);
@@ -93,6 +95,9 @@ export function Deck({ children, className, showNavigationToast = true, navigati
 			<div
 				ref={rootRef}
 				data-slot="deck"
+				role="group"
+				aria-roledescription="slide deck"
+				aria-label={label}
 				tabIndex={keyboard === "focus" ? 0 : -1}
 				onFocusCapture={() => { hadFocusRef.current = true; }}
 				onBlurCapture={(e) => {
@@ -103,7 +108,7 @@ export function Deck({ children, className, showNavigationToast = true, navigati
 				className={cn(
 					"absolute inset-0 overflow-hidden touch-pan-y md:touch-none h-screen",
 					"outline-none",
-					keyboard === "focus" && "focus-visible:ring-2 focus-visible:ring-ring/50",
+					keyboard === "focus" && "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
 					className
 				)}
 			>

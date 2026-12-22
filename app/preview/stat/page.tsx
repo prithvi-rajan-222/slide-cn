@@ -1,5 +1,8 @@
 "use client";
 
+import { useTheme } from "next-themes";
+
+import registry from "@/registry.json";
 import { Card, CardContent } from "@/components/ui/card";
 import { Deck } from "@/components/ui/slide-cn/deck";
 import { Slide } from "@/components/ui/slide-cn/slide";
@@ -17,6 +20,31 @@ import {
 function Heading({ children }: { children: React.ReactNode }) {
 	return (
 		<h2 className="text-2xl font-bold tracking-tight @3xl/slide:text-5xl">{children}</h2>
+	);
+}
+
+type RegistryTheme = {
+	name: string;
+	title: string;
+	type: string;
+	cssVars: { theme?: Record<string, string>; light?: Record<string, string>; dark?: Record<string, string> };
+};
+
+const themes = (registry.items as RegistryTheme[]).filter((t) => t.type === "registry:theme");
+
+/** Applies a registry theme to its children, in the page's current light or dark mode. */
+function Themed({ theme, children }: { theme: RegistryTheme; children: React.ReactNode }) {
+	const { resolvedTheme } = useTheme();
+	const mode = resolvedTheme === "light" ? theme.cssVars.light : theme.cssVars.dark;
+	return (
+		<div
+			data-theme={theme.name}
+			className="flex flex-col gap-4 rounded-xl border bg-background p-5 text-foreground @5xl/slide:p-8"
+			style={{ ...theme.cssVars.theme, ...mode } as React.CSSProperties}
+		>
+			<div className="text-sm font-medium text-muted-foreground @5xl/slide:text-lg">{theme.title}</div>
+			{children}
+		</div>
 	);
 }
 
@@ -195,7 +223,7 @@ export default function StatPreview() {
 				<Slide>
 					<div className="flex min-h-full flex-col justify-center gap-6 p-6 @3xl/slide:gap-10 @3xl/slide:p-12">
 						<Heading>Sizes</Heading>
-						<StatGroup className="items-end">
+						<StatGroup className="items-end @3xl/slide:grid-cols-2">
 							<Stat size="sm">
 								<StatLabel>size=&quot;sm&quot;</StatLabel>
 								<StatValue>99.99%</StatValue>
@@ -207,6 +235,10 @@ export default function StatPreview() {
 							<Stat size="lg">
 								<StatLabel>size=&quot;lg&quot;</StatLabel>
 								<StatValue>99.99%</StatValue>
+							</Stat>
+							<Stat data-test="override">
+								<StatLabel className="text-sm">text-sm on the label</StatLabel>
+								<StatValue className="text-7xl">99.99%</StatValue>
 							</Stat>
 						</StatGroup>
 					</div>
@@ -225,8 +257,7 @@ export default function StatPreview() {
 									/>
 								</StatValue>
 								<StatDescription>
-									A stat sizes to its own width, not the slide, so a long value still fits in half a
-									slide. Keep the two largest sizes for short values.
+									A long value fits half a slide at the lg size. Keep xl for a short value on a slide of its own.
 								</StatDescription>
 							</Stat>
 						</div>
@@ -236,6 +267,39 @@ export default function StatPreview() {
 							</Stat>
 						</div>
 					</HorizontalSplit>
+				</Slide>
+				{/* 7. Trend colours on the bundled themes (switch light and dark to see both) */}
+				<Slide>
+					<div className="flex min-h-full flex-col justify-center gap-6 p-6 @3xl/slide:gap-10 @3xl/slide:p-12">
+						<Heading>On every theme</Heading>
+						<div className="grid gap-4 @3xl/slide:grid-cols-3 @3xl/slide:gap-6">
+							{themes.map((theme) => (
+								<Themed key={theme.name} theme={theme}>
+									<Stat>
+										<StatLabel>Conversion</StatLabel>
+										<StatValue>4.8%</StatValue>
+										<StatDescription>
+											<StatDelta trend="up">0.6 pts</StatDelta> on last month
+										</StatDescription>
+									</Stat>
+									<Card>
+										<CardContent>
+											<Stat size="sm">
+												<StatLabel>Error rate</StatLabel>
+												<StatValue>1.9%</StatValue>
+												<StatDescription>
+													<StatDelta trend="up" tone="negative">
+														0.4 pts
+													</StatDelta>{" "}
+													on last month
+												</StatDescription>
+											</Stat>
+										</CardContent>
+									</Card>
+								</Themed>
+							))}
+						</div>
+					</div>
 				</Slide>
 			</Deck>
 		</div>

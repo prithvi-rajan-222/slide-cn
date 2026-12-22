@@ -18,7 +18,7 @@ Use at most one or two per slide. A slide made only of callouts has nothing left
 <ComponentDemo description="The four variants inside a slide" className="h-96 overflow-hidden rounded-lg">
 <Deck keyboard="focus" className="h-96" showNavigationToast={false}>
   <Slide>
-    <div className="grid h-full content-center gap-3 p-6 @2xl/slide:grid-cols-2">
+    <div className="grid h-full content-center gap-3 p-6 @xl/slide:grid-cols-2">
       <Callout>
         <CalloutTitle>Info</CalloutTitle>
         <CalloutDescription>Follows the theme's primary colour.</CalloutDescription>
@@ -86,7 +86,15 @@ A callout fills the width it is given and has no outer margin, so the parent dec
 </HeaderWithContent>
 ```
 
-Text is `text-base` and steps up to `text-lg` on a full-size slide. Override it with a class on `Callout`.
+Text is 16px and steps up to 24px on a full-size slide. A size class on `Callout` replaces every step, and the padding and icon scale with it:
+
+```tsx
+<Callout className="text-sm" title="Footnote">
+  Smaller, at every slide size.
+</Callout>
+```
+
+Children can mix text with inline elements such as `<strong>`, `<code>` and links. They flow as one sentence.
 
 ## Reference
 

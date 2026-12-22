@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { useTheme } from "next-themes";
 
+import registry from "@/registry.json";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Deck } from "@/components/ui/slide-cn/deck";
@@ -15,6 +17,31 @@ import {
 	QuoteName,
 	QuoteRole,
 } from "@/components/ui/slide-cn/quote";
+
+type RegistryTheme = {
+	name: string;
+	title: string;
+	type: string;
+	cssVars: { theme?: Record<string, string>; light?: Record<string, string>; dark?: Record<string, string> };
+};
+
+const themes = (registry.items as RegistryTheme[]).filter((t) => t.type === "registry:theme");
+
+/** Applies a registry theme to its children, in the page's current light or dark mode. */
+function Themed({ theme, children }: { theme: RegistryTheme; children: React.ReactNode }) {
+	const { resolvedTheme } = useTheme();
+	const mode = resolvedTheme === "light" ? theme.cssVars.light : theme.cssVars.dark;
+	return (
+		<div
+			data-theme={theme.name}
+			className="flex flex-col gap-4 rounded-xl border bg-background p-5 text-foreground @5xl/slide:p-8"
+			style={{ ...theme.cssVars.theme, ...mode } as React.CSSProperties}
+		>
+			<div className="text-sm font-medium text-muted-foreground @5xl/slide:text-lg">{theme.title}</div>
+			{children}
+		</div>
+	);
+}
 
 const testimonials = [
 	{
@@ -109,8 +136,7 @@ export default function QuotePreview() {
 							<Quote>
 								<QuoteMark />
 								<QuoteContent>
-									The quote sizes to its half of the slide, so the same markup works full width or
-									beside a picture.
+									We ship the deck with the release now. Same repo, same review, same pipeline.
 								</QuoteContent>
 								<QuoteAuthor>
 									<Avatar>
@@ -168,11 +194,71 @@ export default function QuotePreview() {
 							</Quote>
 						</div>
 						<div className="flex flex-col justify-center">
-							<Quote align="center">
+							<Quote align="center" className="text-7xl" data-test="override">
 								<QuoteContent>Ship the deck.</QuoteContent>
+								<QuoteAuthor className="text-sm">
+									<QuoteName>className=&quot;text-7xl&quot; on the quote</QuoteName>
+								</QuoteAuthor>
 							</Quote>
 						</div>
 					</HorizontalSplit>
+				</Slide>
+				{/* 7. Paragraphs, and marks that follow the language */}
+				<Slide>
+					<HorizontalSplit className="gap-6 p-8 @3xl/slide:gap-12 @3xl/slide:p-16">
+						<div className="flex flex-col justify-center">
+							<Quote>
+								<QuoteContent>
+									<p>The first week we only moved the title slides.</p>
+									<p>By the end of the month the design tool licence was cancelled.</p>
+								</QuoteContent>
+								<QuoteAuthor>
+									<QuoteName>Two paragraphs</QuoteName>
+									<QuoteRole>Marks open the first and close the last</QuoteRole>
+								</QuoteAuthor>
+							</Quote>
+						</div>
+						<div className="flex flex-col justify-center gap-10">
+							<Quote lang="de">
+								<QuoteContent>Die Folien liegen jetzt neben dem Code.</QuoteContent>
+								<QuoteAuthor>
+									<QuoteName>lang=&quot;de&quot;</QuoteName>
+								</QuoteAuthor>
+							</Quote>
+							<Quote lang="fr">
+								<QuoteContent>Les diapositives vivent maintenant avec le code.</QuoteContent>
+								<QuoteAuthor>
+									<QuoteName>lang=&quot;fr&quot;</QuoteName>
+								</QuoteAuthor>
+							</Quote>
+						</div>
+					</HorizontalSplit>
+				</Slide>
+
+				{/* 8. On the bundled themes (switch light and dark to see both) */}
+				<Slide>
+					<div className="flex min-h-full flex-col justify-center gap-6 p-6 @3xl/slide:gap-10 @3xl/slide:p-12">
+						<h2 className="text-2xl font-bold tracking-tight @3xl/slide:text-5xl">
+							On every theme
+						</h2>
+						<div className="grid gap-4 @3xl/slide:grid-cols-3 @3xl/slide:gap-6">
+							{themes.map((theme) => (
+								<Themed key={theme.name} theme={theme}>
+									<Quote size="sm">
+										<QuoteMark />
+										<QuoteContent>{testimonials[2].text}</QuoteContent>
+										<QuoteAuthor>
+											<Avatar>
+												<AvatarFallback>PS</AvatarFallback>
+											</Avatar>
+											<QuoteName>Priya Shah</QuoteName>
+											<QuoteRole>Developer Advocate</QuoteRole>
+										</QuoteAuthor>
+									</Quote>
+								</Themed>
+							))}
+						</div>
+					</div>
 				</Slide>
 			</Deck>
 		</div>

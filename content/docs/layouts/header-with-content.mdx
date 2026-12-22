@@ -95,7 +95,7 @@ Or nest a split inside it:
 </HeaderWithContent>
 ```
 
-Padding and type sizes step up with the width of the slide. The class `@3xl/slide:grid-cols-3` above uses the same mechanism: it applies when the slide, not the browser window, is at least 48rem wide.
+Padding and type sizes step up with the width of the slide. A class on a part, such as `className="p-16"` on the root or `className="text-7xl"` on the header, replaces every step. The class `@3xl/slide:grid-cols-3` above uses the same mechanism: it applies when the slide, not the browser window, is at least 48rem wide.
 
 `HeaderWithContent.Header` and `HeaderWithContent.Content` still work as aliases for decks written against the older API.
 
