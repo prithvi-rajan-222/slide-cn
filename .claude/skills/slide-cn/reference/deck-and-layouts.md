@@ -36,12 +36,25 @@ Keys: right arrow and Space go forward, left arrow goes back. The deck ignores a
 
 One deck per page region. Do not nest a `Deck` inside a `Deck`.
 
+### Presenting: notes, presenter view, slide links, PDF
+
+These work on a full-screen deck (`keyboard="window"`, the default), not on an embedded one.
+
+- **Speaker notes**: `<Slide notes="What to say here">`. A string or JSX. Never drawn on the slide. Notes are read from the `<Slide>` elements passed directly to `<Deck>`, so keep `<Slide>` in the deck file.
+- **Presenter view**: the P key opens a second window (the same URL with `?presenter`) showing the current slide, the next slide, the notes and a timer. The two windows stay on the same slide and step. State inside a slide (a clicked button, typed text) is not shared between them.
+- **F** toggles full screen.
+- **`<Deck hash>`** keeps the position in the URL: `#/3` is slide three, `#/3/2` its second step. Add it to a standalone deck. One deck per page.
+- **PDF**: opening the URL with `?print` lays out every slide as a 1280 x 720 page with all steps revealed; the user prints that to PDF. In a still (a PDF page, the next-slide preview) `useDeck().static` is `true`: a custom component that animates in should render its final state when it is.
+
+When the user asks for speaker notes, write them as `notes` on each slide: what to say, not what is on the slide.
+
 ### useDeck
 
-`useDeck()` returns `{ index, total, step, next, prev, goTo }`. It throws outside a `Deck`.
+`useDeck()` returns `{ index, total, step, stepCount, next, prev, goTo, setStep, static }`. It throws outside a `Deck`; `useOptionalDeck()` returns `null` there instead.
 
 - `index` is zero-based; `total` is the number of slides.
-- `goTo(n)` takes a zero-based slide index and lands with no steps revealed.
+- `goTo(n)` takes a zero-based slide index and lands with no steps revealed. `goTo(n, step)` lands on a step.
+- `setStep(n)` jumps to a step on the current slide, for example from a button on the slide. Display the current step as `Math.min(step, stepCount)`.
 - `next()` and `prev()` walk steps first, then slides, exactly like the keys.
 
 ```tsx

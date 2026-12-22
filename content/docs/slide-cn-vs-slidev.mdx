@@ -1,11 +1,11 @@
 ---
 title: "Slidev vs Slide-CN: Markdown Slides or React Slides"
-description: An honest comparison of Slide-CN and Slidev for developer presentations. Authoring, framework, theming, interactivity, presenter mode and PDF export.
+description: An honest comparison of Slide-CN and Slidev for developer presentations. Authoring, framework, theming, interactivity, presenter view and export.
 ---
 
 Slidev and Slide-CN both let you write a presentation as code and keep it in Git. They start from different places. Slidev is a presentation app you write Markdown for. Slide-CN is a set of React components you add to an app you already have.
 
-Slidev is the more complete presentation tool. If you are choosing between the two for a conference talk next week, read the section on presenter mode and PDF export first, because Slide-CN has neither.
+Slidev is the more complete presentation tool. Both have a presenter view, speaker notes and PDF output, but Slidev's are older and do more. If you are choosing between the two for a conference talk next week, read that section first.
 
 ## Slidev vs Slide-CN at a glance
 
@@ -16,9 +16,9 @@ Slidev is the more complete presentation tool. If you are choosing between the t
 | It is | A standalone app with its own CLI and dev server | Components copied into your project by the shadcn CLI |
 | Theming | Themes installed as packages | Your app's shadcn theme tokens |
 | Step-by-step reveals | Yes | Yes |
-| Presenter mode | Yes | No |
-| Speaker notes | Yes | No |
-| PDF export | Yes | No |
+| Presenter view | Yes | Yes, basic |
+| Speaker notes | Yes, in the Markdown | Yes, a prop on the slide |
+| PDF export | Yes, from the command line, plus PPTX and PNG | Yes, through the browser's print dialog |
 | Ecosystem | Many community themes and addons | A small set of components, plus anything in your React app |
 
 ## Authoring: Markdown vs React components
@@ -114,28 +114,28 @@ Both can put live, stateful components on a slide. The difference is which compo
 
 Slide-CN's content components are built for slides that would otherwise be screenshots: a [Terminal](/docs/components/terminal) that types a session, a [BrowserFrame](/docs/components/browser-frame) around a live component or page, [Stat](/docs/components/stat) numbers that count up, [charts](/docs/components/chart) on the shadcn chart, and an Excalidraw [Whiteboard](/docs/components/whiteboard) you can draw on mid-talk. Slidev covers a lot of the same ground in its own way, with features such as diagrams and maths written straight into the Markdown. Check its documentation for the current list.
 
-## Presenter mode, speaker notes and PDF export
+## Presenter view, speaker notes and PDF export
 
-Slidev has all three. Slide-CN has none of them today.
+Both tools have all three. Slidev's versions do more.
 
-- **Presenter mode.** Slidev gives the speaker a separate view with the notes and the next slide. In Slide-CN you see what the audience sees.
-- **Speaker notes.** Slidev reads them from the Markdown. Slide-CN has no notes feature. People keep notes on paper or a second device.
-- **PDF export.** Slidev can export a deck to PDF, which is what you need when an organiser or an investor asks for "the slides". Slide-CN cannot export a deck. You share it as a URL.
+- **Presenter view.** Both open a second window for the speaker with the current slide, the next slide, the notes and a timer, and keep it in step with the audience window. In Slide-CN you press P. Its two windows are synced by slide and step only, and both must be in the same browser on the same computer. Slidev also has drawing and annotation on slides, and recording with a camera view.
+- **Speaker notes.** Slidev reads them from a comment at the end of each slide in the Markdown. In Slide-CN they are the `notes` prop of a slide.
+- **PDF export.** Slidev exports from the command line to PDF, PPTX or PNG, which you can run in CI. Slide-CN lays the deck out as one page per slide when you open it with `?print`, and you save the PDF from the browser's print dialog. There is no command for it and no PPTX or PNG output.
 
-Slide-CN also has no address for an individual slide. A deck opens on its first slide, so you cannot link someone to slide twelve.
+Slide-CN can also keep the current slide in the URL, so you can link someone to slide twelve. See [presenting](/docs/components/deck#presenting).
 
-If any of these is a requirement, use Slidev. This is not a close call.
+If you need export in a build pipeline, a PowerPoint file, or drawing over slides, use Slidev.
 
 ## Ecosystem and maturity
 
 Slidev is an established open source project with a large community, many themes and addons, and documentation that covers far more features than this page lists. Slide-CN is a small library with one maintainer and a short list of components.
 
-What Slide-CN has in its favour here is that it does not need its own ecosystem for most things. A slide is a React component, so every React library and every shadcn component already works on one. The gap is in presentation features, as above, not in what you can render.
+What Slide-CN has in its favour here is that it does not need its own ecosystem for most things. A slide is a React component, so every React library and every shadcn component already works on one. Where it is behind is in presentation features, as above, not in what you can render.
 
 ## When to choose Slidev
 
 - The talk is mostly text, bullets and code.
-- You need presenter mode, speaker notes or a PDF.
+- You need export from the command line, a PowerPoint file, recording, or drawing over slides.
 - You want to pick a theme and start writing.
 - Your components are in Vue.
 - You want a standalone deck that is not tied to an app.
@@ -146,7 +146,7 @@ What Slide-CN has in its favour here is that it does not need its own ecosystem 
 - The slides need real React components: a live product demo, your own charts, your own design system.
 - The deck is something people open at a URL, or a deck [embedded in a docs or marketing page](/docs/components/deck).
 - You want a coding agent to [write and revise the deck](/docs/build-a-presentation-with-claude-code) as ordinary TSX files.
-- You can present without notes on screen, and nobody will ask you for a PDF.
+- A presenter view with notes and a PDF saved from the browser are enough for how you present.
 
 ## Try both before you decide
 

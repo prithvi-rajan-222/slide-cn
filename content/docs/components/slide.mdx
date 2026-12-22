@@ -84,6 +84,22 @@ Any React component can be a background. Slide-CN ships [several](/docs/backgrou
 
 Content taller than the slide scrolls inside the slide. The footer stays in place below it. On a phone the whole slide scrolls, footer included.
 
+## Sizing to the slide
+
+The content area is a container named `slide`, so components size themselves to the slide and not to the browser window. Use the `@…/slide:` variants where you would have used `md:` or `lg:`:
+
+```tsx
+<h2 className="text-3xl @3xl/slide:text-5xl @5xl/slide:text-6xl">Quarterly review</h2>
+```
+
+On screens from the `md` breakpoint up the container also knows its height, so you can size against it with container units. `cqh` is one percent of the slide's height and `cqmin` one percent of its shorter side:
+
+```tsx
+<h1 className="text-[12cqmin] leading-none">80 ms</h1>
+```
+
+That is the way to make a slide look the same at 1280 x 720 and 1440 x 900, which share a width step. For a rule that depends on height, use an arbitrary variant: `[@container_slide_(min-height:50rem)]:gap-12`. On small screens the slide scrolls, it has no fixed height, and these units fall back to the small viewport.
+
 ## Swiping and draggable content
 
 On touch screens a horizontal swipe changes the slide. A swipe does not start on an `input`, `textarea`, `select`, slider or `contenteditable` element. For anything else that needs its own horizontal drag (a carousel, a canvas, a map), add `data-no-swipe`:
@@ -114,6 +130,10 @@ On touch screens a horizontal swipe changes the slide. A swipe does not start on
     className: {
       type: "string",
       description: "Classes for the slide's content area, for example padding."
+    },
+    notes: {
+      type: "ReactNode",
+      description: "Speaker notes. Never drawn on the slide. Shown in the presenter view, which opens with the P key."
     }
   }}
 />

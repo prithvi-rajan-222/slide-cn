@@ -83,5 +83,10 @@ export function useDeckController(slideCount: number) {
 		setStep,
 		setStepCount,
 		total: slideCount,
+		/**
+		 * True when the slide is being drawn as a still: a page of the printout or the
+		 * "next slide" preview. Components that animate in should render their final state.
+		 */
+		static: false as boolean,
 	};
 }

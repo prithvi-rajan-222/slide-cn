@@ -14,7 +14,7 @@ import { SlideFooter } from "@/components/ui/slide-cn/slide-footer";
 export default function SlideCnIntroductionPage() {
 	return (
 		<div className="fixed inset-0">
-			<Deck>
+			<Deck hash>
 				<Slide background={<PixelSnow />} footer={<SlideFooter showAdd={true} />}>
 					<TitleSlideComponent />
 				</Slide>

@@ -41,7 +41,7 @@ function ThemedDeck() {
 				{THEME_CSS}
 			</style>
 			{/* The order here must match SLIDES in sections.ts */}
-			<Deck aria-label="Presentations as code">
+			<Deck hash aria-label="Presentations as code">
 				<Slide background={cover} footer={footer}>
 					<TitleSlideContent />
 				</Slide>

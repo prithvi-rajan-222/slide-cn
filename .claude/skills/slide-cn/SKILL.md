@@ -118,7 +118,8 @@ Start the file that renders `<Deck>` and every slide file with `"use client"`. S
 - **`keyboard`**: `"window"` (default) listens for the arrow keys and Space page-wide, which is right for a full-screen deck. Use `"focus"` for an embedded deck so the page still scrolls with Space and the deck reacts only after it is clicked or tabbed into. `false` turns keys off.
 - **Each direct child of `Deck` is one slide.** Arrays from `.map()` (with a `key`) are fine. A fragment holding several slides counts as one slide.
 - **One slide is mounted at a time.** Mount-time animation (a `Terminal` typing, a `StatNumber` counting, a chart drawing) replays each time the slide is shown.
-- **`Slide`** takes `background`, `footer` and `className`. The footer (slide number and key hint) renders by default; pass `footer={null}` to remove it.
+- **Presenting is built in** for a full-screen deck: `<Slide notes="...">` holds speaker notes, P opens the presenter view, F is full screen, `<Deck hash>` puts the slide in the URL, and `?print` lays the deck out for PDF. Use `<Deck hash>` on standalone decks. Details in `reference/deck-and-layouts.md`.
+- **`Slide`** takes `background`, `footer`, `className` and `notes`. The footer (slide number and key hint) renders by default; pass `footer={null}` to remove it.
 - **Navigation is built in**: arrow keys, Space, touch swipe, edge buttons and a first-load hint. Add none of it yourself.
 
 ### Steps

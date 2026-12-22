@@ -330,7 +330,7 @@ rm -rf public/excalidraw/fonts/Xiaolai
 
 **Have a fallback for anything live.** For the terminal, `animate={false}` renders the finished session. For the live component, know which slide to skip to. For an `iframe` in a [BrowserFrame](/docs/components/browser-frame), keep a screenshot ready, because venue networks fail and many sites refuse to be embedded.
 
-**Know what is missing.** Slide-CN has no presenter mode and no speaker notes. You see what the audience sees. Keep your notes on paper or a second device, and rehearse the step counts so you know how many presses each slide takes.
+**Use the presenter view.** Give each slide its notes with `<Slide notes="...">` and press P before you start. A second window opens with the current slide, the next one, your notes and a timer, and it shows which step you are on. Keep that window on your laptop and the deck on the projector. The two windows are synced by slide and step, so a click inside a live demo happens only in the window you clicked. See [presenting](/docs/components/deck#presenting).
 
 ## Related guides
 

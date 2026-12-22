@@ -88,6 +88,8 @@ type SlideProps = {
 	footer?: React.ReactNode;
 	/** Classes for the slide content area, for example padding. */
 	className?: string;
+	/** Speaker notes. Never drawn on the slide; shown in the presenter view (press P). */
+	notes?: React.ReactNode;
 };
 
 export function Slide({ children, background, footer = <SlideFooter />, className }: SlideProps) {
@@ -183,7 +185,7 @@ export function Slide({ children, background, footer = <SlideFooter />, classNam
 				<SlideStepsContext.Provider value={steps}>
 				<div className="h-full w-full flex flex-col">
 					{/* Slide content is a container, so components size to the slide, not the window */}
-					<div data-slot="slide-content" className={cn("@container/slide flex-1 md:min-h-0 md:overflow-y-auto", className)}>
+					<div data-slot="slide-content" className={cn("@container/slide flex-1 md:min-h-0 md:overflow-y-auto md:[container-type:size]", className)}>
 						{children}
 					</div>
 

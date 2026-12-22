@@ -104,6 +104,52 @@ The deck's own text is set through props:
 
 The previous and next buttons appear when the mouse is near the left or right edge of the deck, or when they have keyboard focus. They never cover slide content, and they are hidden on small screens where you swipe.
 
+## Presenting
+
+A full-screen deck (the default, `keyboard="window"`) has a presenter view, speaker notes, a full-screen key and PDF output built in. A deck embedded with `keyboard="focus"` has none of these, so several decks on one page do not interfere with each other.
+
+| Key | What it does |
+| --- | --- |
+| Right arrow, Space | Next step, then next slide |
+| Left arrow | Previous step, then previous slide |
+| P | Open the presenter view in a second window |
+| F | Enter or leave full screen |
+
+### Speaker notes and the presenter view
+
+Give a slide its notes with the `notes` prop. They are never drawn on the slide.
+
+```tsx
+<Slide notes="Ask who has shipped a cache that made things worse. Wait for hands.">
+  ...
+</Slide>
+```
+
+Press P and a second window opens with the current slide, the next slide, the notes, a timer and the clock. Put that window on your laptop and the deck on the projector. The two windows follow each other: moving in either one moves both, steps included.
+
+Two things to know:
+
+- The windows are synced by slide and step, not by what happens inside a slide. If you click a button in a live demo on a slide, the other window does not see that click.
+- Notes are read from the `notes` prop of each `<Slide>` you pass to `<Deck>`. If you wrap `Slide` in a component of your own, pass `notes` through to it.
+
+The presenter view is the same page opened with `?presenter`, so you can also open it by hand. Both windows must be in the same browser on the same computer.
+
+### Linking to a slide
+
+Add `hash` and the deck keeps its position in the URL: `#/3` is the third slide and `#/3/2` is its second step. A reload stays on the same slide, and you can send someone a link to it.
+
+```tsx
+<Deck hash>...</Deck>
+```
+
+Use it on one deck per page.
+
+### Export to PDF
+
+Open the deck with `?print` at the end of the URL. Every slide is laid out as one 16:9 page with all of its steps revealed. Then print the page and choose "Save as PDF". Printing the deck directly (Ctrl or Cmd + P) gives the same pages, but opening `?print` first gives charts, diagrams and whiteboards time to load.
+
+A PDF is a picture of each slide: live components show the state they start in, and animations are captured wherever they happen to be.
+
 ## Reference
 
 <TypeTable
@@ -116,6 +162,11 @@ The previous and next buttons appear when the mouse is near the left or right ed
       type: '"window" | "focus" | false',
       description: "Where the deck listens for arrow keys and Space. Use \"focus\" for a deck embedded in a page, or false to turn keys off.",
       default: '"window"',
+    },
+    hash: {
+      type: "boolean",
+      description: "Keep the current slide and step in the URL hash, so a slide can be linked to and survives a reload.",
+      default: "false",
     },
     showNavigationToast: {
       type: "boolean",
@@ -154,4 +205,15 @@ function handleContactInfoClick() {
 }
 ```
 
-`useDeck()` returns `index`, `total`, `next`, `prev` and `goTo`. It must be called from a component rendered inside `Deck`.
+`useDeck()` must be called from a component rendered inside `Deck`. It returns:
+
+| Field | What it is |
+| --- | --- |
+| `index`, `total` | The current slide (from 0) and the number of slides |
+| `step`, `stepCount` | Steps revealed on the current slide, and how many it has. `step` can be larger than `stepCount` just after going back to a slide, so use `Math.min(step, stepCount)` to display it |
+| `next()`, `prev()` | Move one step, or one slide when the steps run out |
+| `goTo(index, step?)` | Jump to a slide, and optionally to a step on it |
+| `setStep(step)` | Jump to a step on the current slide, for example from a button |
+| `static` | `true` when the slide is being drawn as a still (a PDF page or the next-slide preview). A component that animates in should show its final state |
+
+`useOptionalDeck()` is the same but returns `null` outside a deck, for components that also work on an ordinary page.

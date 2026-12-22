@@ -81,7 +81,7 @@ export function PitchDeck({ className }: { className?: string }) {
 		// The theme is a set of CSS variables on the wrapper. `dark` keeps the deck's
 		// scheme its own, whatever the site around it is set to.
 		<div className={cn("dark fixed inset-0 bg-background font-sans text-foreground", className)} style={brindleTheme}>
-			<Deck aria-label="Brindle seed pitch">
+			<Deck hash aria-label="Brindle seed pitch">
 				{slideOrder.map((id) => (
 					<Slide key={id} background={slides[id].background} footer={<SlideFooter showBranding />}>
 						{slides[id].content}
