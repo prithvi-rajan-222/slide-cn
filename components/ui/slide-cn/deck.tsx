@@ -95,6 +95,8 @@ export function Deck({ children, className, showNavigationToast = true, navigati
 			<div
 				ref={rootRef}
 				data-slot="deck"
+				data-index={deck.index}
+				data-step={Math.min(deck.step, deck.stepCount)}
 				role="group"
 				aria-roledescription="slide deck"
 				aria-label={label}

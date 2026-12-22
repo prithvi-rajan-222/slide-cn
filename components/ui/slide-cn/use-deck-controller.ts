@@ -8,7 +8,9 @@ export function useDeckController(slideCount: number) {
 	// Slide and step change together, so they live in one piece of state.
 	const [position, setPosition] = useState({ index: 0, step: 0 });
 	// How many steps the current slide has. The slide reports it; see `useSlideSteps`.
+	// The ref is what `next` and `prev` read (always current); the state is for rendering.
 	const stepCountRef = useRef(0);
+	const [stepCount, setStepCountState] = useState(0);
 
 	const clamp = useCallback(
 		(slideIndex: number) => {
@@ -42,16 +44,30 @@ export function useDeckController(slideCount: number) {
 		});
 	}, [clamp]);
 
+	/** Go to a slide, and optionally to a step on it. `step: Infinity` reveals every step. */
 	const goTo = useCallback(
-		(target: number) => {
-			stepCountRef.current = 0;
-			setPosition({ index: clamp(target), step: 0 });
+		(target: number, step = 0) => {
+			setPosition((p) => {
+				const index = clamp(target);
+				if (index !== p.index) stepCountRef.current = 0;
+				const nextStep = Number.isFinite(step) ? Math.max(0, Math.floor(step)) : ALL_STEPS;
+				return index === p.index && nextStep === p.step ? p : { index, step: nextStep };
+			});
 		},
 		[clamp]
 	);
 
+	/** Jump to a step on the current slide, for example from a button on the slide. */
+	const setStep = useCallback((step: number) => {
+		setPosition((p) => {
+			const nextStep = Math.max(0, Math.min(stepCountRef.current, Math.floor(step)));
+			return nextStep === p.step ? p : { index: p.index, step: nextStep };
+		});
+	}, []);
+
 	const setStepCount = useCallback((count: number) => {
 		stepCountRef.current = count;
+		setStepCountState(count);
 	}, []);
 
 	return {
@@ -59,9 +75,12 @@ export function useDeckController(slideCount: number) {
 		index: clamp(position.index),
 		/** Steps revealed on the current slide. May exceed the slide's step count; clamp before use. */
 		step: position.step,
+		/** How many steps the current slide has. */
+		stepCount,
 		next,
 		prev,
 		goTo,
+		setStep,
 		setStepCount,
 		total: slideCount,
 	};
