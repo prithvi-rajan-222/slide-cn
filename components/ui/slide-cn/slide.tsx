@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { motion } from "motion/react";
+import { motion, useDragControls } from "motion/react";
 import { useDeck } from "@/components/ui/slide-cn/deck";
 import { SlideFooter } from "@/components/ui/slide-cn/slide-footer";
 
@@ -12,7 +12,8 @@ import { SlideFooter } from "@/components/ui/slide-cn/slide-footer";
  *
  * Responsibilities:
  * - Handles the transition animation between slides
- * - Handles swipe navigation on mobile
+ * - Handles swipe navigation on touch and pen input. Add `data-no-swipe` to anything
+ *   inside a slide that needs its own horizontal drag (a carousel, a canvas, a diagram)
  * - Renders a background for the slide if provided, and a footer by default
  *
  * Non Responsibilities:
@@ -37,6 +38,7 @@ type SlideProps = {
 
 export function Slide({ children, background, footer = <SlideFooter /> }: SlideProps) {
 	const deck = useDeck();
+	const dragControls = useDragControls();
 
 	return (
 		<motion.div
@@ -57,8 +59,17 @@ export function Slide({ children, background, footer = <SlideFooter /> }: SlideP
 			)}
 
 			{/* Scroll layer (mobile scroll lives here) */}
-			<motion.div className="relative z-10 h-full w-full overflow-y-auto md:overflow-hidden"
+			<motion.div className="relative z-10 h-full w-full touch-pan-y overflow-y-auto md:overflow-hidden"
 				drag="x"
+				// Swipe is for touch. Starting the drag ourselves keeps mouse users able to
+				// select text, drag sliders and pan diagrams inside a slide.
+				dragListener={false}
+				dragControls={dragControls}
+				onPointerDown={(e) => {
+					if (e.pointerType === "mouse") return;
+					if ((e.target as Element).closest("[data-no-swipe]")) return;
+					dragControls.start(e);
+				}}
 				dragConstraints={{ left: 0, right: 0 }}
 				dragElastic={0.25}
 				dragMomentum={false}
@@ -79,7 +90,7 @@ export function Slide({ children, background, footer = <SlideFooter /> }: SlideP
 						deck.prev();
 					} else if (
 						swipeDistance < -DISTANCE_THRESHOLD ||
-						swipeVelocity < -DISTANCE_THRESHOLD
+						swipeVelocity < -VELOCITY_THRESHOLD
 					) {
 						deck.next();
 					}

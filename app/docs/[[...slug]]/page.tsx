@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/mdx-components';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
-import { SITE_URL } from '@/lib/seo';
+import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 import { DocsFooter } from '@/components/docs-footer';
 
@@ -59,6 +59,14 @@ export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): P
 			description: page.data.description ?? undefined,
 			type: "article",
 			url,
+			siteName: SITE_NAME,
+			images: [{ url: "/og-image.png", width: 1200, height: 630, alt: SITE_NAME }],
+		},
+		twitter: {
+			card: "summary_large_image",
+			title: page.data.title,
+			description: page.data.description ?? undefined,
+			images: ["/og-image.png"],
 		},
 		alternates: {
 			canonical: url,

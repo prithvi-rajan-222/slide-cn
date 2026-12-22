@@ -13,18 +13,18 @@ Good technical talk interactions usually answer one question:
 
 Technical slides get hard to follow when the audience has to parse everything at once: diagram, labels, code, and explanation.
 
-Use `Reveal` when the order matters:
+Use `Reveal` when the order matters. Each `Reveal` hides its own content until you click it, so wrap every step separately:
 
 ```tsx
-<Reveal>
-  <li>Request enters through the API layer</li>
-  <li>Events are queued for processing</li>
-  <li>Workers fan out to specialized services</li>
-  <li>UI updates when the pipeline completes</li>
-</Reveal>
+<ol className="grid gap-4">
+  <li><Reveal>Request enters through the API layer</Reveal></li>
+  <li><Reveal>Events are queued for processing</Reveal></li>
+  <li><Reveal>Workers fan out to specialized services</Reveal></li>
+  <li><Reveal>UI updates when the pipeline completes</Reveal></li>
+</ol>
 ```
 
-This keeps the audience on the same path as the speaker.
+Click the steps in order as you talk. This keeps the audience on the same path as the speaker.
 
 ## Keep the frame stable
 

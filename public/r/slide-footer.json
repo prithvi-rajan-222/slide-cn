@@ -7,7 +7,7 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "use-mobile"
+    "https://slide-cn.com/r/deck.json"
   ],
   "files": [
     {

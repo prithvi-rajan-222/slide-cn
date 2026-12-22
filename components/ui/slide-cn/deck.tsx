@@ -37,6 +37,9 @@ import { cn } from "@/lib/utils";
  * - Deck must be mounted in a client component
  * - Slides are rendered one at a time via AnimatePresence
  * - Height is fixed to the viewport; do not nest Deck inside another Deck
+ * - `keyboard="window"` (default) listens page-wide, which suits a full-screen deck.
+ *   Use `keyboard="focus"` for a deck embedded in a page, so it only reacts once
+ *   it has been clicked or tabbed into. `keyboard={false}` turns keys off.
  */
 
 
@@ -57,14 +60,19 @@ type DeckProps = {
 	className?: string;
 	showNavigationToast?: boolean;
 	navigationToastProps?: NavigationToastProps;
+	keyboard?: "window" | "focus" | false;
 };
 
-export function Deck({ children, className, showNavigationToast = true, navigationToastProps }: DeckProps) {
+export function Deck({ children, className, showNavigationToast = true, navigationToastProps, keyboard = "window" }: DeckProps) {
 	const slides = React.Children.toArray(children);
 	const deck = useDeckController(slides.length);
+	const rootRef = React.useRef<HTMLDivElement>(null);
 	useKeyboardNavigation({
 		onNext: deck.next,
-		onPrev: deck.prev
+		onPrev: deck.prev,
+		disabled: keyboard === false,
+		scope: keyboard === "focus" ? "focus" : "window",
+		containerRef: rootRef,
 	});
 
 
@@ -72,7 +80,16 @@ export function Deck({ children, className, showNavigationToast = true, navigati
 		<DeckContext.Provider
 			value={deck}
 		>
-			<div className={cn("absolute inset-0 overflow-hidden touch-pan-y md:touch-none h-screen", className)}>
+			<div
+				ref={rootRef}
+				data-slot="deck"
+				tabIndex={keyboard === "focus" ? 0 : undefined}
+				className={cn(
+					"absolute inset-0 overflow-hidden touch-pan-y md:touch-none h-screen",
+					keyboard === "focus" && "outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+					className
+				)}
+			>
 
 				<SlideNav />
 				<div className="absolute inset-0 overflow-y-auto md:overflow-hidden h-full">

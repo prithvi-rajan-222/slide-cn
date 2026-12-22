@@ -11,7 +11,7 @@ This is the main Slide component. Use this as the root component for each of you
 
 ## Demo
 <ComponentDemo description="A slide component" className="p-8 h-96 rounded-lg">
-<Deck className="h-96">
+<Deck keyboard="focus" className="h-96">
   <Slide>
   <TitleSlide>
     <TitleSlide.Heading>Welcome to Slide-CN</TitleSlide.Heading>
@@ -42,7 +42,7 @@ export function FirstSlide() {
 
 ### With Background
 <ComponentDemo description="A slide component with a custom background" className="p-8 h-96 rounded-lg">
-<Deck className="h-96">
+<Deck keyboard="focus" className="h-96">
   <Slide background={<PixelSnow />}>
   <TitleSlide>
     <TitleSlide.Heading>Welcome to Slide-CN</TitleSlide.Heading>

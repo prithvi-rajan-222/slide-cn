@@ -32,8 +32,14 @@
       "type": "registry:component",
       "title": "Deck",
       "description": "A Deck component that is the core of the presentation",
-      "dependencies": ["motion"],
-      "registryDependencies": [],
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "use-mobile"
+      ],
       "files": [
         {
           "path": "components/ui/slide-cn/deck.tsx",
@@ -91,7 +97,10 @@
       "type": "registry:component",
       "title": "Slide Nav",
       "description": "Navigation for your slides",
-      "registryDependencies": ["button"],
+      "registryDependencies": [
+        "button",
+        "https://slide-cn.com/r/deck.json"
+      ],
       "files": [
         {
           "path": "components/ui/slide-cn/slide-nav.tsx",
@@ -105,8 +114,12 @@
       "type": "registry:component",
       "title": "Slide footer",
       "description": "Footer for your slides",
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["use-mobile"],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
+      ],
       "files": [
         {
           "path": "components/ui/slide-cn/slide-footer.tsx",
@@ -120,8 +133,13 @@
       "type": "registry:component",
       "title": "Navigation Toast",
       "description": "Toast overlay that shows navigation hints on first load",
-      "dependencies": ["motion"],
-      "registryDependencies": ["use-mobile"],
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "use-mobile",
+        "https://slide-cn.com/r/deck.json"
+      ],
       "files": [
         {
           "path": "components/ui/slide-cn/navigation-toast.tsx",
@@ -135,8 +153,14 @@
       "type": "registry:component",
       "title": "Slide",
       "description": "Basic slide component",
-      "dependencies": ["motion"],
-      "registryDependencies": [],
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "use-mobile"
+      ],
       "files": [
         {
           "path": "components/ui/slide-cn/deck.tsx",
@@ -222,8 +246,12 @@
       "type": "registry:component",
       "title": "Slide image",
       "description": "Set of components to add an image and caption to a slide",
-      "dependencies": ["next"],
-      "registryDependencies": ["aspect-ratio"],
+      "dependencies": [
+        "next"
+      ],
+      "registryDependencies": [
+        "aspect-ratio"
+      ],
       "files": [
         {
           "path": "components/ui/slide-cn/slide-image.tsx",
@@ -237,7 +265,10 @@
       "type": "registry:component",
       "title": "Callout",
       "description": "A callout component for highlighting information",
-      "dependencies": ["lucide-react", "class-variance-authority"],
+      "dependencies": [
+        "lucide-react",
+        "class-variance-authority"
+      ],
       "files": [
         {
           "path": "components/ui/slide-cn/callout.tsx",
@@ -294,7 +325,9 @@
       "type": "registry:component",
       "title": "Reveal",
       "description": "A component that reveals its content on click",
-      "dependencies": ["motion"],
+      "dependencies": [
+        "motion"
+      ],
       "files": [
         {
           "path": "components/ui/slide-cn/reveal.tsx",
@@ -331,17 +364,14 @@
           "--background": "oklch(0.8844 0.05781 210)",
           "--background-2": "oklch(0.8892 0.05781 250)",
           "--background-3": "oklch(0.8940 0.05781 290)",
-
           "--card": "oklch(0.82 0.05 210)",
           "--popover": "oklch(0.78 0.05 210)",
           "--muted": "oklch(0.84 0.05 210)",
-
           "--primary": "oklch(0.8892 0.05781 250)",
           "--secondary": "oklch(0.70 0.03 250)",
           "--accent": "oklch(0.8940 0.05781 290)",
           "--destructive": "oklch(0.55 0.22 25)",
           "--ring": "oklch(0.8892 0.05781 250)",
-
           "--foreground": "oklch(0.13 0 0)",
           "--card-foreground": "oklch(0.13 0 0)",
           "--popover-foreground": "oklch(0.13 0 0)",
@@ -365,7 +395,6 @@
           "--accent": "oklch(0.45 0.10 210)",
           "--destructive": "oklch(0.55 0.22 25)",
           "--ring": "oklch(0.8892 0.05781 250)",
-
           "--foreground": "oklch(0.95 0 0)",
           "--card-foreground": "oklch(0.95 0 0)",
           "--popover-foreground": "oklch(0.95 0 0)",
@@ -394,17 +423,14 @@
           "--background": "oklch(0.8700 0.0800 10)",
           "--background-2": "oklch(0.9500 0.0300 20)",
           "--background-3": "oklch(0.7600 0.1100 0)",
-
           "--card": "oklch(0.8100 0.0800 10)",
           "--popover": "oklch(0.7700 0.0800 10)",
           "--muted": "oklch(0.8300 0.0800 10)",
-
           "--primary": "oklch(0.4219 0.1484 10)",
           "--secondary": "oklch(0.7000 0.0742 10)",
           "--accent": "oklch(0.7600 0.1100 0)",
           "--destructive": "oklch(0.55 0.22 25)",
           "--ring": "oklch(0.4219 0.1484 10)",
-
           "--foreground": "oklch(0.13 0 0)",
           "--card-foreground": "oklch(0.13 0 0)",
           "--popover-foreground": "oklch(0.13 0 0)",
@@ -420,17 +446,14 @@
           "--background": "oklch(0.4000 0.1300 10)",
           "--background-2": "oklch(0.5200 0.0900 20)",
           "--background-3": "oklch(0.2700 0.1100 0)",
-
           "--card": "oklch(0.4600 0.1300 10)",
           "--popover": "oklch(0.5000 0.1300 10)",
           "--muted": "oklch(0.4400 0.1300 10)",
-
           "--primary": "oklch(0.9226 0.0453 10)",
           "--secondary": "oklch(0.2500 0.0742 10)",
           "--accent": "oklch(0.2700 0.1100 0)",
           "--destructive": "oklch(0.55 0.22 25)",
           "--ring": "oklch(0.9226 0.0453 10)",
-
           "--foreground": "oklch(0.95 0 0)",
           "--card-foreground": "oklch(0.95 0 0)",
           "--popover-foreground": "oklch(0.95 0 0)",

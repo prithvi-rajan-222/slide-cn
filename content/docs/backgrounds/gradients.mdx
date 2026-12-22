@@ -25,7 +25,7 @@ You can provide these by installing a [theme](/docs/themes) (recommended) or by 
 Renders a diagonal gradient from top-left to bottom-right.
 
 <ComponentDemo description="LinearGradient background" className="h-96 rounded-lg overflow-hidden">
-<Deck className="h-96">
+<Deck keyboard="focus" className="h-96">
   <Slide background={<LinearGradient style={{"--background": "oklch(0.38 0.08 290)", "--background-2": "oklch(0.37 0.08 250)", "--background-3": "oklch(0.36 0.08 210)"}} />}>
     <TitleSlide>
       <TitleSlide.Heading>Linear Gradient</TitleSlide.Heading>
@@ -68,7 +68,7 @@ If you aren't using a theme, pass the CSS variables via `style`:
 Renders an elliptical gradient emanating from the center.
 
 <ComponentDemo description="RadialGradient background" className="h-96 rounded-lg overflow-hidden">
-<Deck className="h-96">
+<Deck keyboard="focus" className="h-96">
   <Slide background={<RadialGradient style={{"--background": "oklch(0.38 0.08 290)", "--background-2": "oklch(0.37 0.08 250)", "--background-3": "oklch(0.36 0.08 210)"}} />}>
     <TitleSlide>
       <TitleSlide.Heading>Radial Gradient</TitleSlide.Heading>

@@ -16,7 +16,7 @@ The children of this component are the different slides of the presentation.
 ## Demo
 <ComponentDemo description="A mini deck with keyboard navigation (use arrow keys or swipe)" className="p-8">
   <div className="relative w-full max-w-4xl h-[500px] bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-950 rounded-lg overflow-hidden border-2 border-slate-300 dark:border-slate-700">
-    <Deck>
+    <Deck keyboard="focus">
       <Slide key={0}>
         <div className="flex items-center justify-center h-full bg-gradient-to-br from-blue-500 to-purple-600 text-white">
           <div className="text-center p-8">
@@ -58,7 +58,47 @@ The children of this component are the different slides of the presentation.
 </Deck>
 ```
 
+## Embedding a deck in a page
+
+By default a deck listens for the arrow keys and Space anywhere on the page, which is what you want when the deck fills the screen. If the deck is one part of a longer page, set `keyboard="focus"` so it only responds after someone clicks or tabs into it, and the rest of the page keeps scrolling normally.
+
+```tsx
+<Deck keyboard="focus" className="h-96">
+	<Slide>...</Slide>
+</Deck>
+```
+
+Either way, the deck never takes keys away from inputs, text areas, sliders or other controls inside a slide.
+
 ## Reference
+
+<TypeTable
+  type={{
+    children: {
+      type: "ReactNode",
+      description: "The slides. Each direct child is one slide.",
+    },
+    keyboard: {
+      type: '"window" | "focus" | false',
+      description: "Where the deck listens for arrow keys and Space. Use \"focus\" for a deck embedded in a page, or false to turn keys off.",
+      default: '"window"',
+    },
+    showNavigationToast: {
+      type: "boolean",
+      description: "Show the navigation hint when the deck first loads.",
+      default: "true",
+    },
+    navigationToastProps: {
+      type: "{ duration?: number; desktopMessage?: string; mobileMessage?: string; className?: string }",
+      description: "Options passed to the navigation hint.",
+    },
+    className: {
+      type: "string",
+      description: "Classes for the deck root, for example a fixed height when embedding.",
+    },
+  }}
+/>
+
 ### useDeck()
 This hook allows you to control the slide navigation. For most use cases it is already taken care of, but if you want a fine grained way of going to the next/previous slide, or jumping to any slide, then you can use this hook.
 
@@ -71,4 +111,4 @@ function handleContactInfoClick() {
 }
 ```
 
-For more info checkout the [useDeck hook](./index.mdx)
+`useDeck()` returns `index`, `total`, `next`, `prev` and `goTo`. It must be called from a component rendered inside `Deck`.

@@ -7,7 +7,8 @@
     "motion"
   ],
   "registryDependencies": [
-    "use-mobile"
+    "use-mobile",
+    "https://slide-cn.com/r/deck.json"
   ],
   "files": [
     {

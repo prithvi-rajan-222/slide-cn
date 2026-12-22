@@ -14,7 +14,7 @@ No test framework is configured.
 
 ## Architecture
 
-Slide-CN is a code-first presentation framework. The repo contains both the component library and its marketing website/docs, all in one Next.js 15 (App Router) project.
+Slide-CN is a code-first presentation framework. The repo contains both the component library and its marketing website/docs, all in one Next.js 16 (App Router) project.
 
 ### Three main concerns
 

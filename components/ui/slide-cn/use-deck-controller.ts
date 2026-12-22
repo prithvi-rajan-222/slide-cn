@@ -7,7 +7,7 @@ export function useDeckController(slideCount: number) {
 	const clamp = useCallback(
 		(slideIndex: number) => {
 			if (slideIndex < 0) return 0;
-			if (slideIndex >= slideCount) return slideCount - 1;
+			if (slideIndex >= slideCount) return Math.max(0, slideCount - 1);
 			return slideIndex;
 		},
 		[slideCount]
@@ -28,8 +28,11 @@ export function useDeckController(slideCount: number) {
 		[clamp]
 	);
 
+	// If slides are removed while the deck is open, stay on a slide that exists.
+	const safeIndex = clamp(index);
+
 	return {
-		index,
+		index: safeIndex,
 		next,
 		prev,
 		goTo,

@@ -49,17 +49,17 @@ Pick a small set of patterns and repeat them:
 For example, a problem slide can use a split layout:
 
 ```tsx
-<HorizontalSplit
-  left={
-    <>
-      <h2 className="text-4xl font-semibold">The problem</h2>
-      <p className="mt-4 text-xl text-muted-foreground">
-        Teams still build presentations in tools disconnected from their product stack.
-      </p>
-    </>
-  }
-  right={<ProblemVisual />}
-/>
+<HorizontalSplit>
+  <HorizontalSplit.Left className="flex flex-col justify-center p-8">
+    <h2 className="text-4xl font-semibold">The problem</h2>
+    <p className="mt-4 text-xl text-muted-foreground">
+      Teams still build presentations in tools disconnected from their product stack.
+    </p>
+  </HorizontalSplit.Left>
+  <HorizontalSplit.Right>
+    <ProblemVisual />
+  </HorizontalSplit.Right>
+</HorizontalSplit>
 ```
 
 The point is not to make every slide look identical. The point is to avoid redesigning the deck nine times.

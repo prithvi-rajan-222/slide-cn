@@ -4,7 +4,8 @@
   "title": "Slide Nav",
   "description": "Navigation for your slides",
   "registryDependencies": [
-    "button"
+    "button",
+    "https://slide-cn.com/r/deck.json"
   ],
   "files": [
     {
