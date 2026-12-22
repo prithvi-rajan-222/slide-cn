@@ -103,6 +103,12 @@ import {
 	DiagramSpotlightDemo,
 	WhiteboardDemo,
 } from "./components/docs/diagram-demos";
+import {
+	GuideAgentIterationDemo,
+	GuidePitchDeckDemo,
+	GuideShadcnDemo,
+	GuideTechTalkDemo,
+} from "./components/docs/guide-demos";
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
 	return {
@@ -221,6 +227,11 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
 		DiagramBuildDemo,
 		DiagramSpotlightDemo,
 		WhiteboardDemo,
+		// Embedded decks for the guide pages
+		GuideAgentIterationDemo,
+		GuidePitchDeckDemo,
+		GuideShadcnDemo,
+		GuideTechTalkDemo,
 
 		...components,
 	};

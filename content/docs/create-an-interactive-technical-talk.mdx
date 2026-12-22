@@ -1,50 +1,339 @@
 ---
-title: Create an Interactive Technical Talk
-description: A practical way to use interaction in a technical Slide-CN talk.
+title: Create an Interactive Technical Talk in React
+description: Build a technical talk in React with a diagram that builds in steps, highlighted code, a typed terminal session, a live component and a whiteboard.
 ---
 
-Use interaction when it makes the explanation easier to follow.
+A technical talk has to show a system, show the code that changed, and prove the change worked. This guide builds a short talk that does all three, and uses interaction only where it carries the explanation.
 
-Good technical talk interactions usually answer one question:
+The talk is about putting a cache in front of a database. Click the deck and press the right arrow to walk through it.
 
-- what changed
+<ComponentDemo description="The talk this guide builds, without the whiteboard slide. The diagram and the code slide both build up with the next key." className="h-[28rem] overflow-hidden rounded-lg">
+  <GuideTechTalkDemo />
+</ComponentDemo>
 
-# Start with attention
+For a full-screen example, open the tech talk demo at [/demos/tech-talk](/demos/tech-talk).
 
-Technical slides get hard to follow when the audience has to parse everything at once: diagram, labels, code, and explanation.
+## Install the components
 
-Use `Reveal` when the order matters. Each `Reveal` hides its own content until you click it, so wrap every step separately:
+Start from a project with the [default preset](/docs/installation) installed. Two components used here are separate items, because each brings in a library:
+
+<InstallCommand packageName="diagram" />
+
+<InstallCommand packageName="whiteboard" />
+
+The live component later in this guide uses a shadcn `Button`, which the default preset already installs.
+
+`diagram` adds React Flow. `whiteboard` adds Excalidraw, which is about 1 MB of JavaScript after gzip and is only downloaded when a whiteboard slide is shown. Skip it if you do not plan to draw.
+
+Each slide below is a fragment that goes inside the `Deck` in `app/talk/page.tsx`. The top of that file, with every import, is in [Before you go on stage](#before-you-go-on-stage).
+
+## When interaction helps a technical talk
+
+Interaction earns its place when the audience would otherwise have to hold something in their head.
+
+- **Order.** A system with several parts is easier to follow when the parts arrive one at a time, in the order you explain them.
+- **Change.** A before and after is clearer when the before is on screen first and the after arrives next to it.
+- **Proof.** A terminal that runs the command, or a component the audience watches you click, is more convincing than a claim.
+
+It distracts when it is decoration. A slide the audience should take in at a glance gets no steps. If a reveal does not change what you say next, remove it. Two or three interactive slides in a twenty minute talk is plenty, and the rest of the deck should sit still.
+
+## Build up an architecture diagram in steps
+
+A [Diagram](/docs/components/diagram) is a list of nodes and a list of edges. Give a node a `step` and it stays hidden until you press the next key that many times. An edge appears with the later of its two nodes.
 
 ```tsx
-<ol className="grid gap-4">
-  <li><Reveal>Request enters through the API layer</Reveal></li>
-  <li><Reveal>Events are queued for processing</Reveal></li>
-  <li><Reveal>Workers fan out to specialized services</Reveal></li>
-  <li><Reveal>UI updates when the pipeline completes</Reveal></li>
-</ol>
+// app/talk/system.tsx
+import { Database, RefreshCw, Server, Zap } from "lucide-react"
+
+import type { DiagramEdge, DiagramNode } from "@/components/ui/slide-cn/diagram"
+
+export const nodes: DiagramNode[] = [
+  { id: "api", title: "API", icon: <Server />, variant: "primary", column: 0, row: 0 },
+  { id: "db", title: "Postgres", description: "140 ms", icon: <Database />, column: 1, row: 1 },
+  { id: "cache", title: "Redis", description: "2 ms", icon: <Zap />, column: 1, row: 0, step: 1 },
+  { id: "worker", title: "On write", icon: <RefreshCw />, column: 2, row: 1, step: 2 },
+]
+
+export const edges: DiagramEdge[] = [
+  { from: "api", to: "db", label: "on a miss" },
+  { from: "api", to: "cache", label: "read first" },
+  { from: "db", to: "worker", dashed: true },
+  { from: "worker", to: "cache", label: "delete key", animated: true },
+]
 ```
 
-Click the steps in order as you talk. This keeps the audience on the same path as the speaker.
+The slide opens with the system as it was: the API and Postgres. The first press adds the cache. The second adds invalidation, which is where the bug in this talk lives. The audience never sees a box you have not introduced.
 
-## Keep the frame stable
+```tsx
+<Slide>
+  <div className="flex h-full flex-col gap-8 p-12">
+    <h2 className="text-5xl font-bold tracking-tight">Where the cache sits</h2>
+    <div className="flex min-h-0 flex-1 items-center">
+      <Diagram
+        aria-label="The API reads Redis first and Postgres on a miss. A write to Postgres deletes the key."
+        nodes={nodes}
+        edges={edges}
+      />
+    </div>
+  </div>
+</Slide>
+```
 
-For system explanations, keep the layout stable while the content changes.
+`column` and `row` are optional. Without them the diagram works out the layout from the edges. They are set here because one edge points backwards, and placing the nodes by hand kept the labels apart. Keep a diagram to four columns by four rows. Past that the text is too small to read from the back, and the component warns you in the console during development.
 
-That can mean:
+To trace one request through a system that is already on screen, use `stepMode="spotlight"` and put the `step` on the edges instead. The [Diagram docs](/docs/components/diagram) show both.
 
-- same title position
-- same code or diagram area
-- same explanation panel
+## Show code before and after with CodeBlock and Step
 
-`HorizontalSplit`, `VerticalSplit`, and `HeaderWithContent` are useful for this. The audience learns the frame once, then follows the changes inside it.
+Declare code as strings outside the JSX.
 
-## Add one strong interactive sequence
+```ts
+// app/talk/code.ts
+export const before = `export async function getUser(id: string) {
+  return db.users.find(id)
+}`
 
-Most talks only need one or two of these:
+export const after = `export async function getUser(id: string) {
+  const hit = await redis.get(id)
+  if (hit) return JSON.parse(hit)
 
-- a diagram that builds in stages
-- a demo slide that shows a UI changing state
-- a comparison slide with toggled views
-- a code example that shifts focus step by step
+  const user = await db.users.find(id)
+  await redis.setex(id, 60, JSON.stringify(user))
+  return user
+}`
+```
 
-Keep the rest of the deck calm. Interaction works best when it supports the important idea instead of competing with it.
+Put the before on the left and wrap the after in a `Step`. `highlightLines` takes line numbers and `[start, end]` ranges, and dims every other line, so the audience reads three lines and not eight.
+
+```tsx
+<Slide>
+  <HorizontalSplit className="gap-8 p-8">
+    <HorizontalSplitLeft className="flex flex-col justify-center gap-4">
+      <p className="text-2xl text-muted-foreground">Before</p>
+      <CodeBlock title="users.ts" language="typescript" code={before} />
+    </HorizontalSplitLeft>
+    <HorizontalSplitRight className="flex flex-col justify-center gap-4">
+      <Step className="flex flex-col gap-4">
+        <p className="text-2xl text-muted-foreground">After</p>
+        <CodeBlock
+          title="users.ts"
+          language="typescript"
+          code={after}
+          highlightLines={[[2, 3], 6]}
+        />
+      </Step>
+    </HorizontalSplitRight>
+  </HorizontalSplit>
+</Slide>
+```
+
+A hidden step keeps its space, so the left block does not move when the right one appears.
+
+Half of a 1440 pixel wide slide fits roughly 50 characters of code at the default type size. Longer lines scroll sideways inside the block, which nobody in the audience can do. Shorten the example until it fits. [CodeBlock](/docs/components/code-block) has no line-by-line animation between two versions of a file. Before and after, side by side, is what it does.
+
+## Play a terminal session
+
+A [Terminal](/docs/components/terminal) is a scripted replay, not a real shell. It types each command, shows the output and moves on, by itself, when the slide appears. That removes the two classic live demo failures: the typo and the wifi.
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>The same request, twice</HeaderWithContentHeader>
+    <HeaderWithContentContent className="min-h-0">
+      <Terminal speed={30} className="h-full">
+        <TerminalHeader>
+          <TerminalTitle>zsh</TerminalTitle>
+          <TerminalReplay />
+        </TerminalHeader>
+        <TerminalContent>
+          <TerminalCommand>time curl -s -o /dev/null localhost:3000/users/42</TerminalCommand>
+          <TerminalOutput delay={600}>0.143 total</TerminalOutput>
+          <TerminalCommand delay={800}>time curl -s -o /dev/null localhost:3000/users/42</TerminalCommand>
+          <TerminalOutput variant="success">0.002 total</TerminalOutput>
+          <TerminalCommand />
+        </TerminalContent>
+      </Terminal>
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+`delay` on an output is how long the command appears to run. `TerminalReplay` adds a button that plays the session again if you talked over it. The empty `TerminalCommand` at the end leaves a prompt with a blinking cursor.
+
+Be honest with the room about what this is. Record the real output, paste it in, and say it is a recording.
+
+## Put a live component on a slide
+
+A slide is a React component, so anything you can render, you can present. This one lets you request a user, see a miss and then a hit, update the user, and watch the next request miss again.
+
+```tsx
+// app/talk/cache-playground.tsx
+"use client"
+
+import * as React from "react"
+
+import { Button } from "@/components/ui/button"
+
+type Request = { id: number; hit: boolean }
+
+export function CachePlayground() {
+  const [warm, setWarm] = React.useState(false)
+  const [log, setLog] = React.useState<Request[]>([])
+
+  function request() {
+    setLog((list) => [{ id: list.length + 1, hit: warm }, ...list].slice(0, 4))
+    setWarm(true)
+  }
+
+  return (
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <div className="flex gap-3">
+        <Button className="h-12 px-5 text-lg" onClick={request}>
+          GET /users/42
+        </Button>
+        <Button variant="outline" className="h-12 px-5 text-lg" onClick={() => setWarm(false)}>
+          Update the user
+        </Button>
+      </div>
+      <ul className="grid gap-2 font-mono text-lg">
+        {log.map((entry) => (
+          <li key={entry.id} className="flex justify-between rounded-lg border px-4 py-2">
+            <span>#{entry.id}</span>
+            <span className={entry.hit ? "text-foreground" : "text-muted-foreground"}>
+              {entry.hit ? "hit, 2 ms" : "miss, 140 ms"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+```
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>Try to make it serve stale data</HeaderWithContentHeader>
+    <HeaderWithContentContent className="flex items-center justify-center">
+      <CachePlayground />
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+Three things to know:
+
+- The deck leaves the keyboard alone while focus is in an input, a textarea or a select. Space on a focused button presses the button. The arrow keys still change slide.
+- The deck mounts one slide at a time, so the component's state resets when you leave the slide and come back. For a demo that is usually what you want.
+- shadcn buttons are sized for an app, not a projector. The `h-12 px-5 text-lg` classes above make them readable from the back of a room.
+
+## Use a whiteboard for Q&A
+
+The last slide is a live [Whiteboard](/docs/components/whiteboard): the Excalidraw editor, full slide, for the question you did not make a slide for.
+
+```tsx
+<Slide footer={null}>
+  <Whiteboard
+    live
+    name="questions"
+    className="aspect-auto h-full rounded-none border-0"
+    aria-label="Whiteboard for questions"
+  />
+</Slide>
+```
+
+`name` keeps the drawing while the page stays open, so you can go back to a slide and return without losing it. Once you click into the editor, the arrow keys and Space belong to Excalidraw. Press Esc when no tool, text box or menu is open, or press the Done drawing button under the board, to hand the keys back to the deck.
+
+## Before you go on stage
+
+**Preload the whiteboard.** Excalidraw is fetched the first time a whiteboard slide is shown. Call `preloadWhiteboard()` when the deck opens so the download happens during your first slide and not in front of a waiting room. This is the top of `page.tsx`, with the imports for every slide in this guide:
+
+```tsx
+// app/talk/page.tsx
+"use client"
+
+import * as React from "react"
+
+import { CodeBlock } from "@/components/ui/slide-cn/code-block"
+import { Deck } from "@/components/ui/slide-cn/deck"
+import { Diagram } from "@/components/ui/slide-cn/diagram"
+import {
+  HeaderWithContent,
+  HeaderWithContentContent,
+  HeaderWithContentHeader,
+} from "@/components/ui/slide-cn/header-with-content"
+import {
+  HorizontalSplit,
+  HorizontalSplitLeft,
+  HorizontalSplitRight,
+} from "@/components/ui/slide-cn/horizontal-split"
+import { Slide } from "@/components/ui/slide-cn/slide"
+import { Step } from "@/components/ui/slide-cn/step"
+import {
+  Terminal,
+  TerminalCommand,
+  TerminalContent,
+  TerminalHeader,
+  TerminalOutput,
+  TerminalReplay,
+  TerminalTitle,
+} from "@/components/ui/slide-cn/terminal"
+import {
+  TitleSlide,
+  TitleSlideHeading,
+  TitleSlideMeta,
+  TitleSlideSubHeading,
+} from "@/components/ui/slide-cn/title-slide"
+import { Whiteboard, preloadWhiteboard } from "@/components/ui/slide-cn/whiteboard"
+
+import { CachePlayground } from "./cache-playground"
+import { after, before } from "./code"
+import { edges, nodes } from "./system"
+
+if (typeof window !== "undefined") {
+  ;(window as Window & { EXCALIDRAW_ASSET_PATH?: string }).EXCALIDRAW_ASSET_PATH = "/excalidraw/"
+}
+
+export default function CachingTalk() {
+  React.useEffect(() => preloadWhiteboard(), [])
+
+  return (
+    <div className="fixed inset-0">
+      <Deck aria-label="A cache in front of Postgres">
+        <Slide>
+          <TitleSlide>
+            <TitleSlideHeading>A cache in front of Postgres</TitleSlideHeading>
+            <TitleSlideSubHeading>What we gained, and the bug it gave us</TitleSlideSubHeading>
+            <TitleSlideMeta>Ada Park, Platform team</TitleSlideMeta>
+          </TitleSlide>
+        </Slide>
+        {/* the other slides from this guide, in order */}
+      </Deck>
+    </div>
+  )
+}
+```
+
+**Serve the whiteboard fonts yourself.** Excalidraw downloads its hand-drawn fonts from a CDN the first time text is drawn. With no network the text falls back to a plain font. Copy the fonts into `public` once, and the `EXCALIDRAW_ASSET_PATH` line above points Excalidraw at them:
+
+```bash
+mkdir -p public/excalidraw
+cp -R node_modules/@excalidraw/excalidraw/dist/prod/fonts public/excalidraw/fonts
+rm -rf public/excalidraw/fonts/Xiaolai
+```
+
+`Xiaolai` is the Chinese handwriting font and most of the folder's size. Keep it if your drawings have Chinese text.
+
+**Rehearse offline on the laptop you present from.** Run `pnpm build` and `pnpm start`, turn the wifi off and click through every slide. That is the only reliable way to find the one asset that still comes from the network.
+
+**Reduced motion is handled.** If the presenting machine has reduced motion turned on, steps appear without a fade, the terminal shows the finished session, and animated diagram edges become still dashed lines. Every slide still ends in the same state. Check which setting your laptop has, so the rehearsal matches the talk.
+
+**Have a fallback for anything live.** For the terminal, `animate={false}` renders the finished session. For the live component, know which slide to skip to. For an `iframe` in a [BrowserFrame](/docs/components/browser-frame), keep a screenshot ready, because venue networks fail and many sites refuse to be embedded.
+
+**Know what is missing.** Slide-CN has no presenter mode and no speaker notes. You see what the audience sees. Keep your notes on paper or a second device, and rehearse the step counts so you know how many presses each slide takes.
+
+## Related guides
+
+- [Build a pitch deck in React](/docs/build-a-pitch-deck-in-react) for stats, charts and customer slides
+- [Presentation slides with shadcn/ui](/docs/shadcn-presentation-slides) for theming and using your own components
+- [Slide-CN vs Slidev](/docs/slide-cn-vs-slidev) if you would rather write the talk in Markdown

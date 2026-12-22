@@ -177,6 +177,9 @@ function StatNumber({
 	const tickerRef = React.useRef<HTMLSpanElement>(null);
 	const inView = useInView(finalRef, { once: true });
 	const reduceMotion = useReducedMotion();
+	// What the ticker last showed, so a changed value counts on from there and a live
+	// number does not restart at zero on every update.
+	const shownRef = React.useRef(0);
 
 	// `format` is usually an inline object, so key the formatters on its contents.
 	const formatKey = JSON.stringify(format ?? null);
@@ -219,14 +222,16 @@ function StatNumber({
 			ticker.textContent = "";
 		};
 		final.style.opacity = "0";
-		ticker.textContent = formatFrame(0);
+		const start = shownRef.current;
+		ticker.textContent = formatFrame(start);
 		if (!inView) return reset;
 
-		const controls = animate(0, value, {
-			duration,
-			delay,
+		const controls = animate(start, value, {
+			duration: start === 0 ? duration : Math.min(duration, 0.4),
+			delay: start === 0 ? delay : 0,
 			ease: [0.16, 1, 0.3, 1],
 			onUpdate: (latest) => {
+				shownRef.current = latest;
 				ticker.textContent = formatFrame(latest);
 			},
 			onComplete: reset,

@@ -1,49 +1,153 @@
 ---
-title: Slide-CN vs Slidev
-description: A short comparison between Slide-CN and Slidev for developer presentations.
+title: "Slidev vs Slide-CN: Markdown Slides or React Slides"
+description: An honest comparison of Slide-CN and Slidev for developer presentations. Authoring, framework, theming, interactivity, presenter mode and PDF export.
 ---
 
-Slide-CN and Slidev are both good options for developer presentations. The main difference is where each one starts.
+Slidev and Slide-CN both let you write a presentation as code and keep it in Git. They start from different places. Slidev is a presentation app you write Markdown for. Slide-CN is a set of React components you add to an app you already have.
 
-Slidev starts from Markdown. Slide-CN starts from React components.
+Slidev is the more complete presentation tool. If you are choosing between the two for a conference talk next week, read the section on presenter mode and PDF export first, because Slide-CN has neither.
 
-# Quick comparison
+## Slidev vs Slide-CN at a glance
 
-## Where Slidev is stronger
+| | Slidev | Slide-CN |
+| --- | --- | --- |
+| You write | Markdown, with Vue components where you need them | React components (TSX) |
+| Built on | Vue and Vite | React, Tailwind CSS and shadcn/ui |
+| It is | A standalone app with its own CLI and dev server | Components copied into your project by the shadcn CLI |
+| Theming | Themes installed as packages | Your app's shadcn theme tokens |
+| Step-by-step reveals | Yes | Yes |
+| Presenter mode | Yes | No |
+| Speaker notes | Yes | No |
+| PDF export | Yes | No |
+| Ecosystem | Many community themes and addons | A small set of components, plus anything in your React app |
 
-Slidev is a strong fit when you want to write slides quickly in Markdown.
+## Authoring: Markdown vs React components
 
-It works well for:
+This is the difference you feel every minute.
 
-- content-heavy talks
-- speaker notes and presentation-focused defaults
-- fast drafting
-- decks where Markdown is the main authoring format
+A Slidev deck is one Markdown file. Slides are separated by `---`, and a comment at the end of a slide is its speaker note:
 
-If your ideal workflow is writing the talk first and styling it later, Slidev is probably the smoother path.
+```md
+# A cache in front of Postgres
 
-## Where Slide-CN is stronger
+What we gained, and the bug it gave us
 
-Slide-CN is a better fit when the deck needs to share more with the rest of your app:
+---
 
-- React components
-- Tailwind theme tokens
-- shadcn-style UI
-- reusable layouts
-- interactive product states
+# Where the cache sits
 
-It works well for:
+- Web app
+- API
+- Postgres
 
-- product demos
-- startup pitch decks
-- launches
-- architecture talks
-- presentations that reuse app UI
+<!-- Mention the 140 ms p95 here -->
+```
 
-## The simple rule
+The same two slides in Slide-CN are a React page:
 
-Use Slidev when the deck is mostly a document.
+```tsx
+// app/talk/page.tsx
+import { Deck } from "@/components/ui/slide-cn/deck"
+import {
+  HeaderWithContent,
+  HeaderWithContentContent,
+  HeaderWithContentHeader,
+} from "@/components/ui/slide-cn/header-with-content"
+import { Slide } from "@/components/ui/slide-cn/slide"
+import {
+  TitleSlide,
+  TitleSlideHeading,
+  TitleSlideSubHeading,
+} from "@/components/ui/slide-cn/title-slide"
 
-Use Slide-CN when the deck is closer to a small React surface.
+export default function Talk() {
+  return (
+    <div className="fixed inset-0">
+      <Deck>
+        <Slide>
+          <TitleSlide>
+            <TitleSlideHeading>A cache in front of Postgres</TitleSlideHeading>
+            <TitleSlideSubHeading>What we gained, and the bug it gave us</TitleSlideSubHeading>
+          </TitleSlide>
+        </Slide>
+        <Slide>
+          <HeaderWithContent>
+            <HeaderWithContentHeader>Where the cache sits</HeaderWithContentHeader>
+            <HeaderWithContentContent>
+              <ul className="grid list-disc gap-4 pl-6">
+                <li>Web app</li>
+                <li>API</li>
+                <li>Postgres</li>
+              </ul>
+            </HeaderWithContentContent>
+          </HeaderWithContent>
+        </Slide>
+      </Deck>
+    </div>
+  )
+}
+```
 
-That is the whole comparison.
+Thirteen lines against forty. For a talk that is mostly headings, bullets and code blocks, Markdown is faster to write and easier to read back, and Slide-CN has no Markdown mode to close that gap.
+
+The React version starts to pay off when a slide is not text. A slide that holds a working form, a chart fed by a typed data file, or a component imported from your product is ordinary React in Slide-CN. In Slidev you can do the same with Vue components inside the Markdown.
+
+## Framework: Vue vs React
+
+Slidev is built on Vue. Custom components in a Slidev deck are Vue components. Slide-CN is React.
+
+This usually decides the question by itself. If your product is a React app and you want its real components on a slide, Slide-CN lets you import them. If your team writes Vue, Slidev does the same for you. Neither tool runs the other framework's components.
+
+## Theming
+
+Slidev has themes. You name one in the deck's frontmatter, and there are many community themes to pick from. A theme can restyle the whole deck and add layouts.
+
+Slide-CN has no theme system of its own. Its components use the shadcn tokens in your `globals.css` (`--background`, `--primary`, `--muted` and so on), so a deck in your app looks like your app without any setup, and follows its light and dark mode. Slide-CN ships [three colour themes](/docs/themes) as registry items for decks that are not part of a branded app. That is a far smaller selection than Slidev's.
+
+If you want to pick a finished look off a shelf, Slidev is ahead. If you want the deck to match a product that already uses shadcn/ui, [Slide-CN does that by default](/docs/shadcn-presentation-slides).
+
+## Interactivity
+
+Both tools reveal content step by step. Slidev has click animations. Slide-CN has [Step](/docs/components/step), which the next key walks through before it changes slide, and [Diagram](/docs/components/diagram), which builds a system up node by node with the same key.
+
+Both can put live, stateful components on a slide. The difference is which components: Vue in Slidev, React in Slide-CN.
+
+Slide-CN's content components are built for slides that would otherwise be screenshots: a [Terminal](/docs/components/terminal) that types a session, a [BrowserFrame](/docs/components/browser-frame) around a live component or page, [Stat](/docs/components/stat) numbers that count up, [charts](/docs/components/chart) on the shadcn chart, and an Excalidraw [Whiteboard](/docs/components/whiteboard) you can draw on mid-talk. Slidev covers a lot of the same ground in its own way, with features such as diagrams and maths written straight into the Markdown. Check its documentation for the current list.
+
+## Presenter mode, speaker notes and PDF export
+
+Slidev has all three. Slide-CN has none of them today.
+
+- **Presenter mode.** Slidev gives the speaker a separate view with the notes and the next slide. In Slide-CN you see what the audience sees.
+- **Speaker notes.** Slidev reads them from the Markdown. Slide-CN has no notes feature. People keep notes on paper or a second device.
+- **PDF export.** Slidev can export a deck to PDF, which is what you need when an organiser or an investor asks for "the slides". Slide-CN cannot export a deck. You share it as a URL.
+
+Slide-CN also has no address for an individual slide. A deck opens on its first slide, so you cannot link someone to slide twelve.
+
+If any of these is a requirement, use Slidev. This is not a close call.
+
+## Ecosystem and maturity
+
+Slidev is an established open source project with a large community, many themes and addons, and documentation that covers far more features than this page lists. Slide-CN is a small library with one maintainer and a short list of components.
+
+What Slide-CN has in its favour here is that it does not need its own ecosystem for most things. A slide is a React component, so every React library and every shadcn component already works on one. The gap is in presentation features, as above, not in what you can render.
+
+## When to choose Slidev
+
+- The talk is mostly text, bullets and code.
+- You need presenter mode, speaker notes or a PDF.
+- You want to pick a theme and start writing.
+- Your components are in Vue.
+- You want a standalone deck that is not tied to an app.
+
+## When to choose Slide-CN
+
+- Your project already uses React and shadcn/ui, and the deck should live in the same repo and look like the product.
+- The slides need real React components: a live product demo, your own charts, your own design system.
+- The deck is something people open at a URL, or a deck [embedded in a docs or marketing page](/docs/components/deck).
+- You want a coding agent to [write and revise the deck](/docs/build-a-presentation-with-claude-code) as ordinary TSX files.
+- You can present without notes on screen, and nobody will ask you for a PDF.
+
+## Try both before you decide
+
+The fastest way to decide is to write the same three slides in each. For Slide-CN, the [shadcn/ui guide](/docs/shadcn-presentation-slides) gets a deck running in an existing project, and there is a full-screen example at [/demos/presentations-as-code](/demos/presentations-as-code). For Slidev, start from its own getting started guide at [sli.dev](https://sli.dev).

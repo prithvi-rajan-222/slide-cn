@@ -35,13 +35,14 @@ import { cn } from "@/lib/utils";
 const NO_SWIPE_SELECTOR =
 	"[data-no-swipe], input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='slider'], [role='scrollbar']";
 
-type StepEntry = { id: string; count: number };
+type StepEntry = { id: string; count: number; order: number };
 
 const SlideStepsContext = React.createContext<{
 	entries: StepEntry[];
 	step: number;
-	register: (id: string, count: number) => void;
+	register: (id: string, count: number, order: number) => void;
 	unregister: (id: string) => void;
+	nextOrder: () => number;
 } | null>(null);
 
 /**
@@ -50,7 +51,8 @@ const SlideStepsContext = React.createContext<{
  * Claims `count` steps on the current slide and returns how many of them have been
  * revealed so far (0 to `count`). The deck's next / previous keys walk through a slide's
  * steps before changing slide. Several components on one slide take their turns in the
- * order they are mounted.
+ * order they appear in the tree: a parent before the stepped content inside it, and
+ * siblings top to bottom. Content mounted later goes last.
  *
  * Outside a Slide there is nothing to step through, so it returns `count` (all revealed).
  */
@@ -59,12 +61,15 @@ export function useSlideSteps(count = 1) {
 	const id = React.useId();
 	const register = ctx?.register;
 	const unregister = ctx?.unregister;
+	// Effects run children first, so take a place in line while rendering, which runs
+	// parents first.
+	const [order] = React.useState(() => ctx?.nextOrder() ?? 0);
 
 	React.useEffect(() => {
 		if (!register || !unregister) return;
-		register(id, count);
+		register(id, count, order);
 		return () => unregister(id);
-	}, [register, unregister, id, count]);
+	}, [register, unregister, id, count, order]);
 
 	if (!ctx) return count;
 
@@ -92,12 +97,14 @@ export function Slide({ children, background, footer = <SlideFooter />, classNam
 	// Steps: components inside the slide claim them, the slide tells the deck the total.
 	const isPresent = useIsPresent();
 	const [entries, setEntries] = React.useState<StepEntry[]>([]);
-	const register = React.useCallback((id: string, count: number) => {
+	const orderRef = React.useRef(0);
+	const nextOrder = React.useCallback(() => orderRef.current++, []);
+	const register = React.useCallback((id: string, count: number, order: number) => {
 		setEntries((list) => {
 			const at = list.findIndex((e) => e.id === id);
-			if (at === -1) return [...list, { id, count }];
+			if (at === -1) return [...list, { id, count, order }].sort((a, b) => a.order - b.order);
 			if (list[at].count === count) return list;
-			return list.map((e) => (e.id === id ? { id, count } : e));
+			return list.map((e) => (e.id === id ? { id, count, order } : e));
 		});
 	}, []);
 	const unregister = React.useCallback((id: string) => {
@@ -113,8 +120,8 @@ export function Slide({ children, background, footer = <SlideFooter />, classNam
 	const [heldStep, setHeldStep] = React.useState(deck.step);
 	if (isPresent && heldStep !== deck.step) setHeldStep(deck.step);
 	const steps = React.useMemo(
-		() => ({ entries, step: heldStep, register, unregister }),
-		[entries, heldStep, register, unregister]
+		() => ({ entries, step: heldStep, register, unregister, nextOrder }),
+		[entries, heldStep, register, unregister, nextOrder]
 	);
 
 	return (

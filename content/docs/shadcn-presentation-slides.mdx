@@ -1,0 +1,264 @@
+---
+title: How to Build Presentation Slides with shadcn/ui
+description: Add a slide deck to a shadcn/ui project. Install the slide components, write a first deck, reuse your theme and your own components, and ship it as a route.
+---
+
+If your app already uses shadcn/ui, you have most of a presentation tool: a theme, a set of components and a way to install more. Slide-CN adds the missing part, which is the deck itself. It is a set of React slide components distributed through the shadcn registry, so they are copied into your project like any other shadcn component and use the same theme tokens.
+
+This guide adds a deck to an existing shadcn/ui project, as a route, in the same repo as the app.
+
+<ComponentDemo description="The deck this guide builds. Click it, then use the arrow keys. The cards and badges on slide three are plain shadcn components." className="h-[28rem] overflow-hidden rounded-lg">
+  <GuideShadcnDemo />
+</ComponentDemo>
+
+## Install the slide components with the shadcn CLI
+
+You need a project with a `components.json`, which you have if you have run `shadcn init`. The components are written for Tailwind CSS v4, because they size themselves with container query variants.
+
+<InstallCommand packageName="slide-cn-default" />
+
+This copies the files into `components/ui/slide-cn/`. You own them from that point, the same as `button.tsx`. The preset contains:
+
+- `Deck` and `Slide`, with keyboard, swipe and on-screen navigation
+- four layouts: `TitleSlide`, `HeaderWithContent`, `HorizontalSplit`, `VerticalSplit`
+- content components such as `Stat`, `Quote`, `Timeline`, `CodeBlock`, `Terminal` and `BrowserFrame`
+- `Step`, for revealing a slide one piece at a time
+- shadcn `card` and `accordion`, if you do not have them yet
+
+Three components install on their own because each adds a library: `slide-chart` (Recharts), `diagram` (React Flow) and `whiteboard` (Excalidraw). You can also install any single component, for example `@slide-cn/stat`, the same way.
+
+## Write your first shadcn slide deck
+
+A deck is a page. Create a route and render a `Deck` with one `Slide` per slide.
+
+```tsx
+// app/slides/page.tsx
+import type { Metadata } from "next"
+
+import { Deck } from "@/components/ui/slide-cn/deck"
+import {
+  HeaderWithContent,
+  HeaderWithContentContent,
+  HeaderWithContentHeader,
+} from "@/components/ui/slide-cn/header-with-content"
+import { Slide } from "@/components/ui/slide-cn/slide"
+import { Step } from "@/components/ui/slide-cn/step"
+import {
+  TitleSlide,
+  TitleSlideHeading,
+  TitleSlideMeta,
+  TitleSlideSubHeading,
+} from "@/components/ui/slide-cn/title-slide"
+
+export const metadata: Metadata = {
+  title: "Q3 product review",
+  robots: { index: false },
+}
+
+export default function SlidesPage() {
+  return (
+    <div className="fixed inset-0 bg-background">
+      <Deck aria-label="Q3 product review">
+        <Slide>
+          <TitleSlide>
+            <TitleSlideHeading>Q3 product review</TitleSlideHeading>
+            <TitleSlideSubHeading>What shipped, what slipped, what is next</TitleSlideSubHeading>
+            <TitleSlideMeta>Use the arrow keys</TitleSlideMeta>
+          </TitleSlide>
+        </Slide>
+        <Slide>
+          <HeaderWithContent>
+            <HeaderWithContentHeader>What shipped</HeaderWithContentHeader>
+            <HeaderWithContentContent>
+              <ul className="grid list-disc gap-4 pl-6">
+                <li>Team workspaces</li>
+                <Step asChild>
+                  <li>Usage-based billing</li>
+                </Step>
+                <Step asChild>
+                  <li>Audit log export</li>
+                </Step>
+              </ul>
+            </HeaderWithContentContent>
+          </HeaderWithContent>
+        </Slide>
+      </Deck>
+    </div>
+  )
+}
+```
+
+Run `pnpm dev` and open `/slides`. The arrow keys and Space move forward and back, a swipe does the same on a phone, and the two `Step` items appear one press at a time before the deck moves on.
+
+Three details in that file matter:
+
+- **`Deck` fills its parent.** It is positioned `absolute inset-0`, so it needs a positioned parent with a size. `fixed inset-0` makes it full screen. Without a wrapper, the deck covers the page or collapses.
+- **Parts are flat named exports.** `TitleSlideHeading` is its own import, the way `CardTitle` is. This is the same composition style as shadcn/ui.
+- **This page is a server component.** `Deck` and `Slide` are client components, and the page only composes them, so it can export `metadata`. Add `"use client"` to a file as soon as it uses state, an effect or an event handler.
+
+## How your shadcn theme carries over to slides
+
+There is no separate slide theme to configure. The components use the tokens your app already defines:
+
+- Surfaces and text use `bg-card`, `text-foreground`, `text-muted-foreground`, `border` and `bg-primary`.
+- Charts and code highlighting take their colours from `--chart-1` to `--chart-5`.
+- Dark mode follows the `dark` class on `html`, so a theme toggle in your app switches the deck too.
+- Fonts are inherited from the page.
+
+If your `globals.css` came from `shadcn init`, the deck already matches your app.
+
+The gradient [backgrounds](/docs/backgrounds) read two extra tokens, `--background-2` and `--background-3`. They are optional. Without them the gradients fall back to a tint of `--primary` and to `--muted`. Define them when you want control:
+
+```css
+:root {
+  --background-2: oklch(0.95 0.03 250);
+  --background-3: oklch(0.97 0.01 250);
+}
+
+.dark {
+  --background-2: oklch(0.25 0.05 250);
+  --background-3: oklch(0.2 0.02 250);
+}
+```
+
+Slide-CN also ships three complete [themes](/docs/themes) as registry items. They overwrite your colour tokens, so use one for a deck that lives in its own project, not inside an app whose brand you want to keep.
+
+## Use your own shadcn components on a slide
+
+A slide is a React component. Anything in `components/ui/` works on it, and so does anything from your app. This slide uses `Card` and `Badge` unchanged. If you do not have `badge` yet, add it with `pnpm dlx shadcn@latest add badge`.
+
+```tsx
+// app/slides/plans-slide.tsx
+import { Badge } from "@/components/ui/badge"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  HeaderWithContent,
+  HeaderWithContentContent,
+  HeaderWithContentHeader,
+} from "@/components/ui/slide-cn/header-with-content"
+
+const plans = [
+  { name: "Starter", price: "$0", note: "Up to 3 seats", status: "Unchanged" },
+  { name: "Team", price: "$12", note: "Per seat, per month", status: "New in Q3" },
+  { name: "Enterprise", price: "Custom", note: "SSO and audit log", status: "New in Q3" },
+]
+
+export function PlansSlide() {
+  return (
+    <HeaderWithContent>
+      <HeaderWithContentHeader>Pricing after the change</HeaderWithContentHeader>
+      <HeaderWithContentContent className="grid content-center gap-6 @2xl/slide:grid-cols-3">
+        {plans.map((plan) => (
+          <Card key={plan.name}>
+            <CardHeader>
+              <CardTitle className="text-2xl">{plan.name}</CardTitle>
+              <CardDescription className="text-lg">{plan.note}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-4xl font-bold text-foreground @5xl/slide:text-6xl">{plan.price}</p>
+            </CardContent>
+            <CardFooter>
+              <Badge
+                variant={plan.status === "Unchanged" ? "secondary" : "default"}
+                className="text-sm @5xl/slide:text-lg"
+              >
+                {plan.status}
+              </Badge>
+            </CardFooter>
+          </Card>
+        ))}
+      </HeaderWithContentContent>
+    </HeaderWithContent>
+  )
+}
+```
+
+Add it to the deck as one more slide:
+
+```tsx
+<Slide>
+  <PlansSlide />
+</Slide>
+```
+
+Two things are different from writing a normal page.
+
+**Use slide breakpoints, not window breakpoints.** The slide content area is a container named `slide`. Write `@2xl/slide:grid-cols-3` where you would have written `md:grid-cols-3`. The grid then follows the width of the slide, so the same slide works full screen, embedded in a page and on a phone.
+
+**shadcn components are sized for apps.** A `CardDescription` is `text-sm`, which is right in a dashboard and too small on a projector. The Slide-CN components scale their own type with the slide. Your shadcn components do not, so set sizes with a class, as `text-2xl` and `text-lg` do above. To step a size up on a large slide, use a slide variant: the price is `text-4xl` in a small embed and `text-6xl` from `@5xl/slide` (1024 pixels) up. On a full-screen slide, aim for body text of about 28px and nothing important under 18px.
+
+For charts, the shadcn `chart` component works on a slide as it is. [SlideChart](/docs/components/chart) is a thin frame around it that adds a title, fills the slide and scales the axis labels.
+
+## Embed a deck in a page
+
+A deck does not have to be full screen. To put one inside a docs page, a changelog or a landing page, give it a sized, positioned parent and set `keyboard="focus"`.
+
+```tsx
+// app/changelog/page.tsx
+import { Deck } from "@/components/ui/slide-cn/deck"
+import { Slide } from "@/components/ui/slide-cn/slide"
+import {
+  TitleSlide,
+  TitleSlideHeading,
+  TitleSlideSubHeading,
+} from "@/components/ui/slide-cn/title-slide"
+
+import { PlansSlide } from "../slides/plans-slide"
+
+export default function ChangelogPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-8">
+      <h1 className="text-3xl font-bold">Q3 changelog</h1>
+      <p className="text-muted-foreground">The short version, as slides. Click the deck, then use the arrow keys.</p>
+
+      <div className="relative h-[28rem] overflow-hidden rounded-xl border">
+        <Deck keyboard="focus" className="h-[28rem]" showNavigationToast={false}>
+          <Slide>
+            <TitleSlide>
+              <TitleSlideHeading>Q3 in three slides</TitleSlideHeading>
+              <TitleSlideSubHeading>Workspaces, billing, audit log</TitleSlideSubHeading>
+            </TitleSlide>
+          </Slide>
+          <Slide>
+            <PlansSlide />
+          </Slide>
+        </Deck>
+      </div>
+
+      <p className="text-muted-foreground">The rest of the page scrolls as usual.</p>
+    </main>
+  )
+}
+```
+
+By default a deck listens for the arrow keys and Space on the whole window. That is right for a full-screen deck and wrong inside a page, where Space should scroll. With `keyboard="focus"` the deck reacts only after someone clicks it or tabs into it. `showNavigationToast={false}` turns off the first-load hint, which is noise in a small embed.
+
+The slide is the same `PlansSlide` component as in the full-screen deck. Because it uses `@2xl/slide:` and not `md:`, the cards respond to the width of the deck and not the window: three in a row from 672 pixels of slide width, stacked below that. The decks on this page are embedded this way. See [Deck](/docs/components/deck) for the full list of keys the deck leaves alone.
+
+## Deploy the deck as a route
+
+There is nothing to deploy separately. `app/slides/page.tsx` is a route in your app, so it ships with the next deploy, at `/slides`, behind whatever auth and preview environments the app already has. A pull request gets a preview URL for the deck the same way it does for any page.
+
+A few practical points:
+
+- **Keep internal decks out of search.** The `robots: { index: false }` line in the metadata above does that. For a deck with real numbers in it, put the route behind your app's auth.
+- **Cover the app shell.** `fixed inset-0 bg-background` draws the deck over the page. If your root layout has a sticky header with a `z-index`, the header can still show on top. Give the wrapper a higher `z-index`, or put the deck in a route group with its own layout.
+- **One folder per deck.** `app/slides/q3-review/page.tsx`, with slide components and data files beside it, keeps a deck in one place and makes it easy to delete.
+
+## What you do not get
+
+Slide-CN is a component library, not a presentation app. Today it has no presenter mode, no speaker notes and no PDF export, and there is no URL for an individual slide: a deck opens on its first slide. If you need those, [Slidev has them](/docs/slide-cn-vs-slidev).
+
+## Next steps
+
+- [Build a pitch deck in React](/docs/build-a-pitch-deck-in-react): stats, a chart, logos and a live product demo
+- [Create an interactive technical talk](/docs/create-an-interactive-technical-talk): diagrams, code and a terminal
+- [Build a presentation with Claude Code](/docs/build-a-presentation-with-claude-code): have an agent write the first draft
+- A full-screen example: [/demos/presentations-as-code](/demos/presentations-as-code)

@@ -1,0 +1,240 @@
+---
+title: Build a Presentation with Claude Code
+description: Build a slide deck with Claude Code or another coding agent. Install the Slide-CN skill, write prompts that work, iterate and review it as a PR.
+---
+
+A coding agent can write a slide deck faster than you can drag boxes around, as long as the deck is code. Slide-CN decks are React pages, so an agent edits them the way it edits any other file in your repo. This guide covers the setup, the prompts that produce a usable first draft, how to iterate, and where to check the agent's work.
+
+The examples use Claude Code, which is the agent the skill is tested with. The skill is plain Markdown, and the `skills` command can install it for other agents too. See [Skills](/docs/skills) for the list.
+
+## Install the Slide-CN skill
+
+A skill is a set of instructions and reference files that the agent loads when a task calls for it. The Slide-CN skill tells the agent which components exist, what their parts and props are, how a deck is laid out on disk, and which mistakes break a deck. Run this in your project:
+
+```bash
+npx skills add prithvi-rajan-222/slide-cn
+```
+
+The command asks which skills to install and for which agents. `slide-cn` is the one that builds decks. The skill is text for the agent to read. It does not generate slides itself, and it does not call a service.
+
+Your project needs [shadcn/ui set up](/docs/installation), because the components install through the shadcn CLI. Install the default preset yourself, so you can see what was added. For anything missing after that, including the components that install separately such as charts and diagrams, the skill tells the agent which command to run.
+
+## Prompts that work for a slide deck
+
+The agent can write components. It cannot know your numbers, your audience or your point. A prompt that works supplies those three things and leaves the layout to the agent.
+
+```text
+Create a pitch deck at app/pitch for Fieldnote, an inspection app for
+construction sites. Audience: seed investors, 10 minutes.
+
+Slides:
+1. Title: "Fieldnote", tagline "Site inspections that write their own reports"
+2. Problem: inspectors lose two hours a day retyping notes into reports
+3. Traction: $84K MRR, 212 paying teams, 118% net revenue retention
+4. Customer quote from Elena Novak, Operations Director at Harbor:
+   "Reports that took my team an afternoon now leave the site with the inspector."
+5. Roadmap: Q2 offline mode, Q3 client portal, Q4 integrations
+6. The ask: $2.5M for 24 months of runway
+
+Keep every number in one data file. One idea per slide.
+```
+
+Why this works:
+
+- **It says where the deck goes.** `app/pitch` becomes a route, so you can open `/pitch` as soon as the agent is done.
+- **It gives the point of each slide, not the design.** "Traction: $84K MRR" lets the agent choose a row of stats. "Make a slide with three boxes" gets you three boxes.
+- **It supplies the real content.** Every number and name in the prompt is one the agent does not have to invent.
+- **It states the audience and the length.** Ten minutes for investors is a different deck from an hour for engineers.
+
+Compare that with "make a pitch deck for my startup". The agent will produce one, and every number in it will be made up. The skill asks the agent to use obviously fictional names for anything you did not supply, to mark that data as placeholder in the code, and to tell you. Check every figure against its source before you present.
+
+## The file layout the skill asks for
+
+The skill asks for one route per deck. `page.tsx` owns the `Deck` and every `Slide`, and each slide's content is one component in a `slides` folder. The code below is written by hand to show that layout. An agent's output will differ in the details.
+
+```text
+app/pitch/
+  page.tsx
+  slides/
+    title.tsx
+    traction.tsx
+```
+
+```tsx
+// app/pitch/page.tsx
+"use client"
+
+import { Deck } from "@/components/ui/slide-cn/deck"
+import { Slide } from "@/components/ui/slide-cn/slide"
+
+import { TitleContent } from "./slides/title"
+import { TractionContent } from "./slides/traction"
+
+export default function PitchPage() {
+  return (
+    <div className="fixed inset-0">
+      <Deck>
+        <Slide>
+          <TitleContent />
+        </Slide>
+        <Slide>
+          <TractionContent />
+        </Slide>
+      </Deck>
+    </div>
+  )
+}
+```
+
+```tsx
+// app/pitch/slides/traction.tsx
+"use client"
+
+import {
+  HeaderWithContent,
+  HeaderWithContentContent,
+  HeaderWithContentHeader,
+} from "@/components/ui/slide-cn/header-with-content"
+import { Stat, StatGroup, StatLabel, StatValue } from "@/components/ui/slide-cn/stat"
+
+export function TractionContent() {
+  return (
+    <HeaderWithContent>
+      <HeaderWithContentHeader>Traction</HeaderWithContentHeader>
+      <HeaderWithContentContent className="flex items-center">
+        <StatGroup>
+          <Stat>
+            <StatLabel>Monthly recurring revenue</StatLabel>
+            <StatValue>$84K</StatValue>
+          </Stat>
+          <Stat>
+            <StatLabel>Paying teams</StatLabel>
+            <StatValue>212</StatValue>
+          </Stat>
+        </StatGroup>
+      </HeaderWithContentContent>
+    </HeaderWithContent>
+  )
+}
+```
+
+This layout is what makes the next step cheap. One slide is one small file, so a follow-up prompt changes one file and the diff is easy to read.
+
+## Iterate one slide at a time
+
+The first draft is a draft. Open the route, click through it, and ask for changes by slide.
+
+```text
+Replace the traction slide with a bar chart of MRR by month:
+Sep 21, Oct 29, Nov 38, Dec 52, Jan 69, Feb 84 (in $k).
+Put the takeaway in the chart title.
+```
+
+The change this asks for is small. `slide-chart` has to be installed, because it is not in the default preset, and `slides/traction.tsx` is rewritten. `page.tsx` does not need to change, as long as the slide still exports `TractionContent`. The result should look like this:
+
+```tsx
+// app/pitch/slides/traction.tsx
+"use client"
+
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+
+import { ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
+import {
+  SlideChart,
+  SlideChartContent,
+  SlideChartDescription,
+  SlideChartHeader,
+  SlideChartTitle,
+} from "@/components/ui/slide-cn/slide-chart"
+
+const mrr = [
+  { month: "Sep", mrr: 21 },
+  { month: "Oct", mrr: 29 },
+  { month: "Nov", mrr: 38 },
+  { month: "Dec", mrr: 52 },
+  { month: "Jan", mrr: 69 },
+  { month: "Feb", mrr: 84 },
+]
+
+const config = {
+  mrr: { label: "MRR ($k)", color: "var(--chart-1)" },
+} satisfies ChartConfig
+
+export function TractionContent() {
+  return (
+    <div className="h-full w-full p-8">
+      <SlideChart>
+        <SlideChartHeader>
+          <SlideChartTitle>MRR grew every month since launch</SlideChartTitle>
+          <SlideChartDescription>Monthly recurring revenue, $k</SlideChartDescription>
+        </SlideChartHeader>
+        <SlideChartContent config={config}>
+          <BarChart accessibilityLayer data={mrr}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+            <YAxis tickLine={false} axisLine={false} width="auto" />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+            <Bar dataKey="mrr" fill="var(--color-mrr)" radius={4} />
+          </BarChart>
+        </SlideChartContent>
+      </SlideChart>
+    </div>
+  )
+}
+```
+
+Here are both versions of the slide, rendered from the two files above.
+
+<ComponentDemo description="Slide one: the stats version. Slide two: the chart version. Click the deck, then press the right arrow." className="h-[28rem] overflow-hidden rounded-lg">
+  <GuideAgentIterationDemo />
+</ComponentDemo>
+
+Follow-ups that work well are the ones that name a slide and a change:
+
+- "Reveal the three problem bullets one at a time."
+- "Split the customers slide in two: logos on one slide, the quote on its own."
+- "Move the ask before the roadmap."
+- "The architecture slide has too many boxes. Show the request path first and add the cache as a second step."
+
+Follow-ups that work badly are about taste with no target: "make it pop", "make it more modern". Say what is wrong with the slide you are looking at.
+
+## Review the deck as a pull request
+
+The deck is a folder of TypeScript, so it goes through the same review as any other change. This is the part a slide tool cannot give you.
+
+1. **Read the data first.** Check every number, name and quote in the diff against its source. This is where an agent is most likely to be wrong, and where being wrong costs the most.
+2. **Run the typecheck.** `pnpm exec tsc --noEmit` catches a prop that does not exist or a part imported from the wrong file.
+3. **Click through every slide and every step.** Press the right arrow from the first slide to the last. Look for text that overflows, a chart with no height, and type that is too small to read from across a room.
+4. **Make the window narrow.** The components respond to the width of the slide. A slide that only works at one window size was built with fixed sizes.
+5. **Open the preview deploy.** If your pull requests get a preview URL, the deck has one too. Send that link to the person who owns the numbers.
+
+An agent with a browser tool can do steps 3 and 4 itself and fix what it finds. An agent without one has not seen the deck. Treat anything it says about how the slides look as a guess until you have looked yourself.
+
+## What agents get wrong, and how the skill prevents it
+
+These are the failures you get when an agent writes slides from memory, with no skill installed. Each one is covered by the skill.
+
+| Mistake | What happens | What the skill tells the agent |
+| --- | --- | --- |
+| Inventing props | The build fails, or the prop is ignored | Reference files list the real parts and props of every component |
+| `md:` and `lg:` breakpoints inside a slide | The layout follows the window, so it breaks when the deck is embedded | Use slide container variants such as `@3xl/slide:` |
+| A `Deck` with no sized parent | The deck covers the page or collapses | Wrap a full-screen deck in `fixed inset-0` |
+| Hand-built next and previous buttons or key handlers | Two handlers fight and slides skip | Navigation is built into `Deck` |
+| Raw colours such as `text-blue-500` | The slide ignores your theme and fails in dark or light mode | Use theme tokens |
+| Importing a chart or diagram that was never installed | Module not found | Which items are outside the default preset, and how to add them |
+| Ten bullets and three components on one slide | Nobody can read it | A budget per slide, and one idea per slide |
+| Made-up metrics and customer names | You present a number that is not true | Mark invented content as placeholder and say so |
+
+The skill lowers the rate of these mistakes. It does not make the agent's output correct by definition, which is why the review step exists.
+
+## Limits
+
+- The agent writes the deck. It does not rehearse it. Whether the story holds together is still your job.
+- Slide-CN has no presenter mode, speaker notes or PDF export, so the agent cannot add them. If you ask for speaker notes, the honest answer is a separate notes file.
+- An agent can change a theme's colours, but it cannot see whether they look good without a browser.
+
+## Related guides
+
+- [Build a pitch deck in React](/docs/build-a-pitch-deck-in-react): the same deck written by hand, slide by slide
+- [Create an interactive technical talk](/docs/create-an-interactive-technical-talk): diagrams, code and a terminal
+- [Skills](/docs/skills): what the skill covers, what it does not do and which agents can use it

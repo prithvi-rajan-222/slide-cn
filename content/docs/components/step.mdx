@@ -98,7 +98,7 @@ function Countdown() {
 }
 ```
 
-Several stepped components on one slide take their turns in the order they are mounted. Outside a `Slide` the hook returns the full count, so the component renders in its finished state.
+Several stepped components on one slide take their turns in the order they appear in the tree: a parent before the stepped content inside it, and siblings top to bottom. Outside a `Slide` the hook returns the full count, so the component renders in its finished state.
 
 ## Things to know
 

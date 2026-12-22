@@ -108,7 +108,7 @@ For a slide that is only a number, use `size="xl"` and `align="center"`, and let
 `xl` is for a short value on a slide of its own, up to about eight characters. In half a split use `lg`. A long figure such as `$1,284,500` in a narrow space reads better shortened to `$1.28M`.
 
 ### Count up
-`StatNumber` counts from zero to `value` when it comes on screen, then stops. Put units and symbols next to it as plain text.
+`StatNumber` counts from zero to `value` when it comes on screen, then stops. If `value` changes later, it counts on from the number it was showing, so it works for live figures. Put units and symbols next to it as plain text.
 
 ```tsx
 <StatValue>
