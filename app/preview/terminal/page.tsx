@@ -146,6 +146,23 @@ export default function TerminalPreviewPage() {
 						</HeaderWithContentContent>
 					</HeaderWithContent>
 				</Slide>
+
+				{/* 5. Lines that must not wrap: the body scrolls sideways and keeps the swipe */}
+				<Slide>
+					<HeaderWithContent>
+						<HeaderWithContentHeader>A table that must not wrap</HeaderWithContentHeader>
+						<HeaderWithContentContent className="grid min-h-0 content-start items-start gap-6">
+							<Terminal animate={false} className="max-w-3xl">
+								<TerminalContent>
+									<TerminalCommand>kubectl get pods --output wide</TerminalCommand>
+									<TerminalOutput className="whitespace-pre">
+										{"NAME                         READY   STATUS             RESTARTS   AGE     IP             NODE                      NOMINATED NODE\nquote-api-7d9f8b6c5d-2xk4q   1/1     Running            0          3d2h    10.42.1.17     ip-10-0-41-112.internal   <none>\nquote-api-7d9f8b6c5d-9zq7m   0/1     CrashLoopBackOff   14         3d2h    10.42.3.201    ip-10-0-43-87.internal    <none>"}
+									</TerminalOutput>
+								</TerminalContent>
+							</Terminal>
+						</HeaderWithContentContent>
+					</HeaderWithContent>
+				</Slide>
 			</Deck>
 		</div>
 	);

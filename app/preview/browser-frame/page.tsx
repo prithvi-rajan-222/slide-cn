@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { Lock } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Deck } from "@/components/ui/slide-cn/deck";
 import { Slide } from "@/components/ui/slide-cn/slide";
@@ -152,6 +154,45 @@ export default function BrowserFramePreviewPage() {
 									</BrowserFrameContent>
 								</BrowserFrame>
 							</div>
+						</HeaderWithContentContent>
+					</HeaderWithContent>
+				</Slide>
+
+				{/* 5. A long address: keep the domain (default) or keep the tail */}
+				<Slide>
+					<HeaderWithContent>
+						<HeaderWithContentHeader>Which end of a long address is kept</HeaderWithContentHeader>
+						<HeaderWithContentContent className="grid content-center gap-6 @4xl/slide:grid-cols-2">
+							<BrowserFrame>
+								<BrowserFrameBar>
+									<BrowserFrameUrl>
+										<Lock />
+										shop.acme.dev/search/results/everything?category=shoes&size=42&sort=price
+									</BrowserFrameUrl>
+								</BrowserFrameBar>
+								<BrowserFrameContent className="p-6 text-base @5xl/slide:text-xl">
+									Default: the end is cut and the domain stays.
+								</BrowserFrameContent>
+							</BrowserFrame>
+							<BrowserFrame>
+								<BrowserFrameBar>
+									<BrowserFrameUrl truncate="start">
+										<Lock />
+										shop.acme.dev/search/results/everything?category=shoes&size=42&sort=price
+									</BrowserFrameUrl>
+								</BrowserFrameBar>
+								<BrowserFrameContent className="p-6 text-base @5xl/slide:text-xl">
+									truncate=&quot;start&quot;: the start is cut and the query string stays.
+								</BrowserFrameContent>
+							</BrowserFrame>
+							<BrowserFrame>
+								<BrowserFrameBar>
+									<BrowserFrameUrl truncate="start">acme.dev/?a=1&b=2</BrowserFrameUrl>
+								</BrowserFrameBar>
+								<BrowserFrameContent className="p-6 text-base @5xl/slide:text-xl">
+									A short address is unchanged, punctuation included.
+								</BrowserFrameContent>
+							</BrowserFrame>
 						</HeaderWithContentContent>
 					</HeaderWithContent>
 				</Slide>

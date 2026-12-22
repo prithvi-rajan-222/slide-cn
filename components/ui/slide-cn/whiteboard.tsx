@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useOptionalDeck } from "@/components/ui/slide-cn/deck";
 
 /**
  * Whiteboard
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
  * An Excalidraw drawing on a slide.
  *
  * - By default it shows a saved `.excalidraw` scene as a static, sharp SVG that
- *   follows the light or dark theme. No editor is mounted.
+ *   follows the light or dark scheme of the deck it is in. No editor is mounted.
  * - With `live` it mounts the Excalidraw editor, so you can draw on the slide
  *   during the talk. Give it a `name` and the drawing survives slide changes.
  *   Esc (with no tool, text box or menu open) or the "Done drawing" button hands the keyboard
@@ -53,7 +54,10 @@ type WhiteboardProps = Omit<React.ComponentProps<"div">, "children"> & {
 	 * another slide and back does not wipe it. Use a different name per whiteboard.
 	 */
 	name?: string;
-	/** Defaults to the page theme (a `dark` class on `<html>`). */
+	/**
+	 * Defaults to the scheme of the tokens around the whiteboard: dark when `--background`
+	 * is darker than `--foreground`. A deck with its own tokens is followed, not the page.
+	 */
 	theme?: "light" | "dark";
 	/** Live mode only. Called with the scene on every change, which is often: debounce before saving. */
 	onSceneChange?: (scene: WhiteboardScene) => void;
@@ -127,22 +131,90 @@ function useExcalidraw(withStyles: boolean) {
 	return { ...state, retry: attempt === 0 ? retry : undefined };
 }
 
-function subscribeToTheme(onChange: () => void) {
-	const observer = new MutationObserver(onChange);
-	observer.observe(document.documentElement, {
-		attributes: true,
-		attributeFilter: ["class"],
-	});
-	return () => observer.disconnect();
+type Scheme = "light" | "dark";
+
+const luminanceCache = new Map<string, number | null>();
+let luminanceContext: CanvasRenderingContext2D | null | undefined;
+
+/** Relative luminance of any CSS colour the browser can paint, or null when it is transparent. */
+function luminance(color: string) {
+	const cached = luminanceCache.get(color);
+	if (cached !== undefined) return cached;
+	if (luminanceContext === undefined) {
+		const canvas = document.createElement("canvas");
+		canvas.width = canvas.height = 1;
+		luminanceContext = canvas.getContext("2d", { willReadFrequently: true });
+	}
+	let value: number | null = null;
+	const context = luminanceContext;
+	if (context) {
+		// The canvas does the colour maths, so oklch, color-mix and the rest all work.
+		context.clearRect(0, 0, 1, 1);
+		context.fillStyle = color;
+		context.fillRect(0, 0, 1, 1);
+		const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data;
+		if (alpha > 0) {
+			const linear = (channel: number) => {
+				const c = channel / 255;
+				return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+			};
+			value = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+		}
+	}
+	luminanceCache.set(color, value);
+	return value;
 }
 
-function usePageTheme(theme?: "light" | "dark") {
-	const dark = React.useSyncExternalStore(
-		subscribeToTheme,
-		() => document.documentElement.classList.contains("dark"),
-		() => false,
+/**
+ * Light or dark, as the whiteboard itself sees it. The probe is painted with the
+ * `--background` and `--foreground` tokens in scope: when the background is the darker
+ * of the two, the scheme is dark. That is true for a deck that sets its own tokens
+ * whatever the page around it does. Without tokens it falls back to the nearest
+ * `.dark` or `.light` ancestor.
+ */
+function readScheme(probe: HTMLElement | null): Scheme {
+	if (probe) {
+		const style = getComputedStyle(probe);
+		const background = luminance(style.backgroundColor);
+		const foreground = luminance(style.color);
+		if (background !== null && foreground !== null && background !== foreground) {
+			return background < foreground ? "dark" : "light";
+		}
+		const scoped = probe.closest(".dark, .light");
+		if (scoped) return scoped.classList.contains("dark") ? "dark" : "light";
+	}
+	return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+const SCHEME_ATTRIBUTES = ["class", "style", "data-theme"];
+
+function useScheme(probeRef: React.RefObject<HTMLElement | null>, theme?: Scheme) {
+	const subscribe = React.useCallback(
+		(onChange: () => void) => {
+			// Tokens change when an ancestor changes its class or inline style. Watch only
+			// those elements, and wait for a pause: motion rewrites an ancestor's style on
+			// every frame of a slide transition.
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			const observer = new MutationObserver(() => {
+				clearTimeout(timer);
+				timer = setTimeout(onChange, 80);
+			});
+			for (let el = probeRef.current?.parentElement; el; el = el.parentElement) {
+				observer.observe(el, { attributes: true, attributeFilter: SCHEME_ATTRIBUTES });
+			}
+			return () => {
+				clearTimeout(timer);
+				observer.disconnect();
+			};
+		},
+		[probeRef],
 	);
-	return theme ?? (dark ? "dark" : "light");
+	const scheme = React.useSyncExternalStore<Scheme>(
+		subscribe,
+		() => readScheme(probeRef.current),
+		() => "light",
+	);
+	return theme ?? scheme;
 }
 
 /** The shape of the drawing, read from the scene itself so the box is the right size before the library arrives. */
@@ -409,7 +481,12 @@ function Whiteboard({
 }: WhiteboardProps) {
 	const rootRef = React.useRef<HTMLDivElement>(null);
 	const apiRef = React.useRef<ExcalidrawApi | null>(null);
-	const theme = usePageTheme(themeProp);
+	const probeRef = React.useRef<HTMLSpanElement>(null);
+	const theme = useScheme(probeRef, themeProp);
+	// A slide drawn as a still (a printed page, the presenter's next-slide preview) gets
+	// a picture of the board, with what was drawn on it so far, and no editor.
+	const still = useOptionalDeck()?.static === true;
+	const editing = live && !still;
 	const ratio = React.useMemo(() => (live ? undefined : sceneRatio(scene)), [live, scene]);
 
 	/** Hand the keyboard back to the deck. */
@@ -422,7 +499,7 @@ function Whiteboard({
 
 	React.useEffect(() => {
 		const root = rootRef.current;
-		if (!live || !root) return;
+		if (!editing || !root) return;
 		const onKeyDown = (event: KeyboardEvent) => {
 			const target = event.target as Element | null;
 			const typing = Boolean(target?.closest("input, textarea, select, [contenteditable]"));
@@ -454,14 +531,14 @@ function Whiteboard({
 		};
 		root.addEventListener("keydown", onKeyDown);
 		return () => root.removeEventListener("keydown", onKeyDown);
-	}, [live, leave]);
+	}, [editing, leave]);
 
 	return (
 		<div
 			ref={rootRef}
 			data-slot="whiteboard"
-			data-mode={live ? "live" : "static"}
-			role={live ? "group" : "img"}
+			data-mode={editing ? "live" : "static"}
+			role={editing ? "group" : "img"}
 			className={cn(
 				"relative isolate max-h-full min-h-0 w-full min-w-0",
 				live
@@ -474,7 +551,14 @@ function Whiteboard({
 			}
 			{...props}
 		>
-			{live ? (
+			{/* Never seen. It carries the tokens in scope, so the scheme can be read from them. */}
+			<span
+				ref={probeRef}
+				aria-hidden
+				data-slot="whiteboard-scheme"
+				className="hidden bg-background text-foreground"
+			/>
+			{editing ? (
 				<>
 					<div data-slot="whiteboard-editor" data-no-swipe="" className="relative min-h-0 flex-1">
 						<WhiteboardLive
@@ -488,7 +572,8 @@ function Whiteboard({
 					{/* Outside the editor on purpose: a place to click, tap or swipe to get back to the slides. */}
 					<div
 						data-slot="whiteboard-bar"
-						className="flex items-center justify-between gap-3 border-t bg-background px-3 py-1.5 text-base text-muted-foreground"
+						// Stepped through a variable, so a size class passed down still wins.
+						className="flex items-center justify-between gap-3 border-t bg-background px-3 py-1.5 text-[length:var(--whiteboard-bar-size)] text-muted-foreground [--whiteboard-bar-size:1rem] @5xl/slide:[--whiteboard-bar-size:1.125rem]"
 					>
 						<span className="min-w-0 truncate">Esc returns to the slides.</span>
 						<button
@@ -501,7 +586,7 @@ function Whiteboard({
 					</div>
 				</>
 			) : (
-				<WhiteboardStatic scene={scene} theme={theme} />
+				<WhiteboardStatic scene={(live && name && drawings.get(name)) || scene} theme={theme} />
 			)}
 		</div>
 	);

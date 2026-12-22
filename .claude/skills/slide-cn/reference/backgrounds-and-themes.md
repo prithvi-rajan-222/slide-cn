@@ -86,6 +86,8 @@ A theme is a set of CSS variables for light and dark mode: every shadcn colour t
 
 Dark mode is the standard shadcn `dark` class on `<html>`. Components need no `dark:` classes when they use the tokens.
 
+A deck can carry its own scheme, independent of the page: set the full set of colour tokens on the element that wraps the `Deck` (inline `style`, or a class that defines them) and give that element `bg-background text-foreground`. Every Slide-CN component follows the tokens in scope, including the success, warning and error colours of `Callout`, `StatDelta` and `TerminalOutput`, and `Whiteboard`, so a light deck stays light on a dark page. Do not write `dark:` classes inside such a deck: they follow the page's `dark` class, not the deck's tokens.
+
 To change the gradient for one slide without a theme, set the tokens on the background:
 
 ```tsx

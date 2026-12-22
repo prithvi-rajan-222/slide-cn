@@ -33,6 +33,9 @@ import { useSlideSteps } from "@/components/ui/slide-cn/slide";
  * - is a picture by default: nothing can be dragged, selected or focused
  * - builds up, or walks through, step by step with the deck's own next / previous keys
  *
+ * - uses the height it has: a wide, shallow graph (a pipeline of four boxes) switches
+ *   to taller cards with larger type instead of sitting in a thin band
+ *
  * Size limit: text stays readable from the back of a room up to 4 columns by 4 rows
  * on a full slide (2 columns in half a split). Past that it warns in development.
  *
@@ -107,8 +110,16 @@ type DiagramProps = Omit<React.ComponentProps<"div">, "children"> & {
 // columns are about as wide as a full slide, so smaller diagrams zoom in past that.
 const NODE_WIDTH = 228;
 const NODE_HEIGHT = 80;
-const COLUMN_GAP = NODE_WIDTH + 120;
-const ROW_GAP = NODE_HEIGHT + 44;
+// The space between two columns is what the arrow needs, or what its label needs.
+const COLUMN_SPACE = 84;
+const COLUMN_SPACE_MAX = 240;
+const ROW_SPACE = 44;
+// A graph that is much wider than it is tall would leave most of the slide empty. When
+// there is height to spare its nodes become cards: icon above the text, larger type.
+// Width stays the same, so the zoom does too and the type gains a fifth.
+const CARD = { title: 24, description: 21, label: 21, icon: 48, padding: 18, gap: 12 };
+const CARD_FILL = 0.85;
+const CARD_MAX_ZOOM = 1.5;
 const VERTICAL_COLUMN_GAP = NODE_HEIGHT + 84;
 const VERTICAL_ROW_GAP = NODE_WIDTH + 28;
 // Skip and back edges travel in a lane outside the rows they would otherwise cross.
@@ -126,11 +137,14 @@ const DEV = process.env.NODE_ENV !== "production";
 
 type ItemState = "hidden" | "dim" | "shown" | "active";
 
-type FlowNode = Node<{ node: DiagramNode; state: ItemState }, "diagram">;
+type FlowNode = Node<
+	{ node: DiagramNode; state: ItemState; card: boolean; minHeight?: number },
+	"diagram"
+>;
 type LaneEdge = Edge<{ lane: number; vertical: boolean }, "lane">;
 
 const diagramNodeVariants = cva(
-	"flex w-[228px] items-center gap-3 rounded-xl border px-4 py-3.5 text-left shadow-sm transition-[opacity,visibility,box-shadow,border-color] duration-500 motion-reduce:transition-none data-[state=active]:border-primary data-[state=active]:ring-[3px] data-[state=active]:ring-primary/40 data-[state=dim]:opacity-35 data-[state=hidden]:invisible data-[state=hidden]:opacity-0",
+	"group/diagram-node flex w-[228px] items-center gap-3 rounded-xl border px-4 py-3.5 text-left shadow-sm data-[density=card]:flex-col data-[density=card]:items-start data-[density=card]:justify-center data-[density=card]:p-[18px] transition-[opacity,visibility,box-shadow,border-color] duration-500 motion-reduce:transition-none data-[state=active]:border-primary data-[state=active]:ring-[3px] data-[state=active]:ring-primary/40 data-[state=dim]:opacity-35 data-[state=hidden]:invisible data-[state=hidden]:opacity-0",
 	{
 		variants: {
 			variant: {
@@ -146,13 +160,15 @@ const diagramNodeVariants = cva(
 const HANDLE_SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
 
 function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
-	const { node, state } = data;
+	const { node, state, card, minHeight } = data;
 	const variant = node.variant ?? "default";
 	return (
 		<div
 			data-slot="diagram-node"
 			data-variant={variant}
 			data-state={state}
+			data-density={card ? "card" : "row"}
+			style={minHeight ? { minHeight } : undefined}
 			aria-hidden={state === "hidden" ? true : undefined}
 			className={diagramNodeVariants({ variant })}
 		>
@@ -161,7 +177,7 @@ function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
 					data-slot="diagram-node-icon"
 					aria-hidden
 					className={cn(
-						"flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5.5",
+						"flex size-10 shrink-0 items-center justify-center rounded-lg group-data-[density=card]/diagram-node:size-12 [&_svg]:size-5.5 group-data-[density=card]/diagram-node:[&_svg]:size-6.5",
 						variant === "primary" && "bg-primary-foreground/15",
 						variant === "default" && "bg-muted text-foreground",
 						variant === "muted" && "bg-background",
@@ -173,7 +189,7 @@ function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
 			<span className="flex min-w-0 flex-col gap-1">
 				<span
 					data-slot="diagram-node-title"
-					className="text-xl leading-tight font-semibold"
+					className="text-xl leading-tight font-semibold group-data-[density=card]/diagram-node:text-2xl"
 				>
 					{node.title}
 				</span>
@@ -181,7 +197,7 @@ function DiagramNodeCard({ data }: NodeProps<FlowNode>) {
 					<span
 						data-slot="diagram-node-description"
 						className={cn(
-							"text-lg leading-tight",
+							"text-lg leading-tight group-data-[density=card]/diagram-node:text-[21px]",
 							variant === "primary"
 								? "text-primary-foreground/80"
 								: "text-muted-foreground",
@@ -394,6 +410,7 @@ function Diagram({
 	const flowRef = React.useRef<ReactFlowInstance<FlowNode, Edge> | null>(null);
 	const [box, setBox] = React.useState<{ width: number; room: number } | null>(null);
 	const [ready, setReady] = React.useState(false);
+	const [cramped, setCramped] = React.useState("");
 	const reducedMotion = usePrefersReducedMotion();
 
 	// Bad input is dropped here, with a warning in development, so nothing downstream sees it.
@@ -429,9 +446,57 @@ function Diagram({
 		}
 	}, [grid, interactive]);
 
+	// Left to right, each gap between two columns is as wide as its widest edge label
+	// needs, so a graph without labels is not spread out for nothing.
+	const columns = React.useMemo(() => {
+		const all = [...grid.cells.values()].map((cell) => cell.column);
+		const first = all.length ? Math.floor(Math.min(...all)) : 0;
+		const last = all.length ? Math.ceil(Math.max(...all)) : 0;
+		const longest = new Map<number, number>();
+		for (const edge of edges) {
+			const from = grid.cells.get(edge.from)?.column;
+			const to = grid.cells.get(edge.to)?.column;
+			if (!edge.label || from === undefined || to === undefined) continue;
+			if (Math.abs(from - to) !== 1 || !Number.isInteger(Math.min(from, to))) continue;
+			const key = Math.min(from, to);
+			longest.set(key, Math.max(longest.get(key) ?? 0, edge.label.length));
+		}
+		/** The x of a column, for a given label size. */
+		const offsets = (labelSize: number) => {
+			const starts = new Map<number, number>();
+			let x = 0;
+			for (let column = first; column <= last; column++) {
+				starts.set(column, x);
+				const chars = longest.get(column) ?? 0;
+				const space = chars ? chars * labelSize * 0.54 + 44 : COLUMN_SPACE;
+				x += NODE_WIDTH + Math.min(Math.max(space, COLUMN_SPACE), COLUMN_SPACE_MAX);
+			}
+			const at = (column: number) => {
+				const low = Math.floor(column);
+				const start = starts.get(low) ?? 0;
+				const next = starts.get(low + 1) ?? start + NODE_WIDTH + COLUMN_SPACE;
+				return start + (column - low) * (next - start);
+			};
+			const width = all.length ? at(Math.max(...all)) - at(Math.min(...all)) + NODE_WIDTH : NODE_WIDTH;
+			return { at, width };
+		};
+		return { row: offsets(18), card: offsets(CARD.label) };
+	}, [grid, edges]);
+
+	// What a card holds decides how tall every card is, so a row of them lines up.
+	const cardHeight = React.useMemo(() => {
+		const icon = nodes.some((node) => node.icon) ? CARD.icon + CARD.gap : 0;
+		const description = nodes.some((node) => node.description) ? 4 + CARD.description * 1.25 : 0;
+		return Math.round(CARD.padding * 2 + icon + CARD.title * 1.25 + description + 2);
+	}, [nodes]);
+
 	const horizontalSize = {
-		width: grid.columnSpan * COLUMN_GAP + NODE_WIDTH,
-		height: grid.rowSpan * ROW_GAP + NODE_HEIGHT,
+		width: columns.row.width,
+		height: grid.rowSpan * (NODE_HEIGHT + ROW_SPACE) + NODE_HEIGHT,
+	};
+	const cardSize = {
+		width: columns.card.width,
+		height: grid.rowSpan * (cardHeight + ROW_SPACE) + cardHeight,
 	};
 	const verticalSize = {
 		width: grid.rowSpan * VERTICAL_ROW_GAP + NODE_WIDTH,
@@ -447,6 +512,21 @@ function Diagram({
 			: grid.columnSpan > 0 &&
 				fitZoom(horizontalSize) < 0.9 &&
 				fitZoom(verticalSize) > fitZoom(horizontalSize) * 1.15;
+	// Cards when the graph, drawn as cards at the width it has, still leaves room above
+	// and below. `cramped` remembers a box where the parent turned out to give less
+	// height than that, and cards came out smaller than rows would have.
+	const boxKey = box ? `${Math.round(box.width)}x${Math.round(box.room)}` : "";
+	const card =
+		!vertical &&
+		!interactive &&
+		box !== null &&
+		cramped !== boxKey &&
+		Math.min(box.width / (cardSize.width + MARGIN * 2), CARD_MAX_ZOOM) *
+			(cardSize.height + MARGIN * 2 + ATTRIBUTION_ROOM) <=
+			box.room * CARD_FILL;
+	const nodeHeight = card ? cardHeight : NODE_HEIGHT;
+	const columnAt = card ? columns.card.at : columns.row.at;
+	const maxZoom = card ? CARD_MAX_ZOOM : MAX_ZOOM;
 
 	// Steps. Any numbers work: they are walked in order, so 1 and 3 is two steps, not three.
 	const stepValues = React.useMemo(
@@ -468,7 +548,7 @@ function Diagram({
 				id,
 				vertical
 					? { x: cell.row * VERTICAL_ROW_GAP, y: cell.column * VERTICAL_COLUMN_GAP }
-					: { x: cell.column * COLUMN_GAP, y: cell.row * ROW_GAP },
+					: { x: columnAt(cell.column), y: cell.row * (nodeHeight + ROW_SPACE) },
 			);
 		}
 		const nodeStep = new Map(nodes.map((node) => [node.id, node.step]));
@@ -501,14 +581,14 @@ function Diagram({
 				id: node.id,
 				type: "diagram",
 				position: positions.get(node.id) ?? { x: 0, y: 0 },
-				data: { node, state },
+				data: { node, state, card, minHeight: card ? cardHeight : undefined },
 			};
 		});
 
 		const allCells = [...grid.cells.values()];
 		// Across the flow: rows run down the page (horizontal) or across it (vertical).
-		const crossPitch = vertical ? VERTICAL_ROW_GAP : ROW_GAP;
-		const crossHalf = (vertical ? NODE_WIDTH : NODE_HEIGHT) / 2;
+		const crossPitch = vertical ? VERTICAL_ROW_GAP : nodeHeight + ROW_SPACE;
+		const crossHalf = (vertical ? NODE_WIDTH : nodeHeight) / 2;
 		const lanes = { before: 0, after: 0 };
 		const used = { before: 0, after: 0 };
 
@@ -596,7 +676,7 @@ function Diagram({
 						(edge.dashed && !moving) || (moving && reducedMotion) ? "7 6" : undefined,
 				},
 				// The label is a chip with its own surface, so it reads on any background.
-				labelStyle: { fill: "var(--foreground)", fontSize: 18, fontWeight: 500 },
+				labelStyle: { fill: "var(--foreground)", fontSize: card ? CARD.label : 18, fontWeight: 500 },
 				labelBgStyle: { fill: "var(--muted)", stroke: "var(--border)", strokeWidth: 1 },
 				labelBgPadding: [10, 5],
 				labelBgBorderRadius: 8,
@@ -604,10 +684,13 @@ function Diagram({
 		});
 
 		return { flowNodes, flowEdges, lanes };
-	}, [nodes, edges, grid, vertical, step, stepMode, reducedMotion]);
+	}, [nodes, edges, grid, vertical, step, stepMode, reducedMotion, card, cardHeight, nodeHeight, columnAt]);
 
 	const laneBefore = lanes.before;
 	const laneAfter = lanes.after;
+	// The same graph drawn as rows, to compare against when cards are in use.
+	const rowsWidth = horizontalSize.width + MARGIN * 2;
+	const rowsHeight = horizontalSize.height + MARGIN * 2 + laneBefore + laneAfter;
 
 	// Scale the drawing (nodes plus lanes) to the box. Returns false until nodes are measured.
 	const fit = React.useCallback(() => {
@@ -626,40 +709,57 @@ function Diagram({
 		const width = root.clientWidth;
 		const height = root.clientHeight - ATTRIBUTION_ROOM;
 		if (width <= 0 || height <= 0) return false;
-		const zoom = Math.max(0.05, Math.min(width / rect.width, height / rect.height, MAX_ZOOM));
+		const zoom = Math.max(0.05, Math.min(width / rect.width, height / rect.height, maxZoom));
+		if (card) {
+			// Cards were chosen for their larger type. If the parent gave less height than
+			// expected and rows would now read larger, go back to rows for this box.
+			const rows = Math.min(width / rowsWidth, height / rowsHeight, MAX_ZOOM);
+			if (CARD.title * zoom < 20 * rows) {
+				setCramped(boxKey);
+				return false;
+			}
+		}
 		void instance.setViewport({
 			x: (width - rect.width * zoom) / 2 - rect.x * zoom,
 			y: (height - rect.height * zoom) / 2 - rect.y * zoom,
 			zoom,
 		});
 		return true;
-	}, [laneBefore, laneAfter, vertical]);
+	}, [laneBefore, laneAfter, vertical, card, maxZoom, rowsWidth, rowsHeight, boxKey]);
 
 	// Fit once the nodes are measured, then show. Until then the canvas is transparent,
 	// so there is no frame at the wrong size or in the wrong direction.
 	React.useEffect(() => {
 		let frame = 0;
 		let tries = 0;
+		let settled = 0;
 		const attempt = () => {
-			if (fit()) setReady(true);
-			else if (tries++ < 60) frame = requestAnimationFrame(attempt);
+			if (fit()) {
+				setReady(true);
+				// Nodes are measured a frame after they change shape, so fit twice more.
+				if (settled++ < 2) frame = requestAnimationFrame(attempt);
+			} else if (tries++ < 60) frame = requestAnimationFrame(attempt);
 		};
 		frame = requestAnimationFrame(attempt);
 		return () => cancelAnimationFrame(frame);
 	}, [fit, grid]);
 
-	React.useEffect(() => {
+	React.useLayoutEffect(() => {
 		const root = rootRef.current;
 		if (!root) return;
 		let frame = 0;
-		const observer = new ResizeObserver(([entry]) => {
+		const measure = (width: number) => {
 			// Height to compare the two directions against: the slide's, not our own,
 			// because our own height follows from the direction we pick.
 			const slide = root.closest<HTMLElement>("[data-slot='slide-content']");
-			setBox({
-				width: entry.contentRect.width,
-				room: (slide?.clientHeight ?? window.innerHeight) * 0.8,
-			});
+			const room = (slide?.clientHeight ?? window.innerHeight) * 0.8;
+			setBox((box) => (box && box.width === width && box.room === room ? box : { width, room }));
+		};
+		// Once before the first paint, so the slide does not open on one shape and
+		// jump to another.
+		measure(root.clientWidth);
+		const observer = new ResizeObserver(([entry]) => {
+			measure(entry.contentRect.width);
 			cancelAnimationFrame(frame);
 			frame = requestAnimationFrame(fit);
 		});
@@ -670,7 +770,7 @@ function Diagram({
 		};
 	}, [fit]);
 
-	const natural = vertical ? verticalSize : horizontalSize;
+	const natural = vertical ? verticalSize : card ? cardSize : horizontalSize;
 	const laneRoom = laneBefore + laneAfter;
 	const naturalWidth = natural.width + MARGIN * 2 + (vertical ? laneRoom : 0);
 	const naturalHeight = natural.height + MARGIN * 2 + (vertical ? 0 : laneRoom) + ATTRIBUTION_ROOM;
@@ -680,6 +780,7 @@ function Diagram({
 			ref={rootRef}
 			data-slot="diagram"
 			data-orientation={vertical ? "vertical" : "horizontal"}
+			data-density={card ? "card" : "row"}
 			data-step={stepValues.length > 0 ? step : undefined}
 			// A figure, not an image: the attribution inside it is a real link.
 			role="figure"
@@ -711,7 +812,7 @@ function Diagram({
 							?.style.setProperty("pointer-events", "auto");
 					}}
 					minZoom={0.05}
-					maxZoom={interactive ? MAX_ZOOM * 2 : MAX_ZOOM}
+					maxZoom={interactive ? MAX_ZOOM * 2 : maxZoom}
 					// A picture by default: nothing can be dragged, selected, connected or focused.
 					nodesDraggable={false}
 					nodesConnectable={false}

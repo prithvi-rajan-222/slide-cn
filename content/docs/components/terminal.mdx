@@ -80,7 +80,7 @@ End with an empty `TerminalCommand` to leave a prompt with a blinking cursor.
 
 ### Without animation
 
-`animate={false}` renders the finished session straight away. Use it for screenshots, PDF export, or a slide you want to talk over without movement. The terminal also skips the animation on its own when the viewer has asked for reduced motion and when the page is printed.
+`animate={false}` renders the finished session straight away. Use it for screenshots or a slide you want to talk over without movement. The terminal also skips the animation on its own when the viewer has asked for reduced motion, when the page is printed, and when the deck draws the slide as a still (the print view and the presenter's next-slide preview).
 
 <ComponentDemo description="animate={false} and every output variant" className="p-8">
   <Terminal animate={false} className="max-w-xl">
@@ -107,7 +107,7 @@ End with an empty `TerminalCommand` to leave a prompt with a blinking cursor.
 
 ### A dark window on a light slide
 
-The terminal follows the theme. `variant="dark"` keeps it dark on any slide by applying your theme's own `.dark` tokens to the window, so it still matches the rest of the deck.
+The terminal follows the theme. `variant="dark"` keeps it dark on any slide. The window's surface is mixed from the deck's own `--background`, so it keeps the deck's tint, and it does not depend on a `.dark` block in your stylesheet or on the theme of the page around the deck.
 
 <ComponentDemo description='variant="dark"' className="p-8">
   <Terminal variant="dark" animate={false} className="max-w-xl">
@@ -135,7 +135,7 @@ The terminal follows the theme. `variant="dark"` keeps it dark on any slide by a
 ### Prompts, long lines and rich commands
 
 - `prompt` changes the prompt for one command: `<TerminalCommand prompt=">>>">`.
-- Long lines wrap. Line breaks inside an output are kept, so a multi-line string works. Add `className="whitespace-pre"` to an output that must not wrap, such as a table; the window then scrolls sideways.
+- Long lines wrap. Line breaks inside an output are kept, so a multi-line string works. Add `className="whitespace-pre"` to an output that must not wrap, such as a table; the window then scrolls sideways, and while it does a horizontal drag scrolls the terminal and does not change slide.
 - A command is typed character by character only when its children are plain text. If you pass elements, for example to colour a flag, the command appears in one go.
 - Screen readers get each command whole from the start, not letter by letter, and steps that have not played yet are transparent, not hidden, so the full session can be read at any point.
 
@@ -196,7 +196,7 @@ The session restarts each time the slide is shown, because the deck mounts one s
   type={{
     variant: {
       type: '"default" | "dark"',
-      description: '"default" follows the theme. "dark" always uses the theme\'s dark tokens.',
+      description: '"default" follows the theme. "dark" is always a dark window, tinted with the deck\'s background colour.',
       default: '"default"'
     },
     animate: {
@@ -261,7 +261,7 @@ The scrolling body that holds the steps. Takes any `div` props. The text is 24px
   type={{
     variant: {
       type: '"default" | "success" | "error"',
-      description: "Text colour of the output. success and error use fixed green and red pairs that stay readable on tinted themes.",
+      description: "Text colour of the output. success and error are a green and a red mixed into the window's text colour, so they follow the deck's tokens and stay readable on tinted themes.",
       default: '"default"'
     },
     delay: {

@@ -270,6 +270,23 @@ export default function AgendaPreview() {
 						</ThemePanel>
 					</div>
 				</Slide>
+				{/* 7. A custom size: the secondary text keeps its 18px floor on a full slide */}
+				<Slide>
+					<div className="grid h-full content-center gap-6 p-6 @3xl/slide:p-12">
+						<Agenda className="text-xl">
+							<AgendaItem state="done">
+								<AgendaItemTitle>className=&quot;text-xl&quot;</AgendaItemTitle>
+								<AgendaItemDescription>The description would be 15px at three quarters of the title</AgendaItemDescription>
+								<AgendaItemMeta>5 min</AgendaItemMeta>
+							</AgendaItem>
+							<AgendaItem state="current">
+								<AgendaItemTitle>It stays at 18px on a full slide</AgendaItemTitle>
+								<AgendaItemDescription>And never larger than the title</AgendaItemDescription>
+								<AgendaItemMeta>10 min</AgendaItemMeta>
+							</AgendaItem>
+						</Agenda>
+					</div>
+				</Slide>
 			</Deck>
 		</div>
 	);

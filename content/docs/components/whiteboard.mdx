@@ -6,7 +6,7 @@ description: An Excalidraw drawing on a slide. Show a saved sketch, or draw live
 ## Overview
 Use a Whiteboard when a hand-drawn sketch says it better than a tidy diagram, or when you want to draw while you talk. It is built on [Excalidraw](https://excalidraw.com) and has two modes:
 
-- **Static** (the default) shows a scene you saved from Excalidraw. It is drawn as an SVG, so it stays sharp at any size, has no background of its own and follows the light or dark theme. No editor is mounted and no keys are captured.
+- **Static** (the default) shows a scene you saved from Excalidraw. It is drawn as an SVG, so it stays sharp at any size, has no background of its own and follows the light or dark scheme of the deck it is in. No editor is mounted and no keys are captured.
 - **Live** mounts the real Excalidraw editor on the slide, optionally starting from a saved scene.
 
 Be aware of the weight. Excalidraw is about 1 MB of JavaScript after gzip (2.8 MB before), and static mode needs the same download as live mode because the SVG is produced by Excalidraw itself. It is loaded on demand the first time a Whiteboard is shown, so slides that do not use one are not affected. If you only need a fixed picture and care about load time, export an SVG from Excalidraw and use [SlideImage](/docs/components/slide-image).
@@ -89,7 +89,9 @@ import scene from "./request-flow.excalidraw.json"
 <Whiteboard scene={scene} aria-label="Request flow: browser, API, then the cache and the database" />
 ```
 
-The drawing's own background colour is ignored, so it sits on whatever the slide has behind it. In dark mode Excalidraw's dark palette is used.
+The drawing's own background colour is ignored, so it sits on whatever the slide has behind it. On a dark deck Excalidraw's dark palette is used. The whiteboard works that out from the colour tokens around it (dark when `--background` is darker than `--foreground`), so a deck that sets its own tokens is followed even when the page around it is in the other mode. Set `theme` to override it.
+
+When the deck draws a slide as a still (the print view and the presenter's next-slide preview), a `live` whiteboard is shown as a picture of what has been drawn so far, with no editor.
 
 ### Draw during the talk
 
@@ -168,7 +170,7 @@ Also accepts every `div` prop. Give it an `aria-label` that says what the drawin
     },
     theme: {
       type: '"light" | "dark"',
-      description: "Defaults to the page theme, read from the dark class on the html element.",
+      description: "Defaults to the scheme of the colour tokens around the whiteboard: dark when --background is darker than --foreground. Falls back to the nearest .dark or .light ancestor.",
     },
     onSceneChange: {
       type: "(scene: WhiteboardScene) => void",

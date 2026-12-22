@@ -65,6 +65,15 @@ The words in the footer are props:
 
 The second example shows only "3 / 12".
 
+### Size
+
+The footer text is 14px in a small embed and 18px once the slide is about 1024px wide, so it can be read from the room. A larger text class wins at every width. To go smaller than 18px on a full slide, also clear the floor:
+
+```tsx
+<SlideFooter className="text-2xl" />
+<SlideFooter className="text-xs [--slide-footer-min:0px]" />
+```
+
 ## Composition
 
 `footer` takes any node, so you can replace the footer with your own component. Read the slide number with [`useDeck()`](./deck):

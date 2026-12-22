@@ -57,6 +57,16 @@
           "target": "components/ui/slide-cn/deck.tsx"
         },
         {
+          "path": "components/ui/slide-cn/deck-context.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/deck-context.tsx"
+        },
+        {
+          "path": "components/ui/slide-cn/deck-views.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/deck-views.tsx"
+        },
+        {
           "path": "components/ui/slide-cn/slide.tsx",
           "type": "registry:component",
           "target": "components/ui/slide-cn/slide.tsx"
@@ -174,6 +184,16 @@
           "path": "components/ui/slide-cn/deck.tsx",
           "type": "registry:component",
           "target": "components/ui/slide-cn/deck.tsx"
+        },
+        {
+          "path": "components/ui/slide-cn/deck-context.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/deck-context.tsx"
+        },
+        {
+          "path": "components/ui/slide-cn/deck-views.tsx",
+          "type": "registry:component",
+          "target": "components/ui/slide-cn/deck-views.tsx"
         },
         {
           "path": "components/ui/slide-cn/slide.tsx",
@@ -383,6 +403,9 @@
           "type": "registry:component",
           "target": "components/ui/slide-cn/stat.tsx"
         }
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
       ]
     },
     {
@@ -452,6 +475,9 @@
           "type": "registry:component",
           "target": "components/ui/slide-cn/terminal.tsx"
         }
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
       ]
     },
     {
@@ -526,6 +552,9 @@
       ],
       "devDependencies": [
         "@types/node"
+      ],
+      "registryDependencies": [
+        "https://slide-cn.com/r/deck.json"
       ]
     },
     {

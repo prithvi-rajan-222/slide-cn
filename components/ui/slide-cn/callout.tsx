@@ -21,6 +21,13 @@ import { cn } from "@/lib/utils"
  * ```
  */
 
+// The status colours are a hue mixed into `--foreground` and `--background`, not a
+// light and dark pair. They follow whichever tokens are in scope, so a light deck on
+// a dark page (or the reverse) is coloured by the deck, never by the page. The hue is
+// far more saturated than any screen can show: only a third of it reaches the text.
+const calloutStatus =
+	"border-[color-mix(in_oklab,var(--callout-hue)_45%,transparent)] bg-[color-mix(in_oklab,var(--callout-hue)_14%,var(--background))] text-[color-mix(in_oklab,var(--callout-hue)_32%,var(--foreground))]"
+
 const calloutVariants = cva(
 	[
 		"grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[0.75em] rounded-lg border p-[1em]",
@@ -33,15 +40,12 @@ const calloutVariants = cva(
 		variants: {
 			variant: {
 				info: "border-primary/20 bg-primary/5 text-foreground [&>svg]:text-primary",
-				// Success, warning and error use the palette directly. Theme tokens have no
-				// success or warning, and `destructive` text on a tinted box is unreadable
-				// in themes whose background is already red.
-				success:
-					"border-green-600/30 bg-green-50 text-green-900 dark:border-green-400/30 dark:bg-green-500/15 dark:text-green-100",
-				warning:
-					"border-yellow-600/40 bg-yellow-50 text-yellow-900 dark:border-yellow-400/30 dark:bg-yellow-500/15 dark:text-yellow-100",
-				error:
-					"border-red-600/30 bg-red-50 text-red-900 dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-100",
+				// Theme tokens have no success or warning, and `destructive` text on a tinted
+				// box is unreadable in themes whose background is already red. So each of
+				// these sets one hue, and `calloutStatus` mixes it into the tokens in scope.
+				success: `${calloutStatus} [--callout-hue:oklch(0.78_0.3_150)]`,
+				warning: `${calloutStatus} [--callout-hue:oklch(0.82_0.25_85)]`,
+				error: `${calloutStatus} [--callout-hue:oklch(0.82_0.3_25)]`,
 			},
 		},
 		defaultVariants: {

@@ -13,7 +13,7 @@ Two things make it more than a picture on a slide. Both use the deck's own next 
 - **Build mode** reveals nodes and edges one press at a time.
 - **Spotlight mode** keeps everything on screen and lights up one hop per press, for tracing a request.
 
-**Keep it small.** Text is sized to be read from the back of a room: 20px titles and 18px labels when four columns span a full slide, larger when there are fewer. That holds up to **4 columns by 4 rows on a full slide**, and 2 columns in half a split. Past that the text has to shrink, and the component warns in the console during development. Split a bigger system across slides, or build it up in steps.
+**Keep it small.** Text is sized to be read from the back of a room: about 20px titles and 18px labels when four columns span a full slide, and larger when there are fewer columns or only one or two rows. That holds up to **4 columns by 4 rows on a full slide**, and 2 columns in half a split. Past that the text has to shrink, and the component warns in the console during development. Split a bigger system across slides, or build it up in steps.
 
 Do not use it for a hand-drawn sketch. That is a [Whiteboard](/docs/components/whiteboard). For a draggable editor, custom node types or a minimap, use `<ReactFlow>` directly; this component does not wrap that API.
 
@@ -198,6 +198,8 @@ const [step, setStep] = React.useState(0)
 ## Composition
 
 **Sizing.** A Diagram is as wide as its parent and takes its height from the shape of the graph. It never grows taller than its parent. To make it fill a region instead, give it a height: `className="h-full"` or `className="flex-1"`. Either way the graph is scaled to fill the box, up to twice its base size, and refits when the slide is resized.
+
+A graph that is much wider than it is tall, such as a pipeline of four boxes, would sit in a thin band. When the slide has height to spare, its nodes are drawn as cards instead: the icon above the text, and larger type. This is automatic, and it goes back to rows when the parent gives the diagram too little height. The space between two columns is as wide as the edge label in it needs, so keep labels to a word or two.
 
 ```tsx
 <Slide>

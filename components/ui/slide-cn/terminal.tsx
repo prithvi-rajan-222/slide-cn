@@ -6,6 +6,7 @@ import { RotateCcw } from "lucide-react"
 import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import { useOptionalDeck } from "@/components/ui/slide-cn/deck"
 
 /**
  * Terminal
@@ -18,8 +19,9 @@ import { cn } from "@/lib/utils"
  *   by index, so steps can be wrapped in fragments or your own components.
  * - Steps that have not run yet are invisible but keep their space, so the
  *   window does not grow or jump while it plays.
- * - `animate={false}`, `prefers-reduced-motion` and printing all render the
- *   finished session straight away.
+ * - `animate={false}`, `prefers-reduced-motion`, printing and a slide drawn as a
+ *   still by the deck (print view, presenter preview) all render the finished
+ *   session straight away.
  *
  * Usage:
  * ```tsx
@@ -209,8 +211,14 @@ const terminalVariants = cva(
 		variants: {
 			variant: {
 				default: "",
-				// Re-scopes the theme tokens to their dark values for this window only.
-				dark: "dark",
+				// A dark window on any deck. The surface tokens are redefined for this window
+				// only, from the deck's own `--background` (so it keeps the deck's tint) and
+				// not from the page's `.dark` block, which would bring the site's colours in.
+				dark: [
+					"[--card:color-mix(in_oklab,var(--background)_12%,oklch(0.17_0_0))]",
+					"[--muted:color-mix(in_oklab,var(--background)_14%,oklch(0.28_0_0))]",
+					"[--border:oklch(1_0_0/12%)] [--card-foreground:oklch(0.97_0_0)] [--foreground:oklch(0.97_0_0)] [--muted-foreground:oklch(0.97_0_0/65%)]",
+				],
 			},
 		},
 		defaultVariants: {
@@ -235,7 +243,10 @@ function Terminal({
 	...props
 }: TerminalProps) {
 	const prefersStatic = usePrefersStatic()
-	const animated = animate && !prefersStatic
+	// A slide drawn as a still (a printed page, the presenter's next-slide preview)
+	// shows the finished session.
+	const still = useOptionalDeck()?.static === true
+	const animated = animate && !prefersStatic && !still
 	const contentRef = React.useRef<HTMLDivElement | null>(null)
 	const [sequence, dispatch] = React.useReducer(sequenceReducer, {
 		steps: [],
@@ -354,7 +365,20 @@ function TerminalReplay({ className, children, onClick, ...props }: React.Compon
 }
 
 function TerminalContent({ className, ref, ...props }: React.ComponentProps<"div">) {
-	const { contentRef } = useTerminalContext("TerminalContent")
+	const { contentRef, steps } = useTerminalContext("TerminalContent")
+	// Lines that do not wrap (`whitespace-pre` on a step) make the body scroll sideways.
+	// Then a horizontal drag belongs to the terminal, not to the deck's swipe.
+	const [scrollsX, setScrollsX] = React.useState(false)
+	React.useEffect(() => {
+		const content = contentRef.current
+		if (!content) return
+		const measure = () => setScrollsX(content.scrollWidth > content.clientWidth + 1)
+		measure()
+		const observer = new ResizeObserver(measure)
+		observer.observe(content)
+		for (const step of steps) observer.observe(step)
+		return () => observer.disconnect()
+	}, [contentRef, steps])
 	const setRef = React.useCallback(
 		(node: HTMLDivElement | null) => {
 			contentRef.current = node
@@ -367,8 +391,10 @@ function TerminalContent({ className, ref, ...props }: React.ComponentProps<"div
 		<div
 			ref={setRef}
 			data-slot="terminal-content"
+			data-no-swipe={scrollsX ? "" : undefined}
 			className={cn(
 				"flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4 leading-relaxed @5xl/slide:gap-1.5 @5xl/slide:p-6",
+				scrollsX && "[touch-action:pan-x_pan-y]",
 				className
 			)}
 			{...props}
@@ -508,9 +534,10 @@ const terminalOutputVariants = cva(
 		variants: {
 			variant: {
 				default: "text-card-foreground/75",
-				// Fixed light and dark pairs: these have to stay readable on tinted theme cards.
-				success: "text-emerald-800 dark:text-emerald-300",
-				error: "text-red-800 dark:text-red-300",
+				// One hue mixed into the window's own text colour, so it follows the deck's
+				// tokens (and the dark variant above) and stays readable on tinted theme cards.
+				success: "text-[color-mix(in_oklab,oklch(0.78_0.3_150)_35%,var(--card-foreground))]",
+				error: "text-[color-mix(in_oklab,oklch(0.82_0.3_25)_30%,var(--card-foreground))]",
 			},
 		},
 		defaultVariants: {

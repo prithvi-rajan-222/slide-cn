@@ -74,17 +74,44 @@ function BrowserFrameBar({ className, children, ...props }: React.ComponentProps
 	)
 }
 
-function BrowserFrameUrl({ className, ...props }: React.ComponentProps<"div">) {
+type BrowserFrameUrlProps = React.ComponentProps<"div"> & {
+	/**
+	 * Which end of an address that does not fit is cut. "end" keeps the domain.
+	 * "start" keeps the tail, for when the path or the query string is the point.
+	 */
+	truncate?: "end" | "start"
+}
+
+const isText = (part: React.ReactNode) => typeof part === "string" || typeof part === "number"
+
+function BrowserFrameUrl({ className, truncate = "end", children, ...props }: BrowserFrameUrlProps) {
+	const parts = truncate === "start" ? React.Children.toArray(children) : []
 	return (
 		<div
 			data-slot="browser-frame-url"
+			data-truncate={truncate}
 			className={cn(
 				// A block with centred text, so a long address is cut at the end and the domain stays.
 				"col-start-2 block w-full max-w-2xl justify-self-center truncate rounded-md border bg-background px-3 py-1 text-center text-[length:var(--browser-frame-url-size)] text-foreground/75 [--browser-frame-url-size:0.75rem] @3xl/slide:[--browser-frame-url-size:1rem] @5xl/slide:py-1.5 @5xl/slide:[--browser-frame-url-size:1.25rem] [&_svg]:mr-[0.5em] [&_svg]:inline-block [&_svg]:size-[1em] [&_svg]:align-[-0.125em]",
+				"data-[truncate=start]:flex data-[truncate=start]:items-center data-[truncate=start]:justify-center data-[truncate=start]:[&_svg]:shrink-0",
 				className
 			)}
 			{...props}
-		/>
+		>
+			{truncate === "start" ? (
+				<>
+					{/* Icons stay in front; only the text is cut. */}
+					{parts.filter((part) => !isText(part))}
+					{/* Right-to-left overflow clips the start of the line and leaves the end in
+					    view. The address itself still reads left to right, punctuation included. */}
+					<span data-slot="browser-frame-url-text" className="min-w-0 truncate [direction:rtl]">
+						<bdi dir="ltr">{parts.filter(isText)}</bdi>
+					</span>
+				</>
+			) : (
+				children
+			)}
+		</div>
 	)
 }
 
@@ -112,3 +139,4 @@ function BrowserFrameContent({ className, ratio, style, ...props }: BrowserFrame
 }
 
 export { BrowserFrame, BrowserFrameBar, BrowserFrameUrl, BrowserFrameContent }
+export type { BrowserFrameUrlProps, BrowserFrameContentProps }

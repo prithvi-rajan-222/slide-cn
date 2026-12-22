@@ -234,7 +234,7 @@ const traceEdges: DiagramEdge[] = [
 ### Limits and sizing
 
 - **At most 4 columns by 4 rows** on a full slide, and 2 columns in half a split. Past that the text is too small and a warning is logged in development. Split a larger system across slides.
-- **Aim for 3 columns or fewer when the diagram is the slide.** The drawing is scaled to fit, up to twice its base size. At 4 columns on a laptop-sized slide it is at base size (20px titles, 18px descriptions) and fills only a band across the middle; at 3 or fewer it grows to use the space. Stacking nodes in a column (several nodes one node points at) is cheaper than adding a column.
+- **Aim for 4 columns or fewer.** The drawing is scaled to fit, up to twice its base size. A wide, shallow graph (one or two rows) is drawn as cards when the slide has height to spare: icon above the text, about 24px titles and 21px descriptions at 4 columns on a 1280px slide. With 3 or 4 rows at 4 columns it stays in rows and the text is just under the floor on a 1280x720 slide (19px to 20px titles, 17px to 18px descriptions), so prefer one or two rows. Give every node an `icon` and a `description` so the cards have something to fill them. Keep edge labels to a word or two: the gap between two columns grows to fit its longest label, which shrinks everything else.
 - Define `nodes` and `edges` as constants outside the component. Inline arrays make it lay out again on every render.
 - The canvas is transparent, so a diagram sits on any slide background.
 - A second node with an id already used, and an edge naming an id that does not exist, are dropped with a console warning.
@@ -264,11 +264,11 @@ import { Whiteboard, preloadWhiteboard, type WhiteboardScene } from "@/component
 | `scene` | `WhiteboardScene` | | The parsed JSON of an `.excalidraw` file: `{ elements, appState?, files? }` |
 | `live` | `boolean` | `false` | Mount the Excalidraw editor so the presenter can draw |
 | `name` | `string` | | Live mode. Keeps the drawing in memory under this name, so leaving the slide and coming back does not wipe it. Use a different name per whiteboard |
-| `theme` | `"light" \| "dark"` | the page theme | |
+| `theme` | `"light" \| "dark"` | the deck's scheme | Read from the tokens in scope: dark when `--background` is darker than `--foreground`. Only set it to override |
 | `onSceneChange` | `(scene: WhiteboardScene) => void` | | Live mode. Called on every change; debounce before saving |
 | `aria-label` | string | | Say what the drawing shows |
 
-**Static** (no `live`): shows `scene` as a sharp SVG with no background, following light and dark mode. It captures no keys.
+**Static** (no `live`): shows `scene` as a sharp SVG with no background, following the deck's light or dark scheme. It captures no keys.
 
 **Live**: the real editor. While the presenter is drawing, the arrow keys and Space belong to Excalidraw. Esc (with no tool or menu open) or the "Done drawing" button under the board hands the keys back to the deck.
 

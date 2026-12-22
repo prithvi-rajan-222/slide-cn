@@ -48,12 +48,14 @@ const agendaVariants = cva(
 			size: {
 				// Sizes on a full slide (title / number, description and meta):
 				// sm 18 / 18px, default 28 / 21px, lg 36 / 27px.
+				// On a full slide the secondary text has a floor of 18px (never above the
+				// title), so a smaller `text-*` class on the agenda cannot push it under.
 				// For a sidebar or a corner of the slide.
 				sm: "gap-0.5 [--agenda-size:0.875rem] [--agenda-secondary:0.875em] @5xl/slide:[--agenda-size:1.125rem] @5xl/slide:[--agenda-secondary:1em]",
 				default:
-					"gap-1 [--agenda-size:1.125rem] [--agenda-secondary:0.75em] @2xl/slide:[--agenda-size:1.25rem] @5xl/slide:[--agenda-size:1.75rem]",
+					"gap-1 [--agenda-size:1.125rem] [--agenda-secondary:0.75em] @2xl/slide:[--agenda-size:1.25rem] @5xl/slide:[--agenda-size:1.75rem] @5xl/slide:[--agenda-secondary:min(1em,max(0.75em,1.125rem))]",
 				// For a short agenda (three to five items) that owns the slide.
-				lg: "gap-2 [--agenda-size:1.25rem] [--agenda-secondary:0.75em] @2xl/slide:[--agenda-size:1.5rem] @5xl/slide:[--agenda-size:2.25rem]",
+				lg: "gap-2 [--agenda-size:1.25rem] [--agenda-secondary:0.75em] @2xl/slide:[--agenda-size:1.5rem] @5xl/slide:[--agenda-size:2.25rem] @5xl/slide:[--agenda-secondary:min(1em,max(0.75em,1.125rem))]",
 			},
 		},
 		defaultVariants: {

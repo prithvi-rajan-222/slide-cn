@@ -343,7 +343,7 @@ import {
 
 | Part | Props |
 | --- | --- |
-| `Terminal` | `variant?: "default" \| "dark"` (default `"default"`; `"dark"` keeps the window dark in a light theme), `animate?: boolean` (default `true`; `false` shows the finished session), `speed?: number` milliseconds per typed character (default `45`) |
+| `Terminal` | `variant?: "default" \| "dark"` (default `"default"`; `"dark"` keeps the window dark on any deck, tinted from the deck's own `--background`), `animate?: boolean` (default `true`; `false` shows the finished session), `speed?: number` milliseconds per typed character (default `45`) |
 | `TerminalHeader` | Optional title bar. Draws the three window dots itself |
 | `TerminalTitle` | Text in the middle of the header |
 | `TerminalReplay` | Optional replay button at the right of the header |
@@ -391,7 +391,7 @@ import {
 | --- | --- |
 | `BrowserFrame` | `div` props |
 | `BrowserFrameBar` | The top bar. Draws the three window dots itself |
-| `BrowserFrameUrl` | The address pill, inside the bar |
+| `BrowserFrameUrl` | The address pill, inside the bar. `truncate?: "end" \| "start"` (default `"end"`) picks which end of a long address is cut; use `"start"` when the query string must stay visible |
 | `BrowserFrameContent` | `ratio?: number`, width divided by height of the page area, such as `16 / 9` |
 
 Size it one of two ways, not both:

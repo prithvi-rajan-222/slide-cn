@@ -115,6 +115,8 @@ import { SlideFooter } from "@/components/ui/slide-cn/slide-footer";
 | `progressLabel` | string | `"Slide"`. Pass `""` for just "3 / 12" |
 | `swipeLabel` | string | `"Swipe"`. The word shown in place of the key hint on small touch screens |
 
+The footer text is 14px in a small embed and 18px on a full slide. A larger `text-*` class on `SlideFooter` wins at every width.
+
 ```tsx
 <Slide footer={<SlideFooter showHint={false} progressLabel="" />}>...</Slide>
 <Slide footer={null}>...</Slide>

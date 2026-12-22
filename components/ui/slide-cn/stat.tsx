@@ -6,6 +6,7 @@ import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "lucide-react";
 import { animate, useInView, useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";
+import { useOptionalDeck } from "@/components/ui/slide-cn/deck";
 
 /**
  * Stat
@@ -114,10 +115,13 @@ const statDeltaVariants = cva(
 	{
 		variants: {
 			// The tokens have no "good" colour, and `destructive` is tuned for fills, not
-			// for text on a coloured theme, so both tones carry their own light/dark pair.
+			// for text on a coloured theme. Each tone is one hue mixed into `--foreground`,
+			// so it comes out dark on a light deck and light on a dark one
+			// whatever the page around the deck is doing. The hue is more saturated than a
+			// screen can show: only about a third of it reaches the text.
 			tone: {
-				positive: "text-green-800 dark:text-green-300",
-				negative: "text-red-800 dark:text-red-300",
+				positive: "text-[color-mix(in_oklab,oklch(0.78_0.3_150)_35%,var(--foreground))]",
+				negative: "text-[color-mix(in_oklab,oklch(0.82_0.3_25)_30%,var(--foreground))]",
 				neutral: "text-muted-foreground",
 			},
 		},
@@ -177,6 +181,9 @@ function StatNumber({
 	const tickerRef = React.useRef<HTMLSpanElement>(null);
 	const inView = useInView(finalRef, { once: true });
 	const reduceMotion = useReducedMotion();
+	// A slide drawn as a still (a printed page, the presenter's next-slide preview)
+	// shows the final value: nothing there waits to be scrolled into view.
+	const still = useOptionalDeck()?.static === true;
 	// What the ticker last showed, so a changed value counts on from there and a live
 	// number does not restart at zero on every update.
 	const shownRef = React.useRef(0);
@@ -213,7 +220,7 @@ function StatNumber({
 	React.useLayoutEffect(() => {
 		const final = finalRef.current;
 		const ticker = tickerRef.current;
-		if (!final || !ticker || reduceMotion || value === 0) return;
+		if (!final || !ticker || reduceMotion || still || value === 0) return;
 
 		// The final value stays in the DOM (it holds the width and is what assistive
 		// tech reads); the ticker is drawn on top of it while the count runs.
@@ -240,7 +247,7 @@ function StatNumber({
 			controls.stop();
 			reset();
 		};
-	}, [inView, reduceMotion, value, duration, delay, formatFrame]);
+	}, [inView, reduceMotion, still, value, duration, delay, formatFrame]);
 
 	return (
 		<span

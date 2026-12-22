@@ -125,12 +125,12 @@ It keeps the decimals of the final value on every frame, so `1.2` counts `0.0`, 
 />
 ```
 
-The server renders the final value, so the number is right without JavaScript, and screen readers only ever get the final value. People who ask for reduced motion see the final value with no animation. If you do not want the animation at all, leave `StatNumber` out and type the value.
+The server renders the final value, so the number is right without JavaScript, and screen readers only ever get the final value. People who ask for reduced motion see the final value with no animation, and so does a slide the deck draws as a still (the print view and the presenter's next-slide preview). If you do not want the animation at all, leave `StatNumber` out and type the value.
 
 One thing to know: when a page is loaded directly on a slide with a `StatNumber`, the server-rendered final value shows for a moment before the count starts. Moving to the slide inside a running deck does not have this.
 
 ### Trend
-`StatDelta` adds an arrow and a colour. `trend` sets the arrow. The colour follows it (up is green, down is red) unless you set `tone`, which you need when down is the good direction.
+`StatDelta` adds an arrow and a colour. `trend` sets the arrow. The colour follows it (up is green, down is red) unless you set `tone`, which you need when down is the good direction. The green and the red are mixed into the deck's `--foreground`, so they are dark on a light deck and light on a dark one, whatever theme the page around the deck uses.
 
 ```tsx
 <StatDescription>

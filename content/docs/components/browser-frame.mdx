@@ -132,6 +132,14 @@ import { Lock } from "lucide-react"
 </BrowserFrameUrl>
 ```
 
+When the end of the address is the point (a path or a query string), set `truncate="start"`. The start is cut instead and the tail stays. An icon still sits in front. Write the address as plain text for this: only text children are cut, and an element such as a `span` is kept whole like an icon.
+
+```tsx
+<BrowserFrameUrl truncate="start">
+  shop.acme.dev/search/results/everything?category=shoes&size=42&sort=price
+</BrowserFrameUrl>
+```
+
 ## Composition
 
 The frame is as wide as its parent and never taller than it (`max-h-full`). There are two ways to size the page area:
@@ -196,6 +204,16 @@ The top bar with the window dots. Takes any `div` props. Children are placed aft
 ### BrowserFrameUrl
 
 The address field, centred in the bar. Takes any `div` props. It is display only, not an input.
+
+<TypeTable
+  type={{
+    truncate: {
+      type: '"end" | "start"',
+      description: 'Which end of an address that does not fit is cut. "end" keeps the domain. "start" keeps the tail, such as the query string.',
+      default: '"end"'
+    }
+  }}
+/>
 
 ### BrowserFrameContent
 

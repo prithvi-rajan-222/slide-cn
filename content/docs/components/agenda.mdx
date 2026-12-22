@@ -219,7 +219,7 @@ The whole row is the click target. Keyboard and screen reader users get a real b
 
 ## Composition
 
-`Agenda` fills the width it is given. Its type steps up with the slide, and everything is sized relative to the root, so one text class on `Agenda` rescales the title, description, meta and numbers together.
+`Agenda` fills the width it is given. Its type steps up with the slide, and everything is sized relative to the root, so one text class on `Agenda` rescales the title, description, meta and numbers together. On a full slide the description, meta and numbers do not go under 18px (or under the title's size, if that is smaller).
 
 ```tsx
 <Slide>
