@@ -97,7 +97,8 @@ export function Slide({ children, background, footer = <SlideFooter /> }: SlideP
 				}}
 			>
 				<div className="h-full w-full flex flex-col">
-					<div className="flex-1">
+					{/* Slide content is a container, so components size to the slide, not the window */}
+					<div data-slot="slide-content" className="@container/slide flex-1 min-h-0">
 						{children}
 					</div>
 
