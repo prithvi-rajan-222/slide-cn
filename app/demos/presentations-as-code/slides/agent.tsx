@@ -40,7 +40,7 @@ export function AgentSlideContent() {
 							Installed skill: slide-cn
 						</TerminalOutput>
 						<TerminalCommand prompt=">">
-							Build a ten slide deck for the Q3 review from docs/q3.md
+							Build a ten slide deck for the Q3 review
 						</TerminalCommand>
 						<TerminalOutput delay={900}>
 							{"Write app/q3-review/page.tsx\nWrite app/q3-review/slides (10 files)"}

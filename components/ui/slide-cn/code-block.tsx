@@ -157,7 +157,7 @@ function CodeBlock({
 			{title != null && (
 				<div
 					data-slot="code-block-title"
-					className="shrink-0 border-b bg-muted/50 px-[1.25em] py-[0.6em] font-mono text-[0.85em] text-muted-foreground"
+					className="shrink-0 border-b bg-muted/50 px-[1.25em] py-[0.6em] font-mono text-[1em] text-muted-foreground"
 				>
 					{title}
 				</div>
@@ -165,7 +165,9 @@ function CodeBlock({
 			<SyntaxHighlighter
 				language={language}
 				style={codeTheme}
-				showLineNumbers={showLineNumbers}
+				// The highlighter only tells lineProps the line number when numbers are on,
+				// so keep them on for highlighting and hide them with the style below.
+				showLineNumbers={showLineNumbers || hasHighlight}
 				wrapLines={hasHighlight}
 				data-no-swipe={scrollsX ? "" : undefined}
 				lineProps={
@@ -188,6 +190,7 @@ function CodeBlock({
 						: undefined
 				}
 				lineNumberStyle={{
+					display: showLineNumbers ? undefined : "none",
 					minWidth: "2.25em",
 					paddingRight: "1em",
 					color: "var(--code-comment)",
