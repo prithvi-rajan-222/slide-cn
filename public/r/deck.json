@@ -7,9 +7,6 @@
     "motion",
     "lucide-react"
   ],
-  "devDependencies": [
-    "@types/react-dom"
-  ],
   "registryDependencies": [
     "button"
   ],
