@@ -1,0 +1,306 @@
+---
+title: Stat
+description: One big number and what it means, alone or in a row, with an optional count-up.
+---
+
+## Overview
+Use a Stat for the number you want the room to remember: traction, a benchmark, a result. It gives you a large value, a label, a line of context and a coloured trend, and it can count up to the value when the slide appears.
+
+A stat sizes to the space it is given, not to the slide. The same markup works full screen, in half a [split](/docs/layouts/horizontal-split), in a [Card](/docs/components/card) or in a grid of four.
+
+Do not use it for a series of values over time. That is a [Chart](/docs/components/chart). For more than about six numbers, use a table.
+
+## Installation
+<InstallCommand packageName="stat" />
+
+## Demo
+<ComponentDemo description="Use the arrow buttons to step through a single stat, a group, and stats in cards" className="p-8 h-96 rounded-lg">
+<Deck keyboard="focus" className="h-96">
+  <Slide>
+    <div className="flex h-full items-center justify-center p-6">
+      <Stat size="xl" align="center">
+        <StatLabel>Decks presented with Slide-CN</StatLabel>
+        <StatValue><StatNumber value={48200} /></StatValue>
+        <StatDescription><StatDelta trend="up">12%</StatDelta> since last quarter</StatDescription>
+      </Stat>
+    </div>
+  </Slide>
+  <Slide>
+    <div className="flex h-full items-center p-8">
+      <StatGroup>
+        <Stat>
+          <StatLabel>Annual recurring revenue</StatLabel>
+          <StatValue>$<StatNumber value={1.2} />M</StatValue>
+          <StatDescription><StatDelta trend="up">38%</StatDelta> year over year</StatDescription>
+        </Stat>
+        <Stat>
+          <StatLabel>Paying teams</StatLabel>
+          <StatValue><StatNumber value={640} delay={0.1} /></StatValue>
+          <StatDescription><StatDelta trend="up">112</StatDelta> this quarter</StatDescription>
+        </Stat>
+        <Stat>
+          <StatLabel>Monthly churn</StatLabel>
+          <StatValue><StatNumber value={0.8} delay={0.2} />%</StatValue>
+          <StatDescription><StatDelta trend="down" tone="positive">0.3 pts</StatDelta> lower is better</StatDescription>
+        </Stat>
+      </StatGroup>
+    </div>
+  </Slide>
+  <Slide>
+    <div className="flex h-full items-center p-8">
+      <StatGroup className="grid-cols-2 gap-4">
+        <Card>
+          <CardContent>
+            <Stat size="sm">
+              <StatLabel>Cold start</StatLabel>
+              <StatValue><StatNumber value={84} /> ms</StatValue>
+              <StatDescription><StatDelta trend="down" tone="positive">61%</StatDelta> against v1</StatDescription>
+            </Stat>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent>
+            <Stat size="sm">
+              <StatLabel>Bundle size</StatLabel>
+              <StatValue><StatNumber value={12.4} /> kB</StatValue>
+              <StatDescription><StatDelta trend="up" tone="negative">0.6 kB</StatDelta> against v1</StatDescription>
+            </Stat>
+          </CardContent>
+        </Card>
+      </StatGroup>
+    </div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+The smallest stat is a label and a value. Write the label first: `Stat` is a description list, and the label is its term. The value is still shown on top.
+
+```tsx
+import { Stat, StatLabel, StatValue } from "@/components/ui/slide-cn/stat"
+
+<Stat>
+  <StatLabel>Paying teams</StatLabel>
+  <StatValue>640</StatValue>
+</Stat>
+```
+
+### One big number
+For a slide that is only a number, use `size="xl"` and `align="center"`, and let the parent centre it.
+
+```tsx
+<Slide>
+  <div className="flex h-full items-center justify-center p-6">
+    <Stat size="xl" align="center">
+      <StatLabel>Decks presented with Slide-CN</StatLabel>
+      <StatValue>
+        <StatNumber value={48200} />
+      </StatValue>
+      <StatDescription>
+        <StatDelta trend="up">12%</StatDelta> since last quarter
+      </StatDescription>
+    </Stat>
+  </div>
+</Slide>
+```
+
+`lg` and `xl` are meant for short values, up to about six characters. A longer figure such as `$1,284,500` reads better at the default size, or shortened to `$1.28M`.
+
+### Count up
+`StatNumber` counts from `0` to `value` when it comes on screen, then stops. Put units and symbols next to it as plain text.
+
+```tsx
+<StatValue>
+  $<StatNumber value={1.2} />M
+</StatValue>
+```
+
+It keeps the decimals of the final value on every frame, so `1.2` counts `0.0`, `0.1`, `0.2` and so on. For currency, percentages or compact numbers, pass `Intl.NumberFormat` options:
+
+```tsx
+<StatNumber
+  value={1284500}
+  format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }}
+/>
+```
+
+The server renders the final value, so the number is right without JavaScript, and screen readers only ever get the final value. People who ask for reduced motion see the final value with no animation. If you do not want the animation at all, leave `StatNumber` out and type the value.
+
+### Trend
+`StatDelta` adds an arrow and a colour. `trend` sets the arrow. The colour follows it (up is green, down is red) unless you set `tone`, which you need when down is the good direction.
+
+```tsx
+<StatDescription>
+  <StatDelta trend="down" tone="positive">61%</StatDelta> against v1
+</StatDescription>
+```
+
+### Label on top
+The value is shown first by default. To put the label above it, add `order-first` to the label.
+
+```tsx
+<Stat>
+  <StatLabel className="order-first">Requests per second</StatLabel>
+  <StatValue>18,500</StatValue>
+</Stat>
+```
+
+## Composition
+
+### A row of stats
+`StatGroup` puts stats in equal columns and wraps them when they no longer fit. It works from its own width, so it does the right thing in a narrow column too.
+
+```tsx
+<StatGroup>
+  <Stat>
+    <StatLabel>Annual recurring revenue</StatLabel>
+    <StatValue>$1.2M</StatValue>
+  </Stat>
+  <Stat>
+    <StatLabel>Paying teams</StatLabel>
+    <StatValue>640</StatValue>
+  </Stat>
+  <Stat>
+    <StatLabel>Net revenue retention</StatLabel>
+    <StatValue>118%</StatValue>
+  </Stat>
+</StatGroup>
+```
+
+### Two by two, in cards
+Set the column count with a class when you want a fixed grid. Use a `@.../slide` variant so it still stacks on a narrow slide.
+
+```tsx
+<StatGroup className="gap-4 @2xl/slide:grid-cols-2">
+  <Card>
+    <CardContent>
+      <Stat>
+        <StatLabel>Cold start</StatLabel>
+        <StatValue>84 ms</StatValue>
+      </Stat>
+    </CardContent>
+  </Card>
+  <Card>
+    <CardContent>
+      <Stat>
+        <StatLabel>Bundle size</StatLabel>
+        <StatValue>12.4 kB</StatValue>
+      </Stat>
+    </CardContent>
+  </Card>
+  {/* two more cards */}
+</StatGroup>
+```
+
+### Next to a chart
+Put the headline number on one side of a split and the evidence on the other.
+
+```tsx
+<HorizontalSplit ratio={0.45} className="gap-12 p-12">
+  <div className="flex flex-col justify-center">
+    <Stat size="lg">
+      <StatLabel>Signups in December</StatLabel>
+      <StatValue>
+        <StatNumber value={11800} />
+      </StatValue>
+      <StatDescription>
+        <StatDelta trend="up">3.1x</StatDelta> the number in January
+      </StatDescription>
+    </Stat>
+  </div>
+  <Card className="w-full">
+    <CardContent>{/* your chart */}</CardContent>
+  </Card>
+</HorizontalSplit>
+```
+
+### Give it a width
+A stat measures its own width to pick a type size, so its parent has to give it one. A flex or grid cell, a card or a split half all do. A shrink-to-fit parent (`w-fit`, `inline-flex`, an `auto` grid column) does not, and the stat collapses to nothing. Give that parent a width, or set one on the stat itself, for example `className="w-80"`.
+
+## Reference
+
+### Stat
+Renders a `dl`. Accepts all `dl` props.
+
+<TypeTable
+  type={{
+    size: {
+      type: '"sm" | "default" | "lg" | "xl"',
+      description: "Scale of the value, label and description. Each size also steps up as the stat gets wider.",
+      default: '"default"'
+    },
+    align: {
+      type: '"start" | "center"',
+      description: "Text alignment of the whole stat.",
+      default: '"start"'
+    },
+  }}
+/>
+
+### StatLabel
+Renders a `dt`. What the number measures. Shown under the value unless you add `order-first`.
+
+### StatValue
+Renders a `dd`. The number itself: plain text, or a `StatNumber` with units around it.
+
+### StatDescription
+Renders a `dd`. One line of context under the label, usually holding a `StatDelta`.
+
+### StatDelta
+Renders a `span`. Use it inside `StatDescription` or `StatValue`.
+
+<TypeTable
+  type={{
+    trend: {
+      type: '"up" | "down" | "neutral"',
+      description: "Which icon to show: an up arrow, a down arrow or a dash.",
+      default: '"neutral"'
+    },
+    tone: {
+      type: '"positive" | "negative" | "neutral"',
+      description: "The colour. Set it when the direction and the meaning differ, for example latency going down.",
+      default: "follows trend"
+    },
+  }}
+/>
+
+### StatNumber
+Renders a `span`. Use it inside `StatValue`.
+
+<TypeTable
+  type={{
+    value: {
+      type: "number",
+      description: "The number to show and count up to.",
+      required: true
+    },
+    from: {
+      type: "number",
+      description: "Where the count starts.",
+      default: "0"
+    },
+    duration: {
+      type: "number",
+      description: "Length of the count in seconds.",
+      default: "1.2"
+    },
+    delay: {
+      type: "number",
+      description: "Seconds to wait before counting. Use it to stagger a row of stats.",
+      default: "0"
+    },
+    format: {
+      type: "Intl.NumberFormatOptions",
+      description: "Number formatting: currency, percent, compact notation, fraction digits.",
+    },
+    locale: {
+      type: "string",
+      description: "Locale for formatting. It is fixed by default so the server and the browser render the same text.",
+      default: '"en-US"'
+    },
+  }}
+/>
+
+### StatGroup
+Renders a `div` grid of equal columns that wrap by the group's own width. Accepts all `div` props. Override the columns with a `grid-cols-*` class.

@@ -1,0 +1,307 @@
+---
+title: Logo Cloud
+description: A row or grid of logos for customers, integrations or a tech stack, with every logo fitted to the same height.
+---
+
+export const Northwind = () => (
+  <svg viewBox="0 0 150 24" role="img" aria-label="Northwind" fill="currentColor">
+    <path d="M2 20 12 3l10 17h-5l-5-9-5 9z" />
+    <text x="30" y="19" fontSize="20" fontWeight="700" textLength="118" lengthAdjust="spacingAndGlyphs">Northwind</text>
+  </svg>
+)
+
+export const Halcyon = () => (
+  <svg viewBox="0 0 24 24" role="img" aria-label="Halcyon" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="M8 6.5v11M16 6.5v11M8 12h8" strokeLinecap="round" />
+  </svg>
+)
+
+export const Quanta = () => (
+  <svg viewBox="0 0 96 24" role="img" aria-label="Quanta" fill="currentColor">
+    <rect x="0" y="4" width="16" height="16" rx="4" />
+    <rect x="20" y="4" width="16" height="16" rx="8" opacity="0.6" />
+    <text x="44" y="19" fontSize="20" fontWeight="800" textLength="52" lengthAdjust="spacingAndGlyphs">quanta</text>
+  </svg>
+)
+
+export const Okapi = () => (
+  <svg viewBox="0 0 84 24" role="img" aria-label="Okapi" fill="currentColor">
+    <text x="0" y="19" fontSize="22" fontWeight="900" textLength="84" lengthAdjust="spacingAndGlyphs">OKAPI</text>
+  </svg>
+)
+
+export const Meridian = () => (
+  <svg viewBox="0 0 40 24" role="img" aria-label="Meridian" fill="currentColor">
+    <path d="M0 22V2h6l7 11 7-11h6v20h-5.5V10.5L13 20.5 5.5 10.5V22z" />
+    <circle cx="35" cy="19" r="3" />
+  </svg>
+)
+
+export const Fern = () => (
+  <svg viewBox="0 0 104 24" role="img" aria-label="Fern and Co" fill="currentColor">
+    <text x="0" y="19" fontSize="22" fontStyle="italic" fontFamily="Georgia, serif" fontWeight="700" textLength="104" lengthAdjust="spacingAndGlyphs">fern &amp; co</text>
+  </svg>
+)
+
+## Overview
+
+Use a logo cloud for the "trusted by" slide, a list of integrations or the stack you built on. Logos never arrive in matching shapes: one is a wide wordmark, the next is a round mark, a third is a PNG. `LogoCloudItem` fits whatever you put inside it (an inline `<svg>`, an `<img>`, a lucide icon, or an icon with a name) to one height without distorting it, and `LogoCloudList` keeps the columns aligned.
+
+The cloud counts columns from its own width, not the slide's, so the same markup works across a full slide, in half of a split and inside a card.
+
+Do not use it for one or two logos. Place those by hand. For a list where each entry needs a sentence of explanation, use cards.
+
+## Installation
+<InstallCommand packageName="logo-cloud" />
+
+## Demo
+
+<ComponentDemo description="A grid with a title. Six logos, six different shapes." className="p-8">
+  <LogoCloud>
+    <LogoCloudTitle>Trusted by teams at</LogoCloudTitle>
+    <LogoCloudList>
+      <LogoCloudItem><Northwind /></LogoCloudItem>
+      <LogoCloudItem><Halcyon /></LogoCloudItem>
+      <LogoCloudItem><Quanta /></LogoCloudItem>
+      <LogoCloudItem><Okapi /></LogoCloudItem>
+      <LogoCloudItem><Meridian /></LogoCloudItem>
+      <LogoCloudItem><Fern /></LogoCloudItem>
+    </LogoCloudList>
+  </LogoCloud>
+</ComponentDemo>
+
+<ComponentDemo description="A marquee on a slide, with the muted tone" className="h-96">
+  <div className="relative h-96 w-full">
+    <Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+      <Slide>
+        <div className="flex h-full items-center p-8">
+          <LogoCloud tone="muted">
+            <LogoCloudTitle>4,000 companies ship with Northwind</LogoCloudTitle>
+            <LogoCloudMarquee>
+              <LogoCloudItem><Northwind /></LogoCloudItem>
+              <LogoCloudItem><Halcyon /></LogoCloudItem>
+              <LogoCloudItem><Quanta /></LogoCloudItem>
+              <LogoCloudItem><Okapi /></LogoCloudItem>
+              <LogoCloudItem><Meridian /></LogoCloudItem>
+              <LogoCloudItem><Fern /></LogoCloudItem>
+            </LogoCloudMarquee>
+          </LogoCloud>
+        </div>
+      </Slide>
+    </Deck>
+  </div>
+</ComponentDemo>
+
+## Usage
+
+Put each logo in a `LogoCloudItem`. The item sets the height, so do not size the logo yourself.
+
+```tsx
+import {
+  LogoCloud,
+  LogoCloudItem,
+  LogoCloudList,
+  LogoCloudTitle,
+} from "@/components/ui/slide-cn/logo-cloud"
+
+<LogoCloud>
+  <LogoCloudTitle>Trusted by teams at</LogoCloudTitle>
+  <LogoCloudList>
+    <LogoCloudItem>
+      <AcmeLogo />
+    </LogoCloudItem>
+    <LogoCloudItem>
+      <img src="/logos/globex.svg" alt="Globex" />
+    </LogoCloudItem>
+    <LogoCloudItem>
+      <img src="/logos/initech.png" alt="Initech" />
+    </LogoCloudItem>
+  </LogoCloudList>
+</LogoCloud>
+```
+
+### One colour
+
+Mixed brand colours fight with your theme. `tone="mono"` draws every logo in the foreground colour, and `tone="muted"` does the same more quietly. Inline SVGs follow the tone when they draw with `currentColor`. Images are flattened to a solid silhouette, which works for logos on a transparent background.
+
+```tsx
+<LogoCloud tone="mono">
+  <LogoCloudList>
+    <LogoCloudItem>
+      <AcmeLogo />
+    </LogoCloudItem>
+    <LogoCloudItem>
+      <img src="/logos/globex.svg" alt="Globex" />
+    </LogoCloudItem>
+  </LogoCloudList>
+</LogoCloud>
+```
+
+<ComponentDemo description='tone="mono" and tone="muted"' className="p-8">
+  <div className="flex w-full flex-col gap-10">
+    <LogoCloud tone="mono">
+      <LogoCloudList>
+        <LogoCloudItem><Northwind /></LogoCloudItem>
+        <LogoCloudItem><Halcyon /></LogoCloudItem>
+        <LogoCloudItem><Quanta /></LogoCloudItem>
+      </LogoCloudList>
+    </LogoCloud>
+    <LogoCloud tone="muted">
+      <LogoCloudList>
+        <LogoCloudItem><Northwind /></LogoCloudItem>
+        <LogoCloudItem><Halcyon /></LogoCloudItem>
+        <LogoCloudItem><Quanta /></LogoCloudItem>
+      </LogoCloudList>
+    </LogoCloud>
+  </div>
+</ComponentDemo>
+
+### Icons with a name
+
+For a tech stack you often have an icon and a name, not a logo file. Put both in the item. The text is sized from the logo height.
+
+```tsx
+import { Cloud, Database, Layers } from "lucide-react"
+
+<LogoCloud>
+  <LogoCloudList>
+    <LogoCloudItem>
+      <Database aria-hidden /> Postgres
+    </LogoCloudItem>
+    <LogoCloudItem>
+      <Layers aria-hidden /> Redis
+    </LogoCloudItem>
+    <LogoCloudItem>
+      <Cloud aria-hidden /> Workers
+    </LogoCloudItem>
+  </LogoCloudList>
+</LogoCloud>
+```
+
+### Marquee
+
+Swap `LogoCloudList` for `LogoCloudMarquee` when you have more logos than fit in a row or two. It scrolls forever with a CSS animation and fades at both edges. For people who ask for reduced motion it does not scroll: it shows every logo as a static, wrapped row.
+
+```tsx
+import {
+  LogoCloud,
+  LogoCloudItem,
+  LogoCloudMarquee,
+} from "@/components/ui/slide-cn/logo-cloud"
+
+<LogoCloud tone="muted">
+  <LogoCloudMarquee duration={40}>
+    <LogoCloudItem>
+      <AcmeLogo />
+    </LogoCloudItem>
+    <LogoCloudItem>
+      <img src="/logos/globex.svg" alt="Globex" />
+    </LogoCloudItem>
+  </LogoCloudMarquee>
+  <LogoCloudMarquee duration={40} reverse>
+    <LogoCloudItem>
+      <img src="/logos/initech.png" alt="Initech" />
+    </LogoCloudItem>
+    <LogoCloudItem>
+      <img src="/logos/umbrella.svg" alt="Umbrella" />
+    </LogoCloudItem>
+  </LogoCloudMarquee>
+</LogoCloud>
+```
+
+### Fixing a logo that looks too small
+
+Equal height is not always equal weight. A round mark usually looks smaller than a wordmark beside it. The height is one CSS variable, `--logo-height`, so correct a single logo on its own item:
+
+```tsx
+<LogoCloudItem className="[--logo-height:--spacing(12)]">
+  <RoundLogo />
+</LogoCloudItem>
+```
+
+Set the same variable on `LogoCloud` to resize the whole cloud, or use `size="sm"` and `size="lg"`.
+
+## Composition
+
+`LogoCloud` fills the width it is given and never positions itself, so the parent decides where it goes.
+
+```tsx
+<Slide>
+  <HorizontalSplit className="gap-8 p-16">
+    <HorizontalSplitLeft className="flex flex-col justify-center gap-4">
+      <h2 className="text-5xl font-bold">Built on proven parts</h2>
+    </HorizontalSplitLeft>
+    <HorizontalSplitRight className="flex items-center">
+      <LogoCloud>
+        <LogoCloudList>
+          <LogoCloudItem>
+            <Database aria-hidden /> Postgres
+          </LogoCloudItem>
+          <LogoCloudItem>
+            <Layers aria-hidden /> Redis
+          </LogoCloudItem>
+          <LogoCloudItem>
+            <Cloud aria-hidden /> Workers
+          </LogoCloudItem>
+        </LogoCloudList>
+      </LogoCloud>
+    </HorizontalSplitRight>
+  </HorizontalSplit>
+</Slide>
+```
+
+- The list shows two columns when the cloud is narrow, three from 28rem and four from 42rem. To force a count, set `--logo-cloud-columns` on `LogoCloudList`: `className="[--logo-cloud-columns:5]"`.
+- Inside a `Card`, use `size="sm"`.
+
+## Reference
+
+### LogoCloud
+
+Renders a `div`. Accepts all `div` props.
+
+<TypeTable
+  type={{
+    tone: {
+      type: '"default" | "mono" | "muted"',
+      description: 'Colour treatment. "default" leaves logos as they are. "mono" draws them in the foreground colour. "muted" draws them in the muted foreground colour.',
+      default: '"default"'
+    },
+    size: {
+      type: '"sm" | "default" | "lg"',
+      description: "Logo height and spacing. Sets the --logo-height CSS variable.",
+      default: '"default"'
+    }
+  }}
+/>
+
+### LogoCloudTitle
+
+Renders a `p` above the logos. Accepts all `p` props.
+
+### LogoCloudList
+
+Renders a `ul` as a centred, wrapping grid. Accepts all `ul` props.
+
+### LogoCloudMarquee
+
+Renders a `div` holding the scrolling list. Accepts all `div` props.
+
+<TypeTable
+  type={{
+    duration: {
+      type: "number",
+      description: "Seconds for one full loop. Use a larger number for more logos.",
+      default: "30"
+    },
+    reverse: {
+      type: "boolean",
+      description: "Scroll left to right instead of right to left.",
+      default: "false"
+    }
+  }}
+/>
+
+### LogoCloudItem
+
+Renders an `li`. Accepts all `li` props. Any `svg` or `img` inside is fitted to the logo height, and text is sized to match.

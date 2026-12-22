@@ -1,48 +1,132 @@
 ---
 title: Reveal
-description: Hide content behind a card flip, reveal it on click.
+description: Hide content behind a cover and flip it open when you are ready.
 ---
 
 ## Overview
-Wrap any content in `Reveal` to hide it until clicked. It flips like a card to uncover what's underneath — axis is picked automatically based on the content shape (landscape flips top-to-bottom, portrait flips left-to-right).
+
+Wrap anything in `Reveal` to keep it hidden until you click it. The cover flips away like a card and the content stays visible from then on. Use it for an answer, a punchline or a number you want the room to guess first.
+
+`Reveal` is a click target on the slide. It is not a step in the deck: the arrow keys still move to the next slide whether or not it has been opened. If you want bullets that appear one per key press, this is not that.
 
 ## Installation
+
 <InstallCommand packageName="reveal" />
 
 ## Demo
-<ComponentDemo description="Click on the card below to reveal its content" className="p-8">
-  <div className="flex items-center justify-center w-full min-h-[300px] bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-slate-900 rounded-lg p-8">
-    <Reveal>
-      <Card className="w-80 border-orange-200 dark:border-orange-900 shadow-xl">
-        <CardHeader>
-          <CardTitle>Secret Content</CardTitle>
-          <CardDescription>This content was hidden until you clicked!</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p>🎉 You revealed it! Click to reveal uses a 3D card flip to uncover content.</p>
-        </CardContent>
-      </Card>
-    </Reveal>
-  </div>
+
+<ComponentDemo description="Click a cover, or Tab to it and press Enter" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide>
+    <div className="grid h-full content-center gap-4 p-8 @2xl/slide:grid-cols-2">
+      <Reveal>
+        <Card>
+          <CardHeader>
+            <CardTitle>Default cover</CardTitle>
+            <CardDescription>The label reads "Click to reveal".</CardDescription>
+          </CardHeader>
+        </Card>
+      </Reveal>
+      <Reveal label="How long did the migration take?">
+        <Card>
+          <CardHeader>
+            <CardTitle>Nine minutes</CardTitle>
+            <CardDescription>The cover text is the `label` prop.</CardDescription>
+          </CardHeader>
+        </Card>
+      </Reveal>
+    </div>
+  </Slide>
+</Deck>
 </ComponentDemo>
 
 ## Usage
+
 ```tsx
+import { Reveal } from "@/components/ui/slide-cn/reveal"
+
 <Reveal>
-  This content will be hidden until clicked
+  <p>This is hidden until clicked.</p>
 </Reveal>
 ```
 
+Set the cover text with `label`, which also makes it work in other languages:
+
+```tsx
+<Reveal label="What did it cost?">
+  <p className="text-6xl font-bold">$0</p>
+</Reveal>
+```
+
+## Composition
+
+`Reveal` takes the size of its content, so the cover is exactly as large as what it hides. Lay several out with a grid or flex parent:
+
+```tsx
+<HeaderWithContent>
+  <HeaderWithContentHeader>Three guesses</HeaderWithContentHeader>
+  <HeaderWithContentContent className="grid content-center gap-4 @3xl/slide:grid-cols-3">
+    <Reveal label="Fastest">
+      <Card>
+        <CardHeader>
+          <CardTitle>Rust</CardTitle>
+        </CardHeader>
+      </Card>
+    </Reveal>
+    <Reveal label="Smallest">
+      <Card>
+        <CardHeader>
+          <CardTitle>Zig</CardTitle>
+        </CardHeader>
+      </Card>
+    </Reveal>
+    <Reveal label="Most loved">
+      <Card>
+        <CardHeader>
+          <CardTitle>TypeScript</CardTitle>
+        </CardHeader>
+      </Card>
+    </Reveal>
+  </HeaderWithContentContent>
+</HeaderWithContent>
+```
+
+### Accessibility
+
+- The cover is a real button. Tab reaches it, and Enter or Space opens it. Space on the cover does not advance the deck.
+- While hidden, the content is `inert`: it cannot be focused and screen readers skip it.
+- With reduced motion turned on, the cover fades instead of flipping.
+- The content is still in the page source. Do not use `Reveal` to hide anything secret.
+
 ## Reference
+
 <TypeTable
   type={{
     children: {
       type: "ReactNode",
-      description: "The content to be revealed on click.",
+      description: "The content to hide.",
+    },
+    label: {
+      type: "ReactNode",
+      description: "Text on the cover.",
+      default: '"Click to reveal"'
+    },
+    defaultRevealed: {
+      type: "boolean",
+      description: "Start with the content showing.",
+      default: "false"
+    },
+    onReveal: {
+      type: "() => void",
+      description: "Called once, when the content is revealed.",
     },
     className: {
       type: "string",
-      description: "Optional class name applied to the outermost container.",
+      description: "Classes for the outermost element.",
+    },
+    "...props": {
+      type: 'React.ComponentProps<"div">',
+      description: "Any other div prop is passed to the root. data-state is \"hidden\" or \"revealed\".",
     }
   }}
 />

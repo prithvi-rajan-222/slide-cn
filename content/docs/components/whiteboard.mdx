@@ -1,0 +1,144 @@
+---
+title: Whiteboard
+description: An Excalidraw drawing on a slide. Show a saved sketch, or draw live during the talk.
+---
+
+## Overview
+Use a Whiteboard when a hand-drawn sketch says it better than a tidy diagram, or when you want to draw while you talk. It is built on [Excalidraw](https://excalidraw.com) and has two modes:
+
+- **Static** (the default) shows a scene you saved from Excalidraw. It is drawn as an SVG, so it stays sharp at any size, has no background of its own and follows the light or dark theme. No editor is mounted and no keys are captured.
+- **Live** mounts the real Excalidraw editor on the slide, optionally starting from a saved scene.
+
+Be aware of the weight. Excalidraw is about 1 MB of JavaScript after gzip (2.8 MB before), and static mode needs the same download as live mode because the SVG is produced by Excalidraw itself. It is loaded on demand the first time a Whiteboard is shown, so slides that do not use one are not affected. If you only need a fixed picture and care about load time, export an SVG from Excalidraw and use [SlideImage](/docs/components/slide-image).
+
+For boxes and arrows that match your theme and build up step by step, use a [Diagram](/docs/components/diagram).
+
+## Installation
+<InstallCommand packageName="whiteboard" />
+
+This adds `@excalidraw/excalidraw`. Whiteboard is not part of `slide-cn-default`.
+
+There is nothing else to set up in Next.js: the component imports Excalidraw and its stylesheet itself, in the browser, when it is first shown. Any bundler that can import a CSS file from JavaScript (Vite included) should behave the same way.
+
+### Fonts when you are offline
+
+Excalidraw downloads its hand-drawn fonts from a CDN (`esm.sh`) the first time they are needed. On conference wifi that is a risk. To serve them yourself, copy `node_modules/@excalidraw/excalidraw/dist/prod/fonts` to `public/excalidraw/fonts` and set the path before the deck renders:
+
+```tsx
+"use client"
+
+if (typeof window !== "undefined") {
+  ;(window as Window & { EXCALIDRAW_ASSET_PATH?: string }).EXCALIDRAW_ASSET_PATH = "/excalidraw/"
+}
+```
+
+## Demo
+<ComponentDemo description="Slide one is a saved sketch. Slide two is the live editor: draw on it, change slide, and come back." className="p-8 h-[40rem] rounded-lg">
+<Deck keyboard="focus" className="h-[40rem]">
+  <Slide>
+    <div className="flex h-full items-center justify-center p-8">
+      <WhiteboardDemo className="h-full" />
+    </div>
+  </Slide>
+  <Slide>
+    <div className="h-full p-4">
+      <WhiteboardDemo live name="docs-demo" className="aspect-auto h-full" />
+    </div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+### Show a saved sketch
+
+Draw on [excalidraw.com](https://excalidraw.com), choose "Save to..." and save to disk. The `.excalidraw` file is JSON. Rename it to `.json` (or keep the name and configure your bundler to load it as JSON), put it next to your deck and import it.
+
+```tsx
+import { Whiteboard } from "@/components/ui/slide-cn/whiteboard"
+
+import scene from "./request-flow.excalidraw.json"
+
+<Whiteboard scene={scene} aria-label="Request flow: browser, API, then the cache and the database" />
+```
+
+The drawing's own background colour is ignored, so it sits on whatever the slide has behind it. In dark mode Excalidraw's dark palette is used.
+
+### Draw during the talk
+
+```tsx
+<Slide>
+  <div className="flex h-full flex-col gap-6 p-12">
+    <h2 className="text-5xl font-bold tracking-tight">Let's sketch it</h2>
+    <Whiteboard live name="sketch" className="aspect-auto flex-1" aria-label="Whiteboard" />
+  </div>
+</Slide>
+```
+
+`name` matters. A deck shows one slide at a time, so the editor is removed when you leave the slide. With a `name`, what you drew is kept in memory and put back when you return. It lasts until the page is reloaded. Use a different name for each live whiteboard.
+
+To annotate an existing sketch, pass both: `<Whiteboard live name="annotate" scene={scene} />`.
+
+### Keep the drawing
+
+`onSceneChange` is called with the scene on every change. Save it wherever you like, and pass it back as `scene` next time.
+
+```tsx
+<Whiteboard
+  live
+  name="sketch"
+  onSceneChange={(scene) => {
+    localStorage.setItem("sketch", JSON.stringify(scene))
+  }}
+/>
+```
+
+## Composition
+
+**Sizing.** A static whiteboard is as wide as its parent and takes the shape of the drawing. A live one is 16:9 by default. Neither grows taller than its parent. To fill a region, give it a height: `className="h-full"` for static, `className="aspect-auto h-full"` or `"aspect-auto flex-1"` for live.
+
+**A full-slide board.** Drop the frame and the footer:
+
+```tsx
+<Slide footer={null}>
+  <Whiteboard live name="board" className="aspect-auto h-full rounded-none border-0" aria-label="Whiteboard" />
+</Slide>
+```
+
+**Keyboard.** A static whiteboard takes no keys. In live mode, once you click into the editor, the arrow keys and Space belong to Excalidraw (they nudge shapes and pan), so they do not change slide. Use the deck's on-screen arrows to move on, or click outside the whiteboard first.
+
+**Touch.** Swiping over a live whiteboard draws or pans. It does not change slide. On a phone or tablet, keep the slide footer or some space around the board so there is somewhere to swipe or tap to move on.
+
+**Small spaces.** The live editor needs room for its toolbars. Below 730 pixels wide or 500 pixels tall Excalidraw switches to its compact mobile layout, which works but leaves little canvas. Static mode has no such limit.
+
+## Reference
+
+### Whiteboard
+
+Also accepts every `div` prop. Give it an `aria-label` that says what the drawing shows.
+
+<TypeTable
+  type={{
+    scene: {
+      type: "WhiteboardScene",
+      description: "The parsed JSON of an .excalidraw file: { elements, appState?, files? }. In live mode it is the starting point.",
+    },
+    live: {
+      type: "boolean",
+      description: "Mount the Excalidraw editor. Without it the scene is a static SVG.",
+      default: "false",
+    },
+    name: {
+      type: "string",
+      description: "Live mode. Keeps the drawing in memory under this name, so it survives slide changes until the page reloads.",
+    },
+    theme: {
+      type: '"light" | "dark"',
+      description: "Defaults to the page theme, read from the dark class on the html element.",
+    },
+    onSceneChange: {
+      type: "(scene: WhiteboardScene) => void",
+      description: "Live mode. Called whenever the drawing changes.",
+    },
+  }}
+/>

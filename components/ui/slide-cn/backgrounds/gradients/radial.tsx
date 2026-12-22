@@ -1,39 +1,38 @@
-import { cn } from "@/lib/utils";
+import * as React from "react"
 
-type RadialGradientProps = React.ComponentProps<"div">;
+import { cn } from "@/lib/utils"
+
+// Themes define --background-2 and --background-3. Without a theme, fall back to
+// tints of the base tokens so the background is never blank.
+const BG_2 = "var(--background-2, color-mix(in oklab, var(--primary) 14%, var(--background)))"
+const BG_3 = "var(--background-3, var(--muted))"
 
 /**
  * RadialGradient
  *
- * A full-bleed background that renders a radial gradient emanating from the
- * center using the slide-cn theme palette tokens: background, background-2,
- * and background-3.
+ * Slide background: an elliptical gradient from the centre through the theme's three
+ * background tokens. Children are layered on top.
  *
- * Usage:
  * ```tsx
- * <Slide background={<RadialGradient />}>
- *   {slide content}
- * </Slide>
+ * <Slide background={<RadialGradient />}>...</Slide>
  * ```
  */
-export function RadialGradient({
-  className,
-  style,
-  ...props
-}: RadialGradientProps) {
-  return (
-    <div
-      className={cn("absolute inset-0", className)}
-      style={{
-        background: `radial-gradient(
-					ellipse at center,
-					var(--background-3),
-					var(--background),
-					var(--background-2)
-				)`,
-        ...style,
-      }}
-      {...props}
-    />
-  );
+function RadialGradient({ className, style, ...props }: React.ComponentProps<"div">) {
+	return (
+		<div
+			data-slot="radial-gradient"
+			aria-hidden
+			className={cn(
+				"relative isolate grid size-full overflow-hidden *:col-start-1 *:row-start-1",
+				className
+			)}
+			style={{
+				background: `radial-gradient(ellipse at center, ${BG_3}, var(--background), ${BG_2})`,
+				...style,
+			}}
+			{...props}
+		/>
+	)
 }
+
+export { RadialGradient }

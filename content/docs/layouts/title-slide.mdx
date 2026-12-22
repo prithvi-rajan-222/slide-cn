@@ -1,45 +1,95 @@
 ---
 title: Title Slide
+description: A centred layout for opening, section and closing slides.
 ---
 
 ## Overview
-This layout gives you an easy way to create a title slide for your presentation. It comes with a Heading, Sub-Heading and a Meta component.
+
+`TitleSlide` centres a heading, a sub-heading and a line of meta text on the slide. Use it for the first slide, for section breaks and for the closing slide.
+
+For a slide with a title at the top and content below, use [Header with Content](./header-with-content).
 
 ## Installation
+
 <InstallCommand packageName="title-slide" />
 
 ## Demo
-<ComponentDemo description="A centered layout perfect for title slides">
-  <TitleSlide className="h-96 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-950 dark:to-indigo-950 rounded-lg">
-    <TitleSlide.Heading>Welcome to Slide-CN</TitleSlide.Heading>
-    <TitleSlide.SubHeading>Create beautiful presentations using code</TitleSlide.SubHeading>
-    <TitleSlide.Meta>Internal architecture review - Jan 2026</TitleSlide.Meta>
-  </TitleSlide>
+
+<ComponentDemo description="A title slide" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide background={<MeshGradient />}>
+    <TitleSlide>
+      <TitleSlideHeading>Welcome to Slide-CN</TitleSlideHeading>
+      <TitleSlideSubHeading>Create beautiful presentations using code</TitleSlideSubHeading>
+      <TitleSlideMeta>Internal architecture review, January 2026</TitleSlideMeta>
+    </TitleSlide>
+  </Slide>
+</Deck>
 </ComponentDemo>
 
 ## Usage
-Use this component as follows:
+
+```tsx
+import {
+  TitleSlide,
+  TitleSlideHeading,
+  TitleSlideMeta,
+  TitleSlideSubHeading,
+} from "@/components/ui/slide-cn/title-slide"
+
+<Slide>
+  <TitleSlide>
+    <TitleSlideHeading>Welcome to Slide-CN</TitleSlideHeading>
+    <TitleSlideSubHeading>Create beautiful presentations using code</TitleSlideSubHeading>
+    <TitleSlideMeta>Internal architecture review, January 2026</TitleSlideMeta>
+  </TitleSlide>
+</Slide>
+```
+
+Every part is optional. A section break can be a heading on its own:
+
 ```tsx
 <TitleSlide>
-	<TitleSlide.Heading>
-		<AuroraText>Welcome to Slide-CN</AuroraText>
-	</TitleSlide.Heading>
-	<TitleSlide.SubHeading>
-		<TypingAnimation>Create beautiful presentations using code</TypingAnimation>
-	</TitleSlide.SubHeading>
-	<TitleSlide.Meta>
-		Internal architecture review - Jan 2026
-	</TitleSlide.Meta>
+  <TitleSlideHeading>Part two</TitleSlideHeading>
 </TitleSlide>
 ```
 
+## Composition
+
+The parts are plain elements (`h1`, `p`, `p`) that take `className`, so you can restyle them or put other components inside them:
+
+```tsx
+<TitleSlide className="items-start text-left">
+  <TitleSlideHeading className="bg-gradient-to-r from-primary to-chart-2 bg-clip-text text-transparent">
+    Left aligned, gradient text
+  </TitleSlideHeading>
+  <TitleSlideSubHeading>Any element can go between the parts</TitleSlideSubHeading>
+</TitleSlide>
+```
+
+Heading and sub-heading sizes step up with the width of the slide, so the same slide works full screen, on a phone and in an embedded deck.
+
+`TitleSlide.Heading`, `TitleSlide.SubHeading` and `TitleSlide.Meta` still work as aliases for decks written against the older API.
+
 ## Reference
+
 <TypeTable
   type={{
-    children: {
-      type: "ReactNode",
-      description: "The content of the slide",
+    TitleSlide: {
+      type: 'React.ComponentProps<"div">',
+      description: "The layout root. Fills the slide and centres its children.",
+    },
+    TitleSlideHeading: {
+      type: 'React.ComponentProps<"h1">',
+      description: "The main title.",
+    },
+    TitleSlideSubHeading: {
+      type: 'React.ComponentProps<"p">',
+      description: "A line under the title.",
+    },
+    TitleSlideMeta: {
+      type: 'React.ComponentProps<"p">',
+      description: "Small text: speaker, date, event.",
     }
   }}
 />
-

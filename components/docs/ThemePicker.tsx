@@ -66,7 +66,7 @@ export function ThemePicker() {
       <InstallCommand packageName={selectedTheme.name} />
 
       <div className="relative h-72 overflow-hidden rounded-lg" style={cssVars}>
-        <RadialGradient />
+        <RadialGradient className="absolute inset-0" />
         <div className="relative flex h-full flex-col items-center justify-center gap-2 text-center">
           <p
             className="text-2xl font-bold tracking-tight"

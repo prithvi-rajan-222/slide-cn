@@ -1,66 +1,62 @@
-import { cn } from "@/lib/utils";
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
 
 /**
  * HeaderWithContent
  *
- * A simple layout for a slide. Very lightly styled. Can be overwritten using the className prop
+ * The everyday slide layout: a heading at the top and a body that fills the rest.
  *
- * Usage
  * ```tsx
- * <Deck>
- * 	<Slide background={<BackgroundComponent/>}>
- * 		<HeaderWithContent>
- * 			<HeaderWithContent.Header>
- * 				Welcome to slide-cn
- * 			</HeaderWithContent.Header>
- * 			<HeaderWithContent.Content>
- * 				Content of the slide
- * 			</HeaderWithContent.Content>
- * 		</HeaderWithContent>
- * 	</Slide>
- * </Deck>
+ * <Slide>
+ * 	<HeaderWithContent>
+ * 		<HeaderWithContentHeader>Welcome to Slide-CN</HeaderWithContentHeader>
+ * 		<HeaderWithContentContent>Content of the slide</HeaderWithContentContent>
+ * 	</HeaderWithContent>
+ * </Slide>
  * ```
  */
-
-export function HeaderWithContent({ children, className, ...props }: React.ComponentProps<"div">) {
+function HeaderWithContent({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
+			data-slot="header-with-content"
 			className={cn(
-				"flex flex-col w-full h-full p-4 md:p-8 gap-4",
+				"flex h-full w-full min-w-0 flex-col gap-4 p-4 @3xl/slide:p-8",
 				className
 			)}
 			{...props}
-		>
-			{children}
-		</div>
+		/>
 	)
 }
 
-HeaderWithContent.Header = function Header({ children, className, ...props }: React.ComponentProps<"h1">) {
+function HeaderWithContentHeader({ className, ...props }: React.ComponentProps<"h1">) {
 	return (
 		<h1
+			data-slot="header-with-content-header"
 			className={cn(
-				"font-bold text-foreground text-2xl md:text-4xl lg:text-6xl tracking-tight antialiased",
+				"text-2xl font-bold tracking-tight text-foreground antialiased @3xl/slide:text-4xl @5xl/slide:text-6xl",
 				className
 			)}
 			{...props}
-		>
-			{children}
-		</h1>
+		/>
 	)
 }
 
-HeaderWithContent.Content = function Content({ children, className, ...props }: React.ComponentProps<"div">) {
+function HeaderWithContentContent({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
+			data-slot="header-with-content-content"
 			className={cn(
-				"text-muted-foreground text-sm md:text-xl lg:text-2xl flex-1",
+				"flex-1 text-sm text-muted-foreground @3xl/slide:text-xl @5xl/slide:text-2xl",
 				className
 			)}
 			{...props}
-		>
-			{children}
-		</div>
+		/>
 	)
 }
 
+// Dot-notation aliases, kept so existing decks keep compiling. Prefer the flat exports.
+HeaderWithContent.Header = HeaderWithContentHeader
+HeaderWithContent.Content = HeaderWithContentContent
+
+export { HeaderWithContent, HeaderWithContentHeader, HeaderWithContentContent }

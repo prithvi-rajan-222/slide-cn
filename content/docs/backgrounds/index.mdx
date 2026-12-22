@@ -3,6 +3,53 @@ title: Backgrounds
 description: Ready-made background components for your slides
 ---
 
-Backgrounds are components you pass to the `background` prop on `<Slide>`. They render behind your slide content and adapt to your active theme.
+A background is a component you pass to the `background` prop of `<Slide>`. It is drawn behind the slide content and does not scroll with it.
 
-- [Gradient Backgrounds](./backgrounds/gradients) — `LinearGradient` and `RadialGradient`
+```tsx
+<Slide background={<MeshGradient />}>
+  {/* slide content */}
+</Slide>
+```
+
+The built-in backgrounds take their colours from your [theme](/docs/themes), so they change with it and with light and dark mode.
+
+| Background | Page | Notes |
+| --- | --- | --- |
+| `LinearGradient` | [Gradients](./backgrounds/gradients) | Diagonal gradient through the three background colours |
+| `RadialGradient` | [Gradients](./backgrounds/gradients) | The same colours from the centre outward |
+| `MeshGradient` | [Mesh, Aurora and Patterns](./backgrounds/patterns) | Soft pools of colour with a primary glow |
+| `Aurora` | [Mesh, Aurora and Patterns](./backgrounds/patterns) | Slow animated blurs. Still under reduced motion |
+| `GridPattern` | [Mesh, Aurora and Patterns](./backgrounds/patterns) | Thin grid lines, transparent in between |
+| `DotPattern` | [Mesh, Aurora and Patterns](./backgrounds/patterns) | A field of dots, transparent in between |
+| `Noise` | [Mesh, Aurora and Patterns](./backgrounds/patterns) | Film grain to layer over a gradient |
+
+## Layering
+
+Backgrounds render their children on top of themselves, so you combine them by nesting:
+
+```tsx
+<Slide
+  background={
+    <LinearGradient>
+      <DotPattern />
+      <Noise />
+    </LinearGradient>
+  }
+>
+  {/* slide content */}
+</Slide>
+```
+
+## Your own background
+
+Any React component can be a background. Make its root `size-full`: `Slide` already places and sizes the layer, so the background only has to fill it.
+
+```tsx
+function Stripes() {
+  return (
+    <div className="size-full bg-[repeating-linear-gradient(45deg,var(--muted)_0_12px,transparent_12px_24px)]" />
+  )
+}
+
+<Slide background={<Stripes />}>...</Slide>
+```

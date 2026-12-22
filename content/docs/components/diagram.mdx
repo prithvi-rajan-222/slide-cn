@@ -1,0 +1,338 @@
+---
+title: Diagram
+description: Architecture diagrams written as data. Boxes and arrows that fit the slide, follow the theme and build up step by step.
+---
+
+## Overview
+Use a Diagram to show how parts of a system connect: services, a data pipeline, the path of a request. You list the boxes and the arrows between them. The diagram works out where each box goes, scales to the space it is given and takes its colours from your theme.
+
+It is built on [React Flow](https://reactflow.dev) and is deliberately a small part of it. A Diagram is a picture by default: nothing can be dragged, selected or focused, so it never fights the deck for the mouse or the keyboard.
+
+Two things make it more than a picture on a slide:
+
+- **Build mode** reveals nodes and edges one step at a time.
+- **Spotlight mode** keeps everything on screen and lights up one hop per step, for tracing a request.
+
+Do not use it for a hand-drawn sketch. That is a [Whiteboard](/docs/components/whiteboard). For a draggable editor, custom node types or a minimap, use `<ReactFlow>` directly; this component does not wrap that API.
+
+## Installation
+<InstallCommand packageName="diagram" />
+
+This adds `@xyflow/react`. Diagram is not part of `slide-cn-default`, so decks that do not use it do not pay for it.
+
+React Flow shows a small "React Flow" attribution in the corner of every diagram. Its authors ask that only [React Flow Pro](https://reactflow.dev/pro) subscribers remove it, so the component leaves it on. If you subscribe, set `hideAttribution: true` in `PRO_OPTIONS` in your copy of `diagram.tsx`.
+
+## Demo
+<ComponentDemo description="Use the arrow buttons to move between slides. On slides two and three, click the diagram to step through it." className="p-8 h-96 rounded-lg">
+<Deck keyboard="focus" className="h-96">
+  <Slide>
+    <div className="flex h-full items-center p-8">
+      <DiagramArchitectureDemo />
+    </div>
+  </Slide>
+  <Slide>
+    <div className="flex h-full items-center p-8">
+      <DiagramBuildDemo />
+    </div>
+  </Slide>
+  <Slide>
+    <div className="flex h-full items-center p-8">
+      <DiagramSpotlightDemo />
+    </div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+The smallest diagram is a list of nodes and a list of edges. No positions are needed: a node sits one column to the right of whatever points at it.
+
+```tsx
+import { Diagram } from "@/components/ui/slide-cn/diagram"
+
+<Diagram
+  aria-label="Web app calls the API, which reads from Postgres"
+  nodes={[
+    { id: "web", title: "Web app" },
+    { id: "api", title: "API" },
+    { id: "db", title: "Postgres" },
+  ]}
+  edges={[
+    { from: "web", to: "api" },
+    { from: "api", to: "db" },
+  ]}
+/>
+```
+
+### Icons, descriptions and edge styles
+
+A node takes an `icon` (any element), a `description` and a `variant`. An edge takes a `label` and can be `animated`, `dashed` or `bidirectional`. Nodes that share a column are stacked in the order you list them.
+
+```tsx
+import { Database, Globe, Layers, MonitorSmartphone, Server, Zap } from "lucide-react"
+
+import { Diagram, type DiagramEdge, type DiagramNode } from "@/components/ui/slide-cn/diagram"
+
+const nodes: DiagramNode[] = [
+  { id: "client", title: "Web app", description: "Next.js", icon: <MonitorSmartphone /> },
+  { id: "edge", title: "Edge", description: "CDN and auth", icon: <Globe /> },
+  { id: "api", title: "API", description: "Node, 12 pods", icon: <Server />, variant: "primary" },
+  { id: "cache", title: "Cache", description: "Redis", icon: <Zap /> },
+  { id: "db", title: "Postgres", description: "Primary and replica", icon: <Database /> },
+  { id: "queue", title: "Queue", description: "Background jobs", icon: <Layers /> },
+]
+
+const edges: DiagramEdge[] = [
+  { from: "client", to: "edge", label: "HTTPS" },
+  { from: "edge", to: "api" },
+  { from: "api", to: "cache" },
+  { from: "api", to: "db", label: "SQL" },
+  { from: "api", to: "queue", animated: true },
+]
+
+<Diagram aria-label="System architecture" nodes={nodes} edges={edges} />
+```
+
+For anything bigger than a few boxes, define `nodes` and `edges` outside the component, as above, or with `useMemo`. Inline arrays work, but the layout is then recalculated on every render.
+
+### Placing nodes yourself
+
+Set `column` and `row` when the automatic layout is not what you want. They are grid positions, not pixels, and halves are allowed (`row: 0.5`).
+
+```tsx
+const nodes: DiagramNode[] = [
+  { id: "user", title: "Question", column: 0, row: 0 },
+  { id: "docs", title: "Documents", column: 0, row: 1, variant: "muted" },
+  { id: "retriever", title: "Retriever", column: 1, row: 0 },
+  { id: "store", title: "Vector store", column: 1, row: 1 },
+  { id: "llm", title: "Model", column: 2, row: 0, variant: "primary" },
+]
+
+const edges: DiagramEdge[] = [
+  { from: "user", to: "retriever" },
+  { from: "retriever", to: "llm", label: "top 5", animated: true },
+  { from: "docs", to: "store", dashed: true, label: "nightly" },
+  { from: "retriever", to: "store", bidirectional: true },
+]
+```
+
+### Build it up
+
+Give nodes a `step`. Step 0 is what the slide opens with, and each later step adds the nodes with that number. An edge appears along with the later of its two nodes.
+
+```tsx
+const nodes: DiagramNode[] = [
+  { id: "client", title: "Web app" },
+  { id: "api", title: "API", step: 1 },
+  { id: "db", title: "Postgres", step: 2 },
+  { id: "cache", title: "Cache", step: 3 },
+]
+
+const edges: DiagramEdge[] = [
+  { from: "client", to: "api" },
+  { from: "api", to: "db" },
+  { from: "api", to: "cache" },
+]
+
+<Diagram autoFocus aria-label="The system, one layer at a time" nodes={nodes} edges={edges} />
+```
+
+Clicking the diagram moves to the next step. While the diagram has keyboard focus, the right arrow, Space and Enter move forward and the left arrow moves back. Once the last step is showing, the keys go to the deck again, so one more press moves to the next slide.
+
+`autoFocus` gives the diagram focus when its slide appears, which is what you want with a clicker in a full-screen deck. Leave it off for a deck embedded in a page.
+
+### Trace a request
+
+With `stepMode="spotlight"` everything stays visible. Put a `step` on each edge, and that edge and the two nodes it joins light up while the rest dims.
+
+```tsx
+const edges: DiagramEdge[] = [
+  { from: "client", to: "edge", label: "1. request", step: 1 },
+  { from: "edge", to: "api", label: "2. verified", step: 2 },
+  { from: "api", to: "cache", label: "3. miss", step: 3 },
+  { from: "api", to: "db", label: "4. query", step: 4 },
+]
+
+<Diagram autoFocus stepMode="spotlight" aria-label="A request, hop by hop" nodes={nodes} edges={edges} />
+```
+
+### Drive the step yourself
+
+Pass `step` and `onStepChange` to control it from other content on the slide, such as a caption that changes with each hop.
+
+```tsx
+const [step, setStep] = React.useState(0)
+
+<Button onClick={() => setStep((s) => Math.min(4, s + 1))}>Next hop</Button>
+<Diagram
+  stepMode="spotlight"
+  step={step}
+  onStepChange={setStep}
+  aria-label="A request, hop by hop"
+  nodes={nodes}
+  edges={edges}
+/>
+```
+
+## Composition
+
+**Sizing.** A Diagram is as wide as its parent and takes its height from the shape of the graph. It never grows taller than its parent. To make it fill a region instead, give it a height: `className="h-full"` or `className="flex-1"`. Either way the graph is scaled to fit and refits when the slide is resized.
+
+```tsx
+<Slide>
+  <div className="flex h-full flex-col gap-8 p-12">
+    <h2 className="text-5xl font-bold tracking-tight">Architecture</h2>
+    <div className="flex min-h-0 flex-1 items-center">
+      <Diagram aria-label="System architecture" nodes={nodes} edges={edges} />
+    </div>
+  </div>
+</Slide>
+```
+
+**Narrow spaces.** When the space is too narrow to read the graph left to right (a phone, a slim column), the flow turns top to bottom on its own. Set `orientation` to fix it one way.
+
+**Keep it small.** Text scales with the diagram. Four columns across a full slide is comfortable; the same graph in half a [HorizontalSplit](/docs/layouts/horizontal-split) is hard to read from the back of a room. Use three columns or fewer in a split.
+
+**On a card or a coloured background.** Edge labels sit on a patch of the page background so the line does not run through the text. On any other surface, say which colour to use:
+
+```tsx
+<Card className="[--diagram-surface:var(--card)]">
+  <CardContent>
+    <Diagram aria-label="System architecture" nodes={nodes} edges={edges} />
+  </CardContent>
+</Card>
+```
+
+**Pan and zoom.** `interactive` lets the audience drag the canvas and scroll to zoom. Use it for a diagram that is too big for one slide. The deck's touch swipe is turned off over an interactive diagram.
+
+## Reference
+
+### Diagram
+
+Also accepts every `div` prop. Give it an `aria-label` that says what the diagram shows.
+
+<TypeTable
+  type={{
+    nodes: {
+      type: "DiagramNode[]",
+      description: "The boxes.",
+      required: true,
+    },
+    edges: {
+      type: "DiagramEdge[]",
+      description: "The arrows between them.",
+      default: "[]",
+    },
+    orientation: {
+      type: '"horizontal" | "vertical"',
+      description: "Direction of flow. When omitted it runs left to right and turns top to bottom in narrow spaces.",
+    },
+    stepMode: {
+      type: '"build" | "spotlight"',
+      description: '"build" reveals nodes and edges at their step. "spotlight" shows everything and highlights the current step.',
+      default: '"build"',
+    },
+    step: {
+      type: "number",
+      description: "The current step, when you control it. Omit it and the diagram keeps its own.",
+    },
+    defaultStep: {
+      type: "number",
+      description: "The step to open on when uncontrolled.",
+      default: "0",
+    },
+    onStepChange: {
+      type: "(step: number) => void",
+      description: "Called when a click or a key asks for another step.",
+    },
+    autoFocus: {
+      type: "boolean",
+      description: "Take keyboard focus when the slide appears, so the arrow keys step through the diagram before the deck moves on.",
+      default: "false",
+    },
+    interactive: {
+      type: "boolean",
+      description: "Allow panning and zooming. Clicking no longer advances the step.",
+      default: "false",
+    },
+  }}
+/>
+
+### DiagramNode
+
+<TypeTable
+  type={{
+    id: {
+      type: "string",
+      description: "Unique name, used by edges.",
+      required: true,
+    },
+    title: {
+      type: "ReactNode",
+      description: "The main line.",
+      required: true,
+    },
+    description: {
+      type: "ReactNode",
+      description: "A smaller second line.",
+    },
+    icon: {
+      type: "ReactNode",
+      description: "Any element, usually an icon. The node sizes and tints it.",
+    },
+    variant: {
+      type: '"default" | "primary" | "muted"',
+      description: "\"primary\" for the box the slide is about, \"muted\" for supporting or external parts.",
+      default: '"default"',
+    },
+    column: {
+      type: "number",
+      description: "Grid position along the flow. Worked out from the edges when omitted.",
+    },
+    row: {
+      type: "number",
+      description: "Grid position across the flow. Defaults to the order of the nodes in that column.",
+    },
+    step: {
+      type: "number",
+      description: "When the node appears (build) or is highlighted (spotlight).",
+    },
+  }}
+/>
+
+### DiagramEdge
+
+<TypeTable
+  type={{
+    from: {
+      type: "string",
+      description: "Id of the node the arrow leaves.",
+      required: true,
+    },
+    to: {
+      type: "string",
+      description: "Id of the node the arrow points at.",
+      required: true,
+    },
+    label: {
+      type: "string",
+      description: "Short text on the line.",
+    },
+    animated: {
+      type: "boolean",
+      description: "Moving dashes, for data that flows. Still dashes under reduced motion.",
+    },
+    dashed: {
+      type: "boolean",
+      description: "A dashed line, for optional or asynchronous links.",
+    },
+    bidirectional: {
+      type: "boolean",
+      description: "Arrowheads at both ends.",
+    },
+    step: {
+      type: "number",
+      description: "When the edge appears (build) or is highlighted (spotlight). In build mode it defaults to the later of its two nodes.",
+    },
+  }}
+/>

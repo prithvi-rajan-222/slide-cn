@@ -1,108 +1,117 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { cn } from "@/lib/utils";
-import { useDeck } from "@/components/ui/slide-cn/deck";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import * as React from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
-function FooterKeyCap({ children }: { children: React.ReactNode }) {
-	return (
-		<span className="inline-flex items-center justify-center w-5 h-5 rounded bg-foreground/10 border border-foreground/15 text-[10px] font-mono leading-none">
-			{children}
-		</span>
-	);
-}
+import { cn } from "@/lib/utils"
+import { useDeck } from "@/components/ui/slide-cn/deck"
 
 /**
  * SlideFooter
  *
- * Optional footer component for slides that provides contextual metadata
- * and navigation affordances without affecting slide layout.
+ * The strip at the bottom of a slide: progress on the left, optional branding in
+ * the middle, a navigation hint on the right. `Slide` renders it by default.
  *
- * Responsibilities:
- * - Display slide progress (current / total)
- * - Show navigation hints appropriate to device (keyboard vs swipe)
- * - Optionally render lightweight branding attribution
- *
- * Interaction model:
- * - Purely informational (no navigation control)
- * - Adapts copy and hints for mobile vs desktop
- *
- * Usage:
  * ```tsx
- * <Slide footer={<SlideFooter />} />
- *
- * <Slide
- *   footer={<SlideFooter showAdd showHint={false} />}
- * />
+ * <Slide footer={<SlideFooter showBranding showHint={false} />}>...</Slide>
+ * <Slide footer={null}>...</Slide>
  * ```
  *
- * Notes:
- * - Footer is part of content flow (non-sticky)
- * - Does not control slide navigation or state
- * - Intended to remain visually subtle and non-distracting
+ * Informational only. It does not navigate.
  */
 
-type SlideFooterProps = {
-	className?: string;
-	showProgress?: boolean;
-	showHint?: boolean;
-	showAdd?: boolean;
-};
+type SlideFooterProps = Omit<React.ComponentProps<"footer">, "children"> & {
+	showProgress?: boolean
+	showHint?: boolean
+	/** Show the "Built with Slide-CN" credit. */
+	showBranding?: boolean
+	/** @deprecated Misspelt. Use `showBranding`. */
+	showAdd?: boolean
+	/** Word before the slide number. Pass an empty string for just "3 / 12". */
+	progressLabel?: string
+	/** Word shown next to the swipe arrows on touch screens. */
+	swipeLabel?: string
+}
 
-export function SlideFooter({
+function FooterKeyCap({ children }: { children: React.ReactNode }) {
+	return (
+		<span className="inline-flex size-5 items-center justify-center rounded border border-foreground/15 bg-foreground/10 font-mono text-[10px] leading-none">
+			{children}
+		</span>
+	)
+}
+
+function SlideFooter({
 	className,
 	showProgress = true,
 	showHint = true,
+	showBranding,
 	showAdd = false,
+	progressLabel = "Slide",
+	swipeLabel = "Swipe",
+	...props
 }: SlideFooterProps) {
-	const deck = useDeck();
+	const deck = useDeck()
+	const branding = showBranding ?? showAdd
 
-	// Using grid layout for precise alignment: Left (Progress), Center (Branding), Right (Hint)
 	return (
 		<footer
+			data-slot="slide-footer"
 			className={cn(
-				"grid grid-cols-3 items-center gap-4 px-6 py-4 w-full",
+				"grid w-full grid-cols-3 items-center gap-4 px-6 py-4",
 				"bg-background/20 backdrop-blur-lg",
-				"text-sm font-medium text-muted-foreground transition-colors",
+				"text-sm font-medium text-muted-foreground",
 				className
 			)}
+			{...props}
 		>
-			{/* Left: Progress */}
-			<div className="flex justify-start">
+			<div data-slot="slide-footer-progress" className="flex justify-start">
 				{showProgress && (
-					<span className="tabular-nums opacity-75 hover:opacity-100 transition-opacity">
-						Slide {deck.index + 1} <span className="text-muted-foreground/40 mx-1">/</span> {deck.total}
+					<span className="tabular-nums opacity-75">
+						{progressLabel && <>{progressLabel} </>}
+						{deck.index + 1}
+						<span aria-hidden className="mx-1 text-muted-foreground/40"> / </span>
+						<span className="sr-only"> of </span>
+						{deck.total}
 					</span>
 				)}
 			</div>
 
-			{/* Center: Branding (Optional) */}
-			<div className="flex justify-center">
-				{showAdd && (
-					<span className="opacity-50 hover:opacity-100 transition-opacity flex items-center gap-1.5 text-xs">
-						Built with <a href={"https://slide-cn.com"} target="_blank" className="font-semibold hover:underline">Slide-CN</a>
+			<div data-slot="slide-footer-branding" className="flex justify-center">
+				{branding && (
+					<span className="flex items-center gap-1.5 text-xs whitespace-nowrap opacity-50 transition-opacity hover:opacity-100">
+						Built with
+						<a
+							href="https://slide-cn.com"
+							target="_blank"
+							rel="noreferrer"
+							className="font-semibold hover:underline"
+						>
+							Slide-CN
+						</a>
 					</span>
 				)}
 			</div>
 
-			{/* Right: Hint */}
-			<div className="flex justify-end">
+			{/* The hint is about the input device, so it follows the screen, not the slide */}
+			<div data-slot="slide-footer-hint" aria-hidden className="flex justify-end">
 				{showHint && (
-					<span className="hidden sm:flex items-center gap-2 opacity-70 hover:opacity-100 transition-opacity">
-						<FooterKeyCap>&#8592;</FooterKeyCap>
-						<FooterKeyCap>&#8594;</FooterKeyCap>
-					</span>
-				)}
-				{/* Mobile simplified hint */}
-				{showHint && (
-					<span className="sm:hidden flex items-center gap-1.5 opacity-70 hover:opacity-100 transition-opacity text-xs">
-						<span>Swipe</span>
-						<ChevronLeft className="w-3 h-3" />
-						<ChevronRight className="w-3 h-3" />
-					</span>
+					<>
+						<span className="hidden items-center gap-2 opacity-70 sm:flex">
+							<FooterKeyCap>&#8592;</FooterKeyCap>
+							<FooterKeyCap>&#8594;</FooterKeyCap>
+						</span>
+						<span className="flex items-center gap-1.5 text-xs opacity-70 sm:hidden">
+							<span>{swipeLabel}</span>
+							<ChevronLeft className="size-3" />
+							<ChevronRight className="size-3" />
+						</span>
+					</>
 				)}
 			</div>
 		</footer>
-	);
+	)
 }
+
+export { SlideFooter }
+export type { SlideFooterProps }

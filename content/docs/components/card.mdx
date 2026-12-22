@@ -1,21 +1,61 @@
 ---
 title: Card
-description: A Card component with a header, content, and a footer.
+description: The shadcn/ui Card, used on a slide.
 ---
 
 ## Overview
-This is the [Card](https://ui.shadcn.com/docs/components/radix/card) from Shadcn.
+
+This is the [Card](https://ui.shadcn.com/docs/components/card) from shadcn/ui, unchanged. Slide-CN does not wrap it. It is listed here because cards are the most common way to group a title and a few lines on a slide.
 
 ## Installation
+
 <InstallCommand packageName="card" repackaged />
 
+## Demo
+
+<ComponentDemo description="Three cards in a grid that follows the slide width" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide>
+    <div className="grid h-full content-center gap-4 p-6 @2xl/slide:grid-cols-3">
+      <Card>
+        <CardHeader>
+          <CardTitle>Build</CardTitle>
+          <CardDescription>Six weeks, full control</CardDescription>
+        </CardHeader>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Buy</CardTitle>
+          <CardDescription>Live next week</CardDescription>
+        </CardHeader>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Wait</CardTitle>
+          <CardDescription>Revisit in Q3</CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
 ## Usage
+
 ```tsx
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+
 <Card>
   <CardHeader>
     <CardTitle>Card Title</CardTitle>
     <CardDescription>Card Description</CardDescription>
-    <CardAction>Card Action</CardAction>
   </CardHeader>
   <CardContent>
     <p>Card Content</p>
@@ -25,3 +65,31 @@ This is the [Card](https://ui.shadcn.com/docs/components/radix/card) from Shadcn
   </CardFooter>
 </Card>
 ```
+
+## On a slide
+
+Lay cards out with a grid on the parent. Use the `@…/slide:` variants so the columns follow the slide, not the window:
+
+```tsx
+<HeaderWithContent>
+  <HeaderWithContentHeader>Three options</HeaderWithContentHeader>
+  <HeaderWithContentContent className="grid content-center gap-4 @3xl/slide:grid-cols-3">
+    <Card>
+      <CardHeader>
+        <CardTitle>Build</CardTitle>
+        <CardDescription>Six weeks, full control</CardDescription>
+      </CardHeader>
+    </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>Buy</CardTitle>
+        <CardDescription>Live next week</CardDescription>
+      </CardHeader>
+    </Card>
+  </HeaderWithContentContent>
+</HeaderWithContent>
+```
+
+shadcn sizes card text for an app, which is small for a room. Raise it on a full slide with a class such as `className="@5xl/slide:text-xl"` on `CardTitle`.
+
+For the full API, see the [shadcn/ui Card docs](https://ui.shadcn.com/docs/components/card).

@@ -1,6 +1,61 @@
 ---
 title: Components
-description: Simple Components that you can use in your slides
+description: The building blocks of a deck and the content you put on slides.
 ---
 
-This section contains a bunch of components you can use in your slides.
+Slide-CN components fall into two groups: the two that make a deck work, and the ones you place on a slide. For arranging a slide, see [Layouts](/docs/layouts). For what goes behind it, see [Backgrounds](/docs/backgrounds).
+
+## Structure
+
+Every presentation uses these.
+
+| Component | What it does |
+| --- | --- |
+| [Deck](./components/deck) | The root. Holds the slides, tracks the current one and handles the keyboard, swipe and transitions. |
+| [Slide](./components/slide) | One slide. Takes an optional `background` and `footer`. |
+| [Slide Footer](./components/slide-footer) | The strip at the bottom of each slide with the slide number. Rendered by default. Read this page to change or remove it. |
+
+## Content
+
+Place these inside a slide or a layout.
+
+| Component | Use it for |
+| --- | --- |
+| [Callout](./components/callout) | One message that must stand out: a caveat, a takeaway, a warning. |
+| [CodeBlock](./components/code-block) | A code snippet, with a file name and highlighted lines. |
+| [Timeline](./components/timeline) | Steps in order: a roadmap, a history, a process. |
+| [Slide Image](./components/slide-image) | An image in a fixed-ratio frame with a caption. |
+| [Reveal](./components/reveal) | Content you want to keep hidden until you click it. |
+
+## shadcn/ui components
+
+Slide-CN is built on shadcn/ui, so anything from shadcn works on a slide with no adapter. Two that are used often in decks have a page here:
+
+| Component | Use it for |
+| --- | --- |
+| [Card](./components/card) | Grouping a title and a few lines, usually several in a grid. |
+| [Accordion](./components/accordion) | Fitting more detail on a slide than there is room for, opened one section at a time. |
+
+## How they fit together
+
+Every component fills the width it is given and has no outer margin, so the parent decides where it goes. That is what lets you drop a `Callout` in a split pane or a `Timeline` in a `Card` without adjusting either one.
+
+```tsx
+<Deck>
+  <Slide>
+    <HeaderWithContent>
+      <HeaderWithContentHeader>Rollout</HeaderWithContentHeader>
+      <HeaderWithContentContent className="flex flex-col justify-center gap-8">
+        <Timeline>
+          <TimelineItem label="Mon">5% of traffic</TimelineItem>
+          <TimelineItem label="Wed">50%</TimelineItem>
+          <TimelineItem label="Fri">Everyone</TimelineItem>
+        </Timeline>
+        <Callout variant="success" title="Rollback is one command" />
+      </HeaderWithContentContent>
+    </HeaderWithContent>
+  </Slide>
+</Deck>
+```
+
+Each part of a component is its own named export (`TimelineItem`, `CalloutTitle`). The older dot form (`Timeline.Item`) still works.

@@ -1,10 +1,10 @@
 "use client";
 import { useDeckController } from "@/components/ui/slide-cn/use-deck-controller";
 import { useKeyboardNavigation } from "@/components/ui/slide-cn/use-keyboard-navigation";
-import { NavigationToast } from "@/components/ui/slide-cn/navigation-toast";
+import { NavigationToast, type NavigationToastProps } from "@/components/ui/slide-cn/navigation-toast";
 import React from "react";
 import { AnimatePresence } from "motion/react";
-import { SlideNav } from "@/components/ui/slide-cn/slide-nav";
+import { SlideNav, type SlideNavProps } from "@/components/ui/slide-cn/slide-nav";
 import { cn } from "@/lib/utils";
 
 
@@ -48,25 +48,35 @@ const DeckContext = React.createContext<ReturnType<
 	typeof useDeckController
 > | null>(null);
 
-type NavigationToastProps = {
-	duration?: number;
-	desktopMessage?: string;
-	mobileMessage?: string;
-	className?: string;
-};
 
 type DeckProps = {
 	children: React.ReactNode;
 	className?: string;
 	showNavigationToast?: boolean;
 	navigationToastProps?: NavigationToastProps;
+	/** Labels for the previous / next buttons, for example to translate them. */
+	slideNavProps?: SlideNavProps;
 	keyboard?: "window" | "focus" | false;
 };
 
-export function Deck({ children, className, showNavigationToast = true, navigationToastProps, keyboard = "window" }: DeckProps) {
+export function Deck({ children, className, showNavigationToast = true, navigationToastProps, slideNavProps, keyboard = "window" }: DeckProps) {
 	const slides = React.Children.toArray(children);
 	const deck = useDeckController(slides.length);
 	const rootRef = React.useRef<HTMLDivElement>(null);
+
+	// A focused control inside a slide (a jump button, a form) goes away when the slide
+	// changes, and focus would fall back to <body>. Move it to the deck so an embedded
+	// deck keeps answering the arrow keys.
+	const hadFocusRef = React.useRef(false);
+	React.useEffect(() => {
+		const root = rootRef.current;
+		if (!root) return;
+		const active = document.activeElement;
+		const inOutgoingSlide = active instanceof Element && active.closest("[data-slide]") !== null;
+		if (hadFocusRef.current && (inOutgoingSlide || !root.contains(active))) {
+			root.focus({ preventScroll: true });
+		}
+	}, [deck.index]);
 	useKeyboardNavigation({
 		onNext: deck.next,
 		onPrev: deck.prev,
@@ -83,15 +93,22 @@ export function Deck({ children, className, showNavigationToast = true, navigati
 			<div
 				ref={rootRef}
 				data-slot="deck"
-				tabIndex={keyboard === "focus" ? 0 : undefined}
+				tabIndex={keyboard === "focus" ? 0 : -1}
+				onFocusCapture={() => { hadFocusRef.current = true; }}
+				onBlurCapture={(e) => {
+					// A blur with nowhere to go is the focused element being removed, not the
+					// user leaving the deck.
+					if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) hadFocusRef.current = false;
+				}}
 				className={cn(
 					"absolute inset-0 overflow-hidden touch-pan-y md:touch-none h-screen",
-					keyboard === "focus" && "outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+					"outline-none",
+					keyboard === "focus" && "focus-visible:ring-2 focus-visible:ring-ring/50",
 					className
 				)}
 			>
 
-				<SlideNav />
+				<SlideNav {...slideNavProps} />
 				<div className="absolute inset-0 overflow-y-auto md:overflow-hidden h-full">
 					<AnimatePresence mode="wait">
 						{slides[deck.index]}
@@ -103,6 +120,11 @@ export function Deck({ children, className, showNavigationToast = true, navigati
 
 		</DeckContext.Provider>
 	);
+}
+
+/** Like `useDeck`, but returns null outside a Deck instead of throwing. */
+export function useOptionalDeck() {
+	return React.useContext(DeckContext);
 }
 
 export function useDeck() {

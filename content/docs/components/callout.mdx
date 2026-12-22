@@ -1,68 +1,123 @@
 ---
 title: Callout
-description: Display important messages or alerts to the user.
+description: A highlighted box for a note, tip, warning or error.
 ---
 
 ## Overview
-Add a callout to your slide. You can use it to display success messages, warnings, errors, or general information.
+
+`Callout` sets one message apart from the rest of the slide: a caveat, a takeaway, a warning. It is static. It does not pop up, announce itself or dismiss, so do not use it for app-style alerts.
+
+Use at most one or two per slide. A slide made only of callouts has nothing left to call out.
 
 ## Installation
+
 <InstallCommand packageName="callout" />
 
 ## Demo
-<ComponentDemo description="Callouts with different variants" className="p-8">
-  <div className="space-y-4 w-full max-w-2xl">
-    <Callout title="Info" variant="info">
-      This is an information message to help guide users.
-    </Callout>
-    <Callout title="Success" variant="success">
-      Operation completed successfully!
-    </Callout>
-    <Callout title="Warning" variant="warning">
-      Proceed with caution when making this change.
-    </Callout>
-    <Callout title="Error" variant="error">
-      An error occurred while processing your request.
-    </Callout>
-  </div>
+
+<ComponentDemo description="The four variants inside a slide" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide>
+    <div className="grid h-full content-center gap-3 p-6 @2xl/slide:grid-cols-2">
+      <Callout>
+        <CalloutTitle>Info</CalloutTitle>
+        <CalloutDescription>Follows the theme's primary colour.</CalloutDescription>
+      </Callout>
+      <Callout variant="success">
+        <CalloutTitle>Success</CalloutTitle>
+        <CalloutDescription>The migration finished with no downtime.</CalloutDescription>
+      </Callout>
+      <Callout variant="warning">
+        <CalloutTitle>Warning</CalloutTitle>
+        <CalloutDescription>This flag changes behaviour for every tenant.</CalloutDescription>
+      </Callout>
+      <Callout variant="error">
+        <CalloutTitle>Error</CalloutTitle>
+        <CalloutDescription>Uses the theme's destructive colour.</CalloutDescription>
+      </Callout>
+    </div>
+  </Slide>
+</Deck>
 </ComponentDemo>
 
-
 ## Usage
+
 ```tsx
-<Callout title="Info" variant="info">
-  This is an information message.
-</Callout>
+import {
+  Callout,
+  CalloutDescription,
+  CalloutTitle,
+} from "@/components/ui/slide-cn/callout"
 
-<Callout title="Success" variant="success">
-  Operation completed successfully.
-</Callout>
-
-<Callout title="Warning" variant="warning">
-  Proceed with caution.
-</Callout>
-
-<Callout title="Error" variant="error">
-  An error occurred.
+<Callout variant="warning">
+  <CalloutTitle>Heads up</CalloutTitle>
+  <CalloutDescription>This action cannot be undone.</CalloutDescription>
 </Callout>
 ```
 
+For a plain title and a line of text, the `title` prop is a shorthand for the same thing:
+
+```tsx
+<Callout variant="warning" title="Heads up">
+  This action cannot be undone.
+</Callout>
+```
+
+Swap the icon with `icon`, or pass `null` to remove it:
+
+```tsx
+<Callout icon={<Sparkles />} title="New in 2.0" />
+<Callout icon={null}>One plain sentence, no icon.</Callout>
+```
+
+## Composition
+
+A callout fills the width it is given and has no outer margin, so the parent decides where it goes. Put it in a grid, a split pane or under other content.
+
+```tsx
+<HeaderWithContent>
+  <HeaderWithContentHeader>Rollout plan</HeaderWithContentHeader>
+  <HeaderWithContentContent className="flex flex-col gap-6">
+    <p>We ship to 5% of traffic on Monday.</p>
+    <Callout variant="success" title="Rollback is one command">
+      The previous build stays warm for 24 hours.
+    </Callout>
+  </HeaderWithContentContent>
+</HeaderWithContent>
+```
+
+Text is `text-base` and steps up to `text-lg` on a full-size slide. Override it with a class on `Callout`.
+
 ## Reference
+
+### Callout
 
 <TypeTable
   type={{
     variant: {
       type: '"info" | "success" | "warning" | "error"',
-      description: "The visual style of the callout.",
+      description: "The meaning of the callout. Mirrored as data-variant on the root.",
       default: '"info"'
     },
     title: {
-      type: "string",
-      description: "Optional title for the callout.",
-    },
-    children: {
       type: "ReactNode",
-      description: "The content to display inside the callout.",
+      description: "Shorthand for a CalloutTitle rendered above the children.",
+    },
+    icon: {
+      type: "ReactNode",
+      description: "Replaces the variant's icon. Pass null to render no icon.",
+    },
+    className: {
+      type: "string",
+      description: "Classes for the root element.",
+    },
+    "...props": {
+      type: 'React.ComponentProps<"div">',
+      description: "Any other div prop is passed to the root.",
     }
   }}
 />
+
+### CalloutTitle, CalloutDescription
+
+Both render a `div` and accept every `div` prop, including `className`.

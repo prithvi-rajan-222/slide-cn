@@ -1,56 +1,119 @@
 ---
 title: Header with Content
-description: A basic layout for a slide with a header and some content
+description: The everyday slide layout, a heading at the top and a body below.
 ---
 
 ## Overview
-This is the most basic layout for a slide. You can modify/extend these components however you want. By using this component, your slides will look consistent across your presentation.
+
+`HeaderWithContent` is the layout most slides use: a heading at the top and a content area that fills the rest. Using it on every content slide keeps headings in the same place and at the same size through the deck.
+
+The content area is an empty box. Put text, a list, a split, a chart or any other component in it.
 
 ## Installation
+
 <InstallCommand packageName="header-with-content" />
 
 ## Demo
-<ComponentDemo description="A simple layout with a header and flexible content area">
-  <HeaderWithContent className="h-96 bg-gradient-to-br from-slate-50 to-gray-100 dark:from-slate-950 dark:to-gray-950 rounded-lg">
-    <HeaderWithContent.Header className="pb-4 border-b border-border">
-      Benefits of Slide-CN
-    </HeaderWithContent.Header>
-    <HeaderWithContent.Content className="pt-4">
-      <ul className="list-disc list-inside space-y-2">
-        <li>Coding is more consistent than drag and drop</li>
-        <li>Git allows multiple people to work on your presentation at once</li>
-        <li>You can vibe code your presentation, and get much better results</li>
-      </ul>
-    </HeaderWithContent.Content>
-  </HeaderWithContent>
+
+<ComponentDemo description="A heading and a list" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide>
+    <HeaderWithContent>
+      <HeaderWithContentHeader>Why slides as code</HeaderWithContentHeader>
+      <HeaderWithContentContent>
+        <ul className="list-inside list-disc space-y-2">
+          <li>Components are more consistent than drag and drop</li>
+          <li>Git lets several people work on one deck</li>
+          <li>AI tools write code better than they move boxes</li>
+        </ul>
+      </HeaderWithContentContent>
+    </HeaderWithContent>
+  </Slide>
+</Deck>
 </ComponentDemo>
 
 ## Usage
+
+```tsx
+import {
+  HeaderWithContent,
+  HeaderWithContentContent,
+  HeaderWithContentHeader,
+} from "@/components/ui/slide-cn/header-with-content"
+
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>Why slides as code</HeaderWithContentHeader>
+    <HeaderWithContentContent>
+      <ul className="list-inside list-disc space-y-2">
+        <li>Components are more consistent than drag and drop</li>
+        <li>Git lets several people work on one deck</li>
+      </ul>
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+## Composition
+
+The content area is a `div` with `flex-1`, so it takes all the height left under the heading. Turn it into whatever layout the slide needs with classes:
+
 ```tsx
 <HeaderWithContent>
-	<HeaderWithContent.Header>
-		New Slide
-	</HeaderWithContent.Header>
-	<HeaderWithContent.Content
-		className="max-h-100 overflow-y-scroll"
-	>
-		The benefits of Slide-CN are as follows:
-		<ul>
-			<li>Coding is more consistant than drag and drop</li>
-			<li>Git allows multiple people to work on your presentation at once</li>
-			<li>You can vibe code your presentation, and get much better results</li>
-		</ul>
-	</HeaderWithContent.Content>
+  <HeaderWithContentHeader>Three options</HeaderWithContentHeader>
+  <HeaderWithContentContent className="grid content-center gap-4 @3xl/slide:grid-cols-3">
+    <Card>
+      <CardHeader>
+        <CardTitle>Build</CardTitle>
+      </CardHeader>
+    </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>Buy</CardTitle>
+      </CardHeader>
+    </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>Wait</CardTitle>
+      </CardHeader>
+    </Card>
+  </HeaderWithContentContent>
 </HeaderWithContent>
 ```
 
+Or nest a split inside it:
+
+```tsx
+<HeaderWithContent>
+  <HeaderWithContentHeader>Before and after</HeaderWithContentHeader>
+  <HeaderWithContentContent>
+    <HorizontalSplit className="gap-6">
+      <HorizontalSplitLeft>Before</HorizontalSplitLeft>
+      <HorizontalSplitRight>After</HorizontalSplitRight>
+    </HorizontalSplit>
+  </HeaderWithContentContent>
+</HeaderWithContent>
+```
+
+Padding and type sizes step up with the width of the slide. The class `@3xl/slide:grid-cols-3` above uses the same mechanism: it applies when the slide, not the browser window, is at least 48rem wide.
+
+`HeaderWithContent.Header` and `HeaderWithContent.Content` still work as aliases for decks written against the older API.
+
 ## Reference
+
 <TypeTable
   type={{
-    children: {
-      type: "ReactNode",
-      description: "The content of the layout",
+    HeaderWithContent: {
+      type: 'React.ComponentProps<"div">',
+      description: "The layout root. Fills the slide and adds padding.",
+    },
+    HeaderWithContentHeader: {
+      type: 'React.ComponentProps<"h1">',
+      description: "The slide heading.",
+    },
+    HeaderWithContentContent: {
+      type: 'React.ComponentProps<"div">',
+      description: "The body. Takes the remaining height.",
     }
   }}
 />
-

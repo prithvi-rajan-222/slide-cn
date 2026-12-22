@@ -4,26 +4,53 @@ description: A vertically stacked set of interactive headings that each reveal a
 ---
 
 ## Overview
-This is the [Accordion](https://ui.shadcn.com/docs/components/radix/accordion) from Shadcn.
+
+This is the [Accordion](https://ui.shadcn.com/docs/components/accordion) from shadcn/ui, unchanged. Slide-CN does not wrap it. It is listed here because it is a handy way to put more detail on a slide than there is room for, and to open one section at a time as you talk.
 
 ## Installation
+
 <InstallCommand packageName="accordion" repackaged />
 
 ## Usage
-This component is useful to add a lot of information to your slide when space is a constraint. It can also allow you to dictate where the viewers focus is during a presentation.
+
+```tsx
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+
+<Accordion type="single" collapsible>
+  <AccordionItem value="cost">
+    <AccordionTrigger>What does it cost?</AccordionTrigger>
+    <AccordionContent>Nothing. It is open source.</AccordionContent>
+  </AccordionItem>
+  <AccordionItem value="hosting">
+    <AccordionTrigger>Where do I host it?</AccordionTrigger>
+    <AccordionContent>Anywhere that serves a React app.</AccordionContent>
+  </AccordionItem>
+</Accordion>
+```
+
+## On a slide
+
+The triggers are buttons, so Space and Enter open a section without moving the deck to the next slide. The arrow keys still change slides.
+
+For the full API, see the [shadcn/ui Accordion docs](https://ui.shadcn.com/docs/components/accordion).
 
 ## Reference
 <TypeTable
   type={{
     type: {
-        type: "string",
-        description: "The type of accordion to use",
-        default: "single"
+        type: '"single" | "multiple"',
+        description: '"single" opens one section at a time, "multiple" allows several.',
+        required: true
     },
     collapsible: {
         type: "boolean",
-        description: "Whether the accordion is collapsible",
-        default: true
+        description: "With type single, lets the open section be closed again.",
+        default: "false"
     }
   }}
 />

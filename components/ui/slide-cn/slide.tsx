@@ -3,6 +3,7 @@ import React from "react";
 import { motion, useDragControls } from "motion/react";
 import { useDeck } from "@/components/ui/slide-cn/deck";
 import { SlideFooter } from "@/components/ui/slide-cn/slide-footer";
+import { cn } from "@/lib/utils";
 
 
 /**
@@ -34,9 +35,11 @@ type SlideProps = {
 	children: React.ReactNode;
 	background?: React.ReactNode;
 	footer?: React.ReactNode;
+	/** Classes for the slide content area, for example padding. */
+	className?: string;
 };
 
-export function Slide({ children, background, footer = <SlideFooter /> }: SlideProps) {
+export function Slide({ children, background, footer = <SlideFooter />, className }: SlideProps) {
 	const deck = useDeck();
 	const dragControls = useDragControls();
 
@@ -98,7 +101,7 @@ export function Slide({ children, background, footer = <SlideFooter /> }: SlideP
 			>
 				<div className="h-full w-full flex flex-col">
 					{/* Slide content is a container, so components size to the slide, not the window */}
-					<div data-slot="slide-content" className="@container/slide flex-1 min-h-0">
+					<div data-slot="slide-content" className={cn("@container/slide flex-1 min-h-0", className)}>
 						{children}
 					</div>
 

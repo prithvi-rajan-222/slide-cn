@@ -1,99 +1,127 @@
 ---
 title: Timeline
-description: Display ordered events, milestones, or process steps connected by a continuous line.
+description: Ordered steps joined by a line, for roadmaps, histories and processes.
 ---
 
 ## Overview
-The Timeline component renders a sequence of items connected by a continuous line through their markers. It supports horizontal and vertical orientations, and automatically converts horizontal timelines to vertical on mobile.
+
+`Timeline` shows a sequence: a roadmap, a company history, the steps of a process. Items are joined by a line through their markers.
+
+It lays out horizontally by default and stacks when it does not have the room. It measures its own width, not the window, so it does the right thing inside a split pane, a card or an embedded deck.
+
+Keep it to three to six items. For a list with no order, use a plain list.
 
 ## Installation
+
 <InstallCommand packageName="timeline" />
 
 ## Demo
 
-### Horizontal (default)
-<ComponentDemo description="Horizontal timeline — converts to vertical on mobile">
-  <div className="w-full p-8">
-    <Timeline>
-      <Timeline.Item label="Q1 2024">Defined scope and core architecture</Timeline.Item>
-      <Timeline.Item label="Q2 2024">Built component library</Timeline.Item>
-      <Timeline.Item label="Q3 2024">Public beta launch</Timeline.Item>
-      <Timeline.Item label="Q4 2024">v1.0 GA release</Timeline.Item>
-    </Timeline>
-  </div>
+<ComponentDemo description="Horizontal, with a custom marker on the current step" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide>
+    <div className="flex h-full items-center p-8">
+      <Timeline>
+        <TimelineItem label="Q1">Research and prototype</TimelineItem>
+        <TimelineItem label="Q2">Private beta</TimelineItem>
+        <TimelineItem label="Q3" marker={<span className="text-sm font-bold">3</span>}>Public launch</TimelineItem>
+        <TimelineItem label="Q4">1.0</TimelineItem>
+      </Timeline>
+    </div>
+  </Slide>
+  <Slide>
+    <div className="flex h-full items-center justify-center p-8">
+      <Timeline orientation="vertical" className="max-w-md">
+        <TimelineItem label="2023">Started as a weekend project.</TimelineItem>
+        <TimelineItem label="2024">First public release.</TimelineItem>
+        <TimelineItem label="2025">Themes and backgrounds.</TimelineItem>
+      </Timeline>
+    </div>
+  </Slide>
+  <Slide>
+    <div className="flex h-full items-center justify-center p-8">
+      <Timeline orientation="vertical" align="center">
+        <TimelineItem label="Ideation">Define the problem.</TimelineItem>
+        <TimelineItem label="Design">Wireframes and review.</TimelineItem>
+        <TimelineItem label="Build">Ship behind a flag.</TimelineItem>
+        <TimelineItem label="Launch">Turn it on.</TimelineItem>
+      </Timeline>
+    </div>
+  </Slide>
+</Deck>
 </ComponentDemo>
 
-### Vertical left-aligned
-<ComponentDemo description="Vertical timeline, left-aligned">
-  <div className="w-full max-w-sm p-8">
-    <Timeline orientation="vertical">
-      <Timeline.Item label="2020">Founded the company and assembled the founding team.</Timeline.Item>
-      <Timeline.Item label="2021">Shipped the first product to early adopters.</Timeline.Item>
-      <Timeline.Item label="2022">Raised Series A and expanded to 30 people.</Timeline.Item>
-      <Timeline.Item label="2023">Launched in 12 new markets.</Timeline.Item>
-    </Timeline>
-  </div>
-</ComponentDemo>
-
-### Vertical alternating
-<ComponentDemo description="Vertical timeline, alternating sides">
-  <div className="w-full p-8">
-    <Timeline orientation="vertical" align="center">
-      <Timeline.Item label="Ideation">Defined the problem and validated with users.</Timeline.Item>
-      <Timeline.Item label="Design">Created wireframes and high-fidelity mockups.</Timeline.Item>
-      <Timeline.Item label="Build">Developed and iterated through three sprints.</Timeline.Item>
-      <Timeline.Item label="Launch">Shipped to production with full monitoring.</Timeline.Item>
-    </Timeline>
-  </div>
-</ComponentDemo>
-
-### Custom markers
-<ComponentDemo description="Timeline with icon markers">
-  <div className="w-full p-8">
-    <Timeline>
-      <Timeline.Item label="Install" marker={<span className="text-xs font-bold">1</span>}>
-        Add the component to your project.
-      </Timeline.Item>
-      <Timeline.Item label="Configure" marker={<span className="text-xs font-bold">2</span>}>
-        Set up your theme and layout.
-      </Timeline.Item>
-      <Timeline.Item label="Present" marker={<span className="text-xs font-bold">3</span>}>
-        Ship your presentation.
-      </Timeline.Item>
-    </Timeline>
-  </div>
-</ComponentDemo>
+The demo has three slides: horizontal, vertical, and vertical with alternating sides. Click it and use the arrow keys.
 
 ## Usage
 
 ```tsx
-import { Timeline } from "@/components/ui/slide-cn/timeline"
+import { Timeline, TimelineItem } from "@/components/ui/slide-cn/timeline"
 
-// Horizontal (default)
 <Timeline>
-  <Timeline.Item label="Q1 2024">Shipped v1</Timeline.Item>
-  <Timeline.Item label="Q2 2024">Shipped v2</Timeline.Item>
-  <Timeline.Item label="Q3 2024">Beta launch</Timeline.Item>
-</Timeline>
-
-// Vertical left-aligned
-<Timeline orientation="vertical">
-  <Timeline.Item label="2020">Founded the company</Timeline.Item>
-  <Timeline.Item label="2021">First product shipped</Timeline.Item>
-</Timeline>
-
-// Vertical alternating
-<Timeline orientation="vertical" align="center">
-  <Timeline.Item label="Ideation">Defined scope</Timeline.Item>
-  <Timeline.Item label="Design">Created mockups</Timeline.Item>
-</Timeline>
-
-// Custom markers (icons, numbers)
-<Timeline>
-  <Timeline.Item label="Step 1" marker={<CheckCircle />}>Done</Timeline.Item>
-  <Timeline.Item label="Step 2" marker={<span>2</span>}>In progress</Timeline.Item>
+  <TimelineItem label="Q1">Research and prototype</TimelineItem>
+  <TimelineItem label="Q2">Private beta</TimelineItem>
+  <TimelineItem label="Q3">Public launch</TimelineItem>
 </Timeline>
 ```
+
+### Vertical
+
+```tsx
+<Timeline orientation="vertical">
+  <TimelineItem label="2023">Started as a weekend project.</TimelineItem>
+  <TimelineItem label="2024">First public release.</TimelineItem>
+</Timeline>
+```
+
+Add `align="center"` to alternate items on either side of the line:
+
+```tsx
+<Timeline orientation="vertical" align="center">
+  <TimelineItem label="Ideation">Define the problem.</TimelineItem>
+  <TimelineItem label="Design">Wireframes and review.</TimelineItem>
+</Timeline>
+```
+
+### Custom markers
+
+`marker` takes any node: an icon, a step number, an avatar.
+
+```tsx
+<Timeline>
+  <TimelineItem label="Install" marker={<span className="text-sm font-bold">1</span>}>
+    Add the components.
+  </TimelineItem>
+  <TimelineItem label="Launch" marker={<Rocket />}>
+    Ship it.
+  </TimelineItem>
+</Timeline>
+```
+
+## Composition
+
+- **Responsive by itself.** A horizontal timeline stacks when it is narrower than 42rem, wherever it is. You do not need a separate mobile version.
+- **Items are independent.** They take no props from the parent, so you can `map` over data, wrap an item in your own component, or render items conditionally.
+- **Inside a split or a card** it works without changes. Give the parent a width and the timeline fills it.
+
+```tsx
+<HorizontalSplit ratio={0.4}>
+  <HorizontalSplitLeft className="flex items-center p-8">
+    <h2 className="text-4xl font-bold">How we got here</h2>
+  </HorizontalSplitLeft>
+  <HorizontalSplitRight className="flex items-center p-8">
+    <Timeline orientation="vertical">
+      {milestones.map((m) => (
+        <TimelineItem key={m.year} label={m.year}>
+          {m.text}
+        </TimelineItem>
+      ))}
+    </Timeline>
+  </HorizontalSplitRight>
+</HorizontalSplit>
+```
+
+`Timeline.Item` still works as an alias of `TimelineItem` for decks written against the older API.
 
 ## Reference
 
@@ -103,44 +131,48 @@ import { Timeline } from "@/components/ui/slide-cn/timeline"
   type={{
     orientation: {
       type: '"horizontal" | "vertical"',
-      description: 'Layout direction. Horizontal timelines auto-convert to vertical on mobile (< 768px).',
+      description: "Layout direction. A horizontal timeline stacks when it is narrower than 42rem.",
       default: '"horizontal"'
     },
     align: {
       type: '"left" | "center"',
-      description: 'Vertical only. "left" keeps all content on the right side. "center" alternates items left and right.',
+      description: 'Vertical only. "left" keeps content on one side of the line, "center" alternates sides.',
       default: '"left"'
     },
     className: {
       type: "string",
-      description: "Additional CSS classes for the root element.",
+      description: "Classes for the root element.",
     },
-    children: {
-      type: "ReactNode",
-      description: "Timeline.Item children.",
+    "...props": {
+      type: 'React.ComponentProps<"div">',
+      description: "Any other div prop is passed to the root.",
     }
   }}
 />
 
-### Timeline.Item
+### TimelineItem
 
 <TypeTable
   type={{
     label: {
       type: "ReactNode",
-      description: "Date, step name, or any label rendered near the marker.",
+      description: "Date, step name or any label shown next to the marker.",
     },
     marker: {
       type: "ReactNode",
-      description: "Custom marker content — icon, number, or any element. Defaults to a filled dot.",
-    },
-    className: {
-      type: "string",
-      description: "Additional CSS classes for the item.",
+      description: "Custom marker content: an icon, a number. Defaults to a filled dot.",
     },
     children: {
       type: "ReactNode",
-      description: "The main content for this timeline item.",
+      description: "The body of the item.",
+    },
+    className: {
+      type: "string",
+      description: "Classes for the item.",
+    },
+    "...props": {
+      type: 'React.ComponentProps<"li">',
+      description: "Any other li prop is passed to the item.",
     }
   }}
 />

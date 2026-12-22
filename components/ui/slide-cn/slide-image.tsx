@@ -1,80 +1,106 @@
-import { AspectRatio } from "@/components/ui/aspect-ratio"
-import Image from "next/image"
+import * as React from "react"
+
 import { cn } from "@/lib/utils"
 
-
-export function SlideImage({ children, className, ...props }: React.ComponentProps<"div">) {
+/**
+ * SlideImage
+ *
+ * A framed image with an optional caption. Renders a plain `<img>`, so it works in
+ * any React project.
+ *
+ * ```tsx
+ * <SlideImage>
+ * 	<SlideImageImage src="/chart.png" alt="Revenue by quarter" />
+ * 	<SlideImageCaption>Revenue by quarter</SlideImageCaption>
+ * </SlideImage>
+ * ```
+ *
+ * To use a framework image component, pass it as the child instead of `src`:
+ *
+ * ```tsx
+ * <SlideImageImage aspectRatio={4 / 3}>
+ * 	<Image src="/chart.png" alt="Revenue by quarter" fill className="object-cover" />
+ * </SlideImageImage>
+ * ```
+ */
+function SlideImage({ className, ...props }: React.ComponentProps<"figure">) {
 	return (
-		<div className={cn("flex flex-col items-center gap-2", className)} {...props}>
-			{children}
-		</div>
+		<figure
+			data-slot="slide-image"
+			className={cn("flex w-full min-w-0 flex-col items-center gap-2", className)}
+			{...props}
+		/>
 	)
 }
 
-interface SlideImageImageProps extends React.ComponentProps<"div"> {
-	src: string
-	alt: string
+type SlideImageImageProps = Omit<React.ComponentProps<"div">, "children"> & {
+	/** Width divided by height of the frame. Ignored with `fillContainer`. */
 	aspectRatio?: number
 	objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down"
+	/** Load the image eagerly. Use it for the first slide. */
 	priority?: boolean
+	/** Fill the parent's height instead of keeping an aspect ratio. */
 	fillContainer?: boolean
-}
+} & (
+		| { src: string; alt: string; children?: never }
+		| { children: React.ReactNode; src?: never; alt?: never }
+	)
 
-SlideImage.Image = function SlideImageImage({
+function SlideImageImage({
 	src,
 	alt,
 	aspectRatio = 16 / 9,
-	className,
 	objectFit = "cover",
 	priority = false,
 	fillContainer = false,
+	className,
+	style,
+	children,
 	...props
 }: SlideImageImageProps) {
-	if (fillContainer) {
-		return (
-			<div
-				className={cn("relative overflow-hidden rounded-lg bg-muted w-full h-full flex-1", className)}
-				{...props}
-			>
-				<Image
-					src={src}
-					alt={alt}
-					fill
-					priority={priority}
-					className="rounded-lg"
-					style={{ objectFit }}
-				/>
-			</div>
-		)
-	}
-
 	return (
 		<div
-			className={cn("relative overflow-hidden rounded-lg bg-muted w-full", className)}
+			data-slot="slide-image-image"
+			className={cn(
+				"relative w-full min-w-0 overflow-hidden rounded-lg bg-muted",
+				fillContainer && "h-full min-h-0 flex-1",
+				className
+			)}
+			style={fillContainer ? style : { aspectRatio, ...style }}
 			{...props}
 		>
-			<AspectRatio ratio={aspectRatio}>
-				<Image
+			{children ?? (
+				// A plain img keeps the component free of any framework.
+				// eslint-disable-next-line @next/next/no-img-element
+				<img
 					src={src}
 					alt={alt}
-					fill
-					priority={priority}
-					className="rounded-lg"
+					loading={priority ? "eager" : "lazy"}
+					decoding="async"
+					className="absolute inset-0 size-full"
 					style={{ objectFit }}
 				/>
-			</AspectRatio>
+			)}
 		</div>
 	)
 }
 
-SlideImage.Caption = function SlideImageCaption({
-	children,
-	className,
-	...props
-}: React.ComponentProps<"span">) {
+function SlideImageCaption({ className, ...props }: React.ComponentProps<"figcaption">) {
 	return (
-		<span className={cn("text-sm text-muted-foreground", className)} {...props}>
-			{children}
-		</span>
+		<figcaption
+			data-slot="slide-image-caption"
+			className={cn(
+				"text-center text-sm text-muted-foreground @3xl/slide:text-base",
+				className
+			)}
+			{...props}
+		/>
 	)
 }
+
+// Dot-notation aliases, kept so existing decks keep compiling. Prefer the flat exports.
+SlideImage.Image = SlideImageImage
+SlideImage.Caption = SlideImageCaption
+
+export { SlideImage, SlideImageImage, SlideImageCaption }
+export type { SlideImageImageProps }

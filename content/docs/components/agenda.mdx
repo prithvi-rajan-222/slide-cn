@@ -1,0 +1,290 @@
+---
+title: Agenda
+description: A numbered outline of the talk that can show progress and jump to a section.
+---
+
+## Overview
+
+Use an agenda for the "what we will cover" slide, and show the same list again at the start of each section with the current one highlighted. Items are numbered by CSS, so you can add, remove or reorder them without touching any index.
+
+Two things make it more than a styled list:
+
+- `state` on an item (`done`, `current`, `upcoming`) turns the outline into a progress marker.
+- `slide` on an item turns it into a button that jumps the deck to that slide. This is useful when you share the deck as a link and people explore it on their own.
+
+Use [Timeline](/docs/components/timeline) instead when the items are events in time joined by a line: a roadmap, a company history, a process. An agenda is a list of sections of this talk.
+
+## Installation
+<InstallCommand packageName="agenda" />
+
+## Demo
+
+<ComponentDemo description="Click an item to jump to its slide. Each section slide shows the agenda again with progress." className="h-96">
+  <div className="relative h-96 w-full">
+    <Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+      <Slide>
+        <div className="flex h-full flex-col justify-center gap-4 p-8">
+          <h2 className="text-2xl font-bold">Agenda</h2>
+          <Agenda>
+            <AgendaItem slide={1}>
+              <AgendaItemTitle>The problem</AgendaItemTitle>
+              <AgendaItemDescription>Why decks rot the day after the talk</AgendaItemDescription>
+              <AgendaItemMeta>5 min</AgendaItemMeta>
+            </AgendaItem>
+            <AgendaItem slide={2}>
+              <AgendaItemTitle>Slides as code</AgendaItemTitle>
+              <AgendaItemDescription>Components, tokens and a registry</AgendaItemDescription>
+              <AgendaItemMeta>10 min</AgendaItemMeta>
+            </AgendaItem>
+            <AgendaItem slide={3}>
+              <AgendaItemTitle>Live demo</AgendaItemTitle>
+              <AgendaItemDescription>A deck built from nothing, on stage</AgendaItemDescription>
+              <AgendaItemMeta>15 min</AgendaItemMeta>
+            </AgendaItem>
+          </Agenda>
+        </div>
+      </Slide>
+      <Slide>
+        <div className="flex h-full flex-col justify-center p-8">
+          <Agenda>
+            <AgendaItem state="current" slide={1}>
+              <AgendaItemTitle>The problem</AgendaItemTitle>
+              <AgendaItemMeta>5 min</AgendaItemMeta>
+            </AgendaItem>
+            <AgendaItem state="upcoming" slide={2}>
+              <AgendaItemTitle>Slides as code</AgendaItemTitle>
+              <AgendaItemMeta>10 min</AgendaItemMeta>
+            </AgendaItem>
+            <AgendaItem state="upcoming" slide={3}>
+              <AgendaItemTitle>Live demo</AgendaItemTitle>
+              <AgendaItemMeta>15 min</AgendaItemMeta>
+            </AgendaItem>
+          </Agenda>
+        </div>
+      </Slide>
+      <Slide>
+        <div className="flex h-full flex-col justify-center p-8">
+          <Agenda>
+            <AgendaItem state="done" slide={1}>
+              <AgendaItemTitle>The problem</AgendaItemTitle>
+              <AgendaItemMeta>5 min</AgendaItemMeta>
+            </AgendaItem>
+            <AgendaItem state="current" slide={2}>
+              <AgendaItemTitle>Slides as code</AgendaItemTitle>
+              <AgendaItemMeta>10 min</AgendaItemMeta>
+            </AgendaItem>
+            <AgendaItem state="upcoming" slide={3}>
+              <AgendaItemTitle>Live demo</AgendaItemTitle>
+              <AgendaItemMeta>15 min</AgendaItemMeta>
+            </AgendaItem>
+          </Agenda>
+        </div>
+      </Slide>
+      <Slide>
+        <div className="flex h-full flex-col justify-center p-8">
+          <Agenda>
+            <AgendaItem state="done" slide={1}>
+              <AgendaItemTitle>The problem</AgendaItemTitle>
+              <AgendaItemMeta>5 min</AgendaItemMeta>
+            </AgendaItem>
+            <AgendaItem state="done" slide={2}>
+              <AgendaItemTitle>Slides as code</AgendaItemTitle>
+              <AgendaItemMeta>10 min</AgendaItemMeta>
+            </AgendaItem>
+            <AgendaItem state="current" slide={3}>
+              <AgendaItemTitle>Live demo</AgendaItemTitle>
+              <AgendaItemMeta>15 min</AgendaItemMeta>
+            </AgendaItem>
+          </Agenda>
+        </div>
+      </Slide>
+    </Deck>
+  </div>
+</ComponentDemo>
+
+<ComponentDemo description='A plain outline, and size="sm" for a sidebar' className="p-8">
+  <div className="grid w-full gap-8 sm:grid-cols-[2fr_1fr]">
+    <Agenda>
+      <AgendaItem>
+        <AgendaItemTitle>Welcome and setup</AgendaItemTitle>
+        <AgendaItemDescription>Clone the starter and run the dev server</AgendaItemDescription>
+        <AgendaItemMeta>09:00</AgendaItemMeta>
+      </AgendaItem>
+      <AgendaItem>
+        <AgendaItemTitle>Deck and Slide</AgendaItemTitle>
+        <AgendaItemMeta>09:30</AgendaItemMeta>
+      </AgendaItem>
+      <AgendaItem>
+        <AgendaItemTitle>Layouts that compose</AgendaItemTitle>
+        <AgendaItemMeta>10:15</AgendaItemMeta>
+      </AgendaItem>
+    </Agenda>
+    <Agenda size="sm">
+      <AgendaItem state="done">
+        <AgendaItemTitle>Why</AgendaItemTitle>
+      </AgendaItem>
+      <AgendaItem state="current">
+        <AgendaItemTitle>How</AgendaItemTitle>
+      </AgendaItem>
+      <AgendaItem state="upcoming">
+        <AgendaItemTitle>What</AgendaItemTitle>
+      </AgendaItem>
+    </Agenda>
+  </div>
+</ComponentDemo>
+
+## Usage
+
+The smallest agenda is a list of titles. Description and meta (a duration, a time, a speaker) are optional.
+
+```tsx
+import {
+  Agenda,
+  AgendaItem,
+  AgendaItemDescription,
+  AgendaItemMeta,
+  AgendaItemTitle,
+} from "@/components/ui/slide-cn/agenda"
+
+<Agenda>
+  <AgendaItem>
+    <AgendaItemTitle>The problem</AgendaItemTitle>
+    <AgendaItemDescription>Why decks rot the day after the talk</AgendaItemDescription>
+    <AgendaItemMeta>5 min</AgendaItemMeta>
+  </AgendaItem>
+  <AgendaItem>
+    <AgendaItemTitle>Slides as code</AgendaItemTitle>
+  </AgendaItem>
+  <AgendaItem>
+    <AgendaItemTitle>Live demo</AgendaItemTitle>
+  </AgendaItem>
+</Agenda>
+```
+
+### One agenda, shown many times
+
+Your slides are code, so describe the talk once and render it wherever you need it. Pass the section you are introducing and work out each item's `state` from it.
+
+```tsx
+const sections = [
+  { title: "The problem", meta: "5 min", slide: 1 },
+  { title: "Slides as code", meta: "10 min", slide: 4 },
+  { title: "Live demo", meta: "15 min", slide: 9 },
+]
+
+function TalkAgenda({
+  current,
+  ...props
+}: React.ComponentProps<typeof Agenda> & { current?: number }) {
+  return (
+    <Agenda {...props}>
+      {sections.map((section, i) => (
+        <AgendaItem
+          key={section.title}
+          slide={section.slide}
+          state={
+            current === undefined
+              ? undefined
+              : i < current
+                ? "done"
+                : i === current
+                  ? "current"
+                  : "upcoming"
+          }
+        >
+          <AgendaItemTitle>{section.title}</AgendaItemTitle>
+          <AgendaItemMeta>{section.meta}</AgendaItemMeta>
+        </AgendaItem>
+      ))}
+    </Agenda>
+  )
+}
+```
+
+Then the outline slide is `<TalkAgenda />`, and the divider before the second section is `<TalkAgenda current={1} />`.
+
+### Jumping to a slide
+
+`slide` is the zero-based position of the target slide in the deck, the same number `useDeck().goTo()` takes. The first slide is `0`.
+
+```tsx
+<AgendaItem slide={4}>
+  <AgendaItemTitle>Slides as code</AgendaItemTitle>
+</AgendaItem>
+```
+
+The number is a position, not a name. If you add or move slides, update it. Keeping the numbers in one `sections` array, as above, means there is one place to change. Outside a `Deck` the item renders as plain text.
+
+## Composition
+
+`Agenda` fills the width it is given. All of its type is sized relative to the root, so one text class on `Agenda` rescales the title, description, meta and numbers together.
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>Agenda</HeaderWithContentHeader>
+    <HeaderWithContentContent className="flex flex-col justify-center">
+      <TalkAgenda size="lg" className="mx-auto max-w-4xl" />
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+
+<Slide>
+  <HorizontalSplit ratio={0.45} className="gap-8 p-16">
+    <HorizontalSplitLeft className="flex flex-col justify-center">
+      <h2 className="text-7xl font-bold">Live demo</h2>
+    </HorizontalSplitLeft>
+    <HorizontalSplitRight className="flex items-center">
+      <TalkAgenda current={2} />
+    </HorizontalSplitRight>
+  </HorizontalSplit>
+</Slide>
+```
+
+- `size="lg"` suits three to five items that own the slide. The default fits about eight items with a header. `size="sm"` is for a sidebar and does not grow with the slide.
+- For a long agenda, make the list a grid: `className="grid grid-cols-2 gap-x-8"`. The numbers then run across each row: 1 and 2 on the first row, 3 and 4 on the second.
+
+## Reference
+
+### Agenda
+
+Renders an `ol`. Accepts all `ol` props.
+
+<TypeTable
+  type={{
+    size: {
+      type: '"sm" | "default" | "lg"',
+      description: 'Type scale. "default" and "lg" step up with the slide width. "sm" stays small.',
+      default: '"default"'
+    }
+  }}
+/>
+
+### AgendaItem
+
+Renders an `li`. Accepts all `li` props.
+
+<TypeTable
+  type={{
+    state: {
+      type: '"done" | "current" | "upcoming"',
+      description: 'Progress through the talk. "done" shows a tick and dims the item, "current" highlights it and sets aria-current, "upcoming" dims it. Leave it out for a plain outline.',
+    },
+    slide: {
+      type: "number",
+      description: "Zero-based index of the slide to jump to when the item is clicked. Needs a Deck.",
+    }
+  }}
+/>
+
+### AgendaItemTitle
+
+Renders a `div`. The name of the section.
+
+### AgendaItemDescription
+
+Renders a `div` under the title. One short line.
+
+### AgendaItemMeta
+
+Renders a `div` at the end of the row: a duration, a start time or a speaker.

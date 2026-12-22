@@ -1,0 +1,510 @@
+---
+title: Chart
+description: Put shadcn charts on a slide, sized to the slide and readable from the back of the room.
+---
+
+## Overview
+
+Slide-CN does not ship its own charting library. Charts are the shadcn [Chart](https://ui.shadcn.com/docs/components/chart) component, which is [Recharts](https://recharts.github.io) with theme tokens. You write Recharts directly and keep all of its API.
+
+What Slide-CN adds is `SlideChart`, a small frame that fixes the three things that go wrong when a dashboard chart lands on a slide:
+
+- **Size.** shadcn's `ChartContainer` is always 16:9, so it overflows a slide with a header and leaves a gap in a tall column. `SlideChartContent` fills the space its parent gives it, and only falls back to 16:9 when the parent has no height.
+- **Type.** Dashboard charts use 12px labels. `SlideChartContent` scales ticks, legend and tooltip with the slide, up to 20px on a full-screen slide.
+- **A point.** A chart on a slide makes one claim. `SlideChartTitle` states it, `SlideChartCaption` cites the source, and `var(--chart-muted)` greys out everything you are not talking about.
+
+Do not reach for a chart when one number tells the story. Use a big number instead, and save the chart for when the shape of the data is the point.
+
+## Installation
+
+<InstallCommand packageName="slide-chart" />
+
+This installs shadcn's `chart` component and `recharts` as dependencies. If you only want the plain shadcn chart:
+
+<InstallCommand packageName="chart" repackaged />
+
+## Demo
+
+<ComponentDemo description="Use the arrow buttons to step through bar, line, area and pie" className="p-8 h-[30rem] rounded-lg">
+<Deck keyboard="focus" className="h-[30rem]">
+  <Slide>
+    <div className="h-full w-full p-6"><ChartBarDemo /></div>
+  </Slide>
+  <Slide>
+    <div className="h-full w-full p-6"><ChartLineDemo /></div>
+  </Slide>
+  <Slide>
+    <div className="h-full w-full p-6"><ChartAreaDemo /></div>
+  </Slide>
+  <Slide>
+    <div className="h-full w-full p-6"><ChartPieDemo /></div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+For comparison, this is the same bar chart in shadcn's `ChartContainer` with nothing else. It keeps its 16:9 shape, so the legend runs off the bottom of the slide, and the labels stay at 12px:
+
+<ComponentDemo className="p-8 h-[30rem] rounded-lg">
+<Deck keyboard="focus" className="h-[30rem]">
+  <Slide>
+    <div className="h-full w-full p-6"><ChartPlainShadcnDemo /></div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+Recharts needs the browser, so a file that draws a chart starts with `"use client"`.
+
+### Bar
+
+Describe each series once in a `ChartConfig`. The config gives every series a label and a colour, and exposes the colour to Recharts as `var(--color-<key>)`.
+
+```tsx
+"use client"
+
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+
+import {
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
+import {
+  SlideChart,
+  SlideChartCaption,
+  SlideChartContent,
+  SlideChartDescription,
+  SlideChartTitle,
+} from "@/components/ui/slide-cn/slide-chart"
+
+const revenue = [
+  { quarter: "Q1", selfServe: 120, enterprise: 80 },
+  { quarter: "Q2", selfServe: 180, enterprise: 110 },
+  { quarter: "Q3", selfServe: 240, enterprise: 190 },
+  { quarter: "Q4", selfServe: 310, enterprise: 280 },
+]
+
+const revenueConfig = {
+  selfServe: { label: "Self-serve", color: "var(--chart-1)" },
+  enterprise: { label: "Enterprise", color: "var(--chart-2)" },
+} satisfies ChartConfig
+
+export function RevenueChart() {
+  return (
+    <SlideChart>
+      <SlideChartTitle>Enterprise nearly caught self-serve in Q4</SlideChartTitle>
+      <SlideChartDescription>New revenue by quarter, $k</SlideChartDescription>
+      <SlideChartContent config={revenueConfig}>
+        <BarChart accessibilityLayer data={revenue}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="quarter" tickLine={false} axisLine={false} tickMargin={8} />
+          <YAxis tickLine={false} axisLine={false} width="auto" />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+          <ChartLegend itemSorter={null} content={<ChartLegendContent />} />
+          <Bar dataKey="selfServe" fill="var(--color-selfServe)" radius={4} />
+          <Bar dataKey="enterprise" fill="var(--color-enterprise)" radius={4} />
+        </BarChart>
+      </SlideChartContent>
+      <SlideChartCaption>Source: billing data, FY25</SlideChartCaption>
+    </SlideChart>
+  )
+}
+```
+
+Three props are worth copying into every slide chart:
+
+- `width="auto"` on `YAxis` lets the axis grow with the larger type. The Recharts default is a fixed 60px, which clips long labels at slide scale.
+- `itemSorter={null}` on `ChartLegend` keeps the legend in the order you declared the series. Recharts sorts it alphabetically otherwise.
+- `accessibilityLayer` on the chart makes it keyboard and screen reader friendly.
+
+### Line
+
+```tsx
+const latency = [
+  { week: "W1", before: 420, after: 410 },
+  { week: "W2", before: 435, after: 380 },
+  { week: "W3", before: 428, after: 290 },
+  { week: "W4", before: 440, after: 210 },
+  { week: "W5", before: 432, after: 160 },
+  { week: "W6", before: 445, after: 140 },
+]
+
+const latencyConfig = {
+  before: { label: "Old router", color: "var(--chart-3)" },
+  after: { label: "New router", color: "var(--chart-2)" },
+} satisfies ChartConfig
+
+export function LatencyChart() {
+  return (
+    <SlideChart>
+      <SlideChartTitle>p95 latency fell by two thirds</SlideChartTitle>
+      <SlideChartContent config={latencyConfig}>
+        <LineChart accessibilityLayer data={latency} margin={{ left: 8, right: 16, top: 8 }}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="week" tickLine={false} axisLine={false} tickMargin={8} />
+          <YAxis tickLine={false} axisLine={false} width="auto" unit="ms" />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartLegend itemSorter={null} content={<ChartLegendContent />} />
+          <Line dataKey="before" type="monotone" stroke="var(--color-before)" strokeWidth={3} dot={false} />
+          <Line dataKey="after" type="monotone" stroke="var(--color-after)" strokeWidth={3} dot={false} />
+        </LineChart>
+      </SlideChartContent>
+    </SlideChart>
+  )
+}
+```
+
+Use a `strokeWidth` of 3 or more. The 2px lines that suit a dashboard disappear on a projector.
+
+### Area
+
+```tsx
+const signups = [
+  { month: "Jan", users: 1200 },
+  { month: "Feb", users: 1900 },
+  { month: "Mar", users: 2400 },
+  { month: "Apr", users: 3800 },
+  { month: "May", users: 5200 },
+  { month: "Jun", users: 7400 },
+]
+
+const signupsConfig = {
+  users: { label: "Active users", color: "var(--chart-1)" },
+} satisfies ChartConfig
+
+export function SignupsChart() {
+  return (
+    <SlideChart>
+      <SlideChartTitle>Active users grew 6x in six months</SlideChartTitle>
+      <SlideChartContent config={signupsConfig}>
+        <AreaChart accessibilityLayer data={signups} margin={{ left: 8, right: 16, top: 8 }}>
+          <defs>
+            <linearGradient id="fill-users" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--color-users)" stopOpacity={0.5} />
+              <stop offset="95%" stopColor="var(--color-users)" stopOpacity={0.05} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+          <YAxis
+            tickLine={false}
+            axisLine={false}
+            width="auto"
+            tickFormatter={(value: number) => `${value / 1000}k`}
+          />
+          <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+          <Area
+            dataKey="users"
+            type="monotone"
+            stroke="var(--color-users)"
+            strokeWidth={3}
+            fill="url(#fill-users)"
+          />
+        </AreaChart>
+      </SlideChartContent>
+    </SlideChart>
+  )
+}
+```
+
+A single series needs no legend. The title already says what the line is.
+
+### Pie
+
+For a pie or donut, each row carries its own `fill`, and the config is keyed by the row's name.
+
+```tsx
+const plans = [
+  { plan: "free", accounts: 6200, fill: "var(--color-free)" },
+  { plan: "pro", accounts: 2900, fill: "var(--color-pro)" },
+  { plan: "team", accounts: 1400, fill: "var(--color-team)" },
+]
+
+const plansConfig = {
+  accounts: { label: "Accounts" },
+  free: { label: "Free", color: "var(--chart-3)" },
+  pro: { label: "Pro", color: "var(--chart-1)" },
+  team: { label: "Team", color: "var(--chart-2)" },
+} satisfies ChartConfig
+
+export function PlansChart() {
+  return (
+    <SlideChart>
+      <SlideChartTitle>Four in ten accounts pay</SlideChartTitle>
+      <SlideChartContent config={plansConfig}>
+        <PieChart accessibilityLayer>
+          <ChartTooltip content={<ChartTooltipContent nameKey="plan" hideLabel />} />
+          <ChartLegend itemSorter={null} content={<ChartLegendContent nameKey="plan" />} />
+          <Pie
+            data={plans}
+            dataKey="accounts"
+            nameKey="plan"
+            innerRadius="58%"
+            outerRadius="90%"
+            paddingAngle={2}
+            strokeWidth={0}
+          >
+            <Label position="center" className="fill-foreground text-[2em] font-bold" value="10.5k" />
+          </Pie>
+        </PieChart>
+      </SlideChartContent>
+    </SlideChart>
+  )
+}
+```
+
+Give radii as percentages so the donut scales with the slide. Size text inside the plot in `em` (`text-[2em]`) so it follows the chart's type scale.
+
+## Emphasis
+
+A presentation chart makes one point, so colour one thing and mute the rest. `SlideChartContent` defines `var(--chart-muted)` for this: a quiet tint of the foreground colour that works in light mode, dark mode and every theme.
+
+### One bar
+
+Put a `fill` on each row. The row you are talking about gets the series colour, the others get `var(--chart-muted)`. Label the bars directly and drop the y-axis and grid.
+
+<ComponentDemo className="p-8 h-[30rem] rounded-lg">
+<Deck keyboard="focus" className="h-[30rem]">
+  <Slide>
+    <div className="h-full w-full p-6"><ChartEmphasisBarDemo /></div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+```tsx
+const regions = [
+  { region: "NA", growth: 18 },
+  { region: "EMEA", growth: 24 },
+  { region: "APAC", growth: 61 },
+  { region: "LATAM", growth: 22 },
+]
+
+const regionsConfig = {
+  growth: { label: "Growth", color: "var(--chart-1)" },
+} satisfies ChartConfig
+
+export function RegionsChart({ highlight = "APAC" }: { highlight?: string }) {
+  const rows = regions.map((row) => ({
+    ...row,
+    fill: row.region === highlight ? "var(--color-growth)" : "var(--chart-muted)",
+  }))
+
+  return (
+    <SlideChart>
+      <SlideChartTitle>APAC grew almost three times faster than anywhere else</SlideChartTitle>
+      <SlideChartDescription>Revenue growth, year on year</SlideChartDescription>
+      <SlideChartContent config={regionsConfig}>
+        <BarChart accessibilityLayer data={rows} margin={{ top: 32 }} barCategoryGap="22%">
+          <XAxis dataKey="region" tickLine={false} axisLine={false} tickMargin={8} />
+          <Bar dataKey="growth" radius={4}>
+            <LabelList
+              dataKey="growth"
+              position="top"
+              offset={10}
+              className="fill-foreground font-semibold"
+              formatter={(value: unknown) => `${value}%`}
+            />
+          </Bar>
+        </BarChart>
+      </SlideChartContent>
+    </SlideChart>
+  )
+}
+```
+
+Because `highlight` is a prop, you can show the same chart on consecutive slides with a different bar lit each time and walk the audience through it.
+
+### One line
+
+Draw the context lines in `var(--chart-muted)`, then draw your line last so it sits on top, thicker and in colour. Label its end point instead of using a legend.
+
+<ComponentDemo className="p-8 h-[30rem] rounded-lg">
+<Deck keyboard="focus" className="h-[30rem]">
+  <Slide>
+    <div className="h-full w-full p-6"><ChartEmphasisLineDemo /></div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+```tsx
+<LineChart accessibilityLayer data={retention} margin={{ left: 8, right: 56, top: 8 }}>
+  <CartesianGrid vertical={false} />
+  <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+  <YAxis tickLine={false} axisLine={false} width="auto" domain={[0, 100]} />
+  <ChartTooltip content={<ChartTooltipContent />} />
+  <Line dataKey="a" type="monotone" stroke="var(--chart-muted)" strokeWidth={2} dot={false} />
+  <Line dataKey="b" type="monotone" stroke="var(--chart-muted)" strokeWidth={2} dot={false} />
+  <Line dataKey="c" type="monotone" stroke="var(--chart-muted)" strokeWidth={2} dot={false} />
+  <Line dataKey="ours" type="monotone" stroke="var(--color-ours)" strokeWidth={4} dot={false}>
+    <LabelList
+      dataKey="ours"
+      position="right"
+      offset={12}
+      className="fill-foreground font-semibold"
+      formatter={(value: unknown) => (value === 76 ? "76%" : "")}
+    />
+  </Line>
+</LineChart>
+```
+
+## Composition
+
+`SlideChart` takes the full width and height of its parent, so the layout decides how big the chart is. Give the parent a height and `min-h-0`, and the plot takes whatever the title and caption leave over.
+
+### Full slide
+
+```tsx
+<Slide>
+  <div className="h-full w-full p-6 @3xl/slide:p-12">
+    <RevenueChart />
+  </div>
+</Slide>
+```
+
+### Under a header
+
+Add `min-h-0` to the content area so the chart can shrink to fit under the header.
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContent.Header>Performance</HeaderWithContent.Header>
+    <HeaderWithContent.Content className="min-h-0">
+      <LatencyChart />
+    </HeaderWithContent.Content>
+  </HeaderWithContent>
+</Slide>
+```
+
+### Next to the headline numbers
+
+A chart shows the shape, a number says how much. Put the numbers in the narrow side of a `HorizontalSplit` and the chart in the wide side. If you have installed the `Stat` component, use it for the left column. The plain markup below is the same layout.
+
+```tsx
+<Slide>
+  <HorizontalSplit ratio={0.35}>
+    <HorizontalSplit.Left className="flex flex-col justify-center p-6 @3xl/slide:p-12">
+      <dl className="flex flex-col gap-8">
+        <div className="flex flex-col gap-1">
+          <dd className="text-5xl font-bold tracking-tight @5xl/slide:text-7xl">7.4k</dd>
+          <dt className="text-lg text-muted-foreground @5xl/slide:text-xl">active users in June</dt>
+        </div>
+        <div className="flex flex-col gap-1">
+          <dd className="text-5xl font-bold tracking-tight @5xl/slide:text-7xl">+42%</dd>
+          <dt className="text-lg text-muted-foreground @5xl/slide:text-xl">month on month</dt>
+        </div>
+      </dl>
+    </HorizontalSplit.Left>
+    <HorizontalSplit.Right className="min-h-0 p-6 @3xl/slide:p-12">
+      <SignupsChart />
+    </HorizontalSplit.Right>
+  </HorizontalSplit>
+</Slide>
+```
+
+### In a card
+
+```tsx
+<Card className="min-h-0">
+  <CardContent className="h-full min-h-0">
+    <RevenueChart />
+  </CardContent>
+</Card>
+```
+
+Outside a sized parent (a card in normal page flow, a docs page) the plot falls back to 16:9, the same as shadcn's default.
+
+### In a small embedded deck
+
+A title, description, legend and caption together take about 160px. In a short embedded deck (`<Deck keyboard="focus" className="h-96">`) that leaves little room for the plot, so give the deck more height (the demos on this page use `h-[30rem]`) or drop the description and caption.
+
+## Colour, light and dark
+
+Series colours come from the `--chart-1` to `--chart-5` tokens, which have separate light and dark values, so a chart follows the mode with no extra work. Axis labels, grid lines, the tooltip and `--chart-muted` use `--muted-foreground`, `--border`, `--background` and `--foreground`, so they follow a Slide-CN theme too.
+
+To give one series different colours per mode, use `theme` instead of `color` in the config:
+
+```tsx
+const config = {
+  revenue: {
+    label: "Revenue",
+    theme: { light: "oklch(0.55 0.2 260)", dark: "oklch(0.75 0.15 260)" },
+  },
+} satisfies ChartConfig
+```
+
+To restyle every chart in a deck, set the tokens once in your CSS:
+
+```css
+:root {
+  --chart-1: oklch(0.55 0.2 260);
+  --chart-2: oklch(0.65 0.15 160);
+}
+.dark {
+  --chart-1: oklch(0.72 0.16 260);
+  --chart-2: oklch(0.78 0.14 160);
+}
+```
+
+## Animation
+
+Recharts animates a chart when it mounts. `Deck` mounts one slide at a time, so bars grow and lines draw each time you arrive on the slide. To turn it off for a series, pass `isAnimationActive={false}` to the `Bar`, `Line`, `Area` or `Pie`.
+
+Hovering shows the tooltip as usual. Swipe navigation only listens to touch, so the mouse is free for the chart.
+
+## Reference
+
+### SlideChart
+
+The `figure` that holds the title, plot and caption. Fills its parent.
+
+<TypeTable
+  type={{
+    className: {
+      type: "string",
+      description: "Additional classes for the figure.",
+    },
+    "...props": {
+      type: 'React.ComponentProps<"figure">',
+      description: "Any figure attribute, for example aria-label when there is no title.",
+    },
+  }}
+/>
+
+### SlideChartTitle
+
+The claim the chart makes, as a sentence. Renders a `div`.
+
+### SlideChartDescription
+
+One muted line under the title, usually the measure and unit. Renders a `div`.
+
+### SlideChartContent
+
+shadcn's `ChartContainer`, sized and typeset for a slide. Takes the same props.
+
+<TypeTable
+  type={{
+    config: {
+      type: "ChartConfig",
+      description: "Label and colour for each series. Each key becomes var(--color-<key>).",
+      required: true,
+    },
+    children: {
+      type: "ReactElement",
+      description: "One Recharts chart: BarChart, LineChart, AreaChart, PieChart and so on.",
+      required: true,
+    },
+    className: {
+      type: "string",
+      description: "Override the size or type scale, for example aspect-square or text-base.",
+    },
+  }}
+/>
+
+### SlideChartCaption
+
+The source line under the plot. Renders a `figcaption`, which also gives the figure its accessible name.
