@@ -96,6 +96,9 @@
           "type": "registry:component",
           "target": "components/ui/slide-cn/use-keyboard-navigation.ts"
         }
+      ],
+      "devDependencies": [
+        "@types/react-dom"
       ]
     },
     {
@@ -225,6 +228,9 @@
           "type": "registry:component",
           "target": "components/ui/slide-cn/use-keyboard-navigation.ts"
         }
+      ],
+      "devDependencies": [
+        "@types/react-dom"
       ]
     },
     {
