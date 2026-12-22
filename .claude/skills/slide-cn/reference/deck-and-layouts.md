@@ -122,7 +122,7 @@ import { useSlideSteps } from "@/components/ui/slide-cn/slide";
 - A hidden step is invisible but keeps its space, cannot be focused, and is skipped by screen readers.
 - Steps reveal in the order they appear on the slide. Outside a `Slide`, a step is always shown.
 - The wrapping `div` stretches like any block, and what is inside keeps its own sizing.
-- A step can wrap anything that is not itself stepped: a `Card`, a `Callout`, one pane of a split. Do not put a `Step`, a `Diagram` with steps or a `useSlideSteps` component inside a `Step`: the inner one takes its turns first, while its wrapper is still hidden.
+- A step can wrap anything that is not itself stepped: a `Card`, a `Callout`, one pane of a split. A `Step` may also wrap stepped content (another `Step`, a `Diagram` with steps): the wrapper appears first, then the inner steps run.
 
 ```tsx
 <HeaderWithContentContent className="grid content-center gap-6 @3xl/slide:grid-cols-3">

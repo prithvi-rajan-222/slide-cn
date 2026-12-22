@@ -139,7 +139,7 @@ import { Step } from "@/components/ui/slide-cn/step";
 - `useSlideSteps(count)` (from `slide`) is the hook underneath: it claims `count` steps and returns how many are revealed, `0` to `count`. Use it for a custom stepped component.
 - `Diagram` builds up through the same mechanism when its nodes or edges have a `step`.
 - Steps on one slide take their turns in the order they appear on it, whichever of the three mechanisms they come from.
-- Keep stepped things side by side, never one inside another. A `Step`, a stepped `Diagram` or a `useSlideSteps` component placed inside a `Step` takes its turns before the wrapper appears, so presses are spent on content nobody can see.
+- Steps run in tree order: a `Step` appears first, then any stepped content inside it (another `Step`, a stepped `Diagram`), then the next sibling. Prefer stepped things side by side; nest only when the wrapper should appear before its contents build.
 
 Three things look similar and are not: `Step` follows the deck's next key, `Terminal` plays by itself when the slide appears, and `Reveal` opens only when clicked.
 
