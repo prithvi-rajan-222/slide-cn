@@ -1,0 +1,158 @@
+---
+title: Mesh, Aurora and Patterns
+description: A mesh gradient, an animated aurora, and grid, dot and noise layers.
+---
+
+## Overview
+
+Five more backgrounds, all driven by the theme tokens (`--background`, `--background-2`, `--background-3`, `--primary`, `--foreground`), so they change with your theme and with light and dark mode.
+
+| Background | What it is |
+| --- | --- |
+| `MeshGradient` | Soft pools of the three background colours with a glow of the primary colour. Static. |
+| `Aurora` | The same colours as slow drifting blurs. Animated, and still under reduced motion. |
+| `GridPattern` | Thin grid lines. Transparent between the lines. |
+| `DotPattern` | A field of small dots. Transparent between the dots. |
+| `Noise` | A film-grain layer to put on top of a gradient. |
+
+`MeshGradient` and `Aurora` paint the whole slide. `GridPattern`, `DotPattern` and `Noise` are see-through, so they work on their own over the page background or nested inside a gradient.
+
+Without a theme, `--background-2` and `--background-3` fall back to tints of `--primary` and `--muted`. The backgrounds still work, in greyscale.
+
+## Installation
+
+<InstallCommand packageName="gradient-mesh" />
+<InstallCommand packageName="aurora" />
+<InstallCommand packageName="pattern-grid" />
+<InstallCommand packageName="pattern-dots" />
+<InstallCommand packageName="noise" />
+
+## Demo
+
+<ComponentDemo description="Five slides, one per background. Click, then use the arrow keys." className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide background={<MeshGradient style={{"--background": "oklch(0.38 0.08 290)", "--background-2": "oklch(0.37 0.08 250)", "--background-3": "oklch(0.36 0.08 210)", "--primary": "oklch(0.89 0.06 250)"}} />}>
+    <TitleSlide className="dark">
+      <TitleSlideHeading className="text-white">MeshGradient</TitleSlideHeading>
+      <TitleSlideSubHeading className="text-white/70">Static pools of colour</TitleSlideSubHeading>
+    </TitleSlide>
+  </Slide>
+  <Slide background={<Aurora style={{"--background": "oklch(0.38 0.08 290)", "--background-2": "oklch(0.37 0.08 250)", "--background-3": "oklch(0.36 0.08 210)", "--primary": "oklch(0.89 0.06 250)"}} />}>
+    <TitleSlide>
+      <TitleSlideHeading className="text-white">Aurora</TitleSlideHeading>
+      <TitleSlideSubHeading className="text-white/70">Drifts slowly</TitleSlideSubHeading>
+    </TitleSlide>
+  </Slide>
+  <Slide background={<GridPattern />}>
+    <TitleSlide>
+      <TitleSlideHeading>GridPattern</TitleSlideHeading>
+      <TitleSlideSubHeading>Fades out at the edges</TitleSlideSubHeading>
+    </TitleSlide>
+  </Slide>
+  <Slide background={<DotPattern />}>
+    <TitleSlide>
+      <TitleSlideHeading>DotPattern</TitleSlideHeading>
+      <TitleSlideSubHeading>Fades out at the edges</TitleSlideSubHeading>
+    </TitleSlide>
+  </Slide>
+  <Slide background={<MeshGradient style={{"--background": "oklch(0.38 0.08 290)", "--background-2": "oklch(0.37 0.08 250)", "--background-3": "oklch(0.36 0.08 210)", "--primary": "oklch(0.89 0.06 250)"}}><GridPattern size={56} /><Noise /></MeshGradient>}>
+    <TitleSlide>
+      <TitleSlideHeading className="text-white">Layered</TitleSlideHeading>
+      <TitleSlideSubHeading className="text-white/70">MeshGradient, GridPattern and Noise</TitleSlideSubHeading>
+    </TitleSlide>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+Pass a background to the `background` prop of `Slide`:
+
+```tsx
+import { MeshGradient } from "@/components/ui/slide-cn/backgrounds/gradients/mesh"
+import { Aurora } from "@/components/ui/slide-cn/backgrounds/aurora"
+import { GridPattern } from "@/components/ui/slide-cn/backgrounds/patterns/grid"
+import { DotPattern } from "@/components/ui/slide-cn/backgrounds/patterns/dots"
+
+<Slide background={<MeshGradient />}>...</Slide>
+<Slide background={<Aurora />}>...</Slide>
+<Slide background={<GridPattern />}>...</Slide>
+<Slide background={<DotPattern />}>...</Slide>
+```
+
+### Pattern size and fade
+
+`size` is the cell size in pixels. Patterns fade out towards the edges by default; turn that off with `fade={false}`.
+
+```tsx
+<Slide background={<GridPattern size={64} />}>...</Slide>
+<Slide background={<DotPattern size={32} fade={false} />}>...</Slide>
+```
+
+## Composition
+
+Every background renders its children on top of itself, in order. Nest them to layer:
+
+```tsx
+import { MeshGradient } from "@/components/ui/slide-cn/backgrounds/gradients/mesh"
+import { GridPattern } from "@/components/ui/slide-cn/backgrounds/patterns/grid"
+import { Noise } from "@/components/ui/slide-cn/backgrounds/noise"
+
+<Slide
+  background={
+    <MeshGradient>
+      <GridPattern size={56} />
+      <Noise />
+    </MeshGradient>
+  }
+>
+  ...
+</Slide>
+```
+
+To use the same background on every slide, keep it in a variable or a small wrapper component:
+
+```tsx
+const background = (
+  <MeshGradient>
+    <Noise />
+  </MeshGradient>
+)
+
+<Deck>
+  <Slide background={background}>...</Slide>
+  <Slide background={background}>...</Slide>
+</Deck>
+```
+
+### Adjusting them
+
+- **Colours**: install a [theme](/docs/themes), or set the variables on one background with `style`, as on the [gradients page](./gradients).
+- **Glow strength** in `MeshGradient` and `Aurora` follows `--slide-glow-opacity` (themes set it to `0.35`).
+- **Grain strength** in `Noise` follows `--slide-noise-opacity`. Or set it directly with a class: `<Noise className="opacity-30" />`.
+- **Pattern colour** comes from `--foreground`. Make a pattern fainter with an opacity class: `<GridPattern className="opacity-50" />`.
+
+### Motion
+
+`Aurora` animates `transform` only, with CSS keyframes on three elements, so it runs on the compositor and needs no JavaScript. It does not animate at all when the viewer has reduced motion turned on. The other four are static CSS.
+
+## Reference
+
+All five render a `div` that fills the layer `Slide` provides, and accept every `div` prop, including `className`, `style` and `children`.
+
+### GridPattern, DotPattern
+
+<TypeTable
+  type={{
+    size: {
+      type: "number",
+      description: "Cell size in pixels: the distance between lines or dots.",
+      default: "48 for GridPattern, 24 for DotPattern"
+    },
+    fade: {
+      type: "boolean",
+      description: "Fade the pattern out towards the edges of the slide.",
+      default: "true"
+    }
+  }}
+/>

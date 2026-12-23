@@ -1,0 +1,488 @@
+---
+title: Build a Pitch Deck in React
+description: Build an investor pitch deck in React, slide by slide. Traction stats, a growth chart, customer logos, a roadmap and a live product demo, all in code.
+---
+
+A pitch deck changes every week. The revenue number moves, a customer signs, the ask goes up. This guide builds a complete eight-slide deck as a React page, with every number in one typed file, so a change to the data is a one-line diff.
+
+This is the finished deck. Click it, then use the arrow keys.
+
+<ComponentDemo description="The deck this guide builds. Slide six holds a live component: click the checklist." className="h-[28rem] overflow-hidden rounded-lg">
+  <GuidePitchDeckDemo />
+</ComponentDemo>
+
+For a full-screen example, open the pitch deck demo at [/demos/pitch-deck](/demos/pitch-deck).
+
+## Pitch deck structure
+
+Most seed and Series A decks follow the same order. Each slide answers one question an investor has, and each maps to one component.
+
+| Slide | Question it answers | Component |
+| --- | --- | --- |
+| Title | Who are you | [TitleSlide](/docs/layouts/title-slide) |
+| Problem | What hurts, and for whom | [HeaderWithContent](/docs/layouts/header-with-content) and [Step](/docs/components/step) |
+| Traction | Is it working | [Stat](/docs/components/stat) |
+| Growth | How fast | [SlideChart](/docs/components/chart) |
+| Customers | Who says so | [LogoCloud](/docs/components/logo-cloud) and [Quote](/docs/components/quote) |
+| Product | What is it | [BrowserFrame](/docs/components/browser-frame) |
+| Roadmap | What comes next | [Timeline](/docs/components/timeline) |
+| The ask | How much, for what | [Stat](/docs/components/stat) |
+
+Add a team slide and a market slide if your story needs them. Keep the order.
+
+## Install the components
+
+You need a React project with [shadcn/ui set up](/docs/installation). Install the default preset, which has the deck, the layouts and most content components:
+
+<InstallCommand packageName="slide-cn-default" />
+
+Charts are a separate item, because they bring in Recharts:
+
+<InstallCommand packageName="slide-chart" />
+
+The customer quote uses a shadcn `Avatar`. The product demo uses a `Button`, which the preset already installs.
+
+```bash
+pnpm dlx shadcn@latest add avatar
+```
+
+## Keep the pitch deck data in one typed file
+
+Put everything that will change in `data.ts`, next to the page. The slides read from it and hold no numbers of their own.
+
+```ts
+// app/pitch/data.ts
+export const company = {
+  name: "Fieldnote",
+  tagline: "Site inspections that write their own reports",
+  round: "Seed round, March 2026",
+}
+
+export const problems = [
+  "Inspectors lose two hours a day retyping notes into reports",
+  "Photos, checklists and signatures live in three different places",
+  "Clients wait four days for a report they need the same afternoon",
+]
+
+export type Metric = {
+  label: string
+  value: number
+  format?: Intl.NumberFormatOptions
+  delta: string
+  context: string
+}
+
+export const traction: Metric[] = [
+  {
+    label: "Monthly recurring revenue",
+    value: 84000,
+    format: { style: "currency", currency: "USD", notation: "compact" },
+    delta: "22%",
+    context: "month over month",
+  },
+  { label: "Paying teams", value: 212, delta: "31", context: "added in February" },
+  {
+    label: "Net revenue retention",
+    value: 1.18,
+    format: { style: "percent" },
+    delta: "6 pts",
+    context: "since launch",
+  },
+]
+
+export const growth = [
+  { month: "Sep", mrr: 21 },
+  { month: "Oct", mrr: 29 },
+  { month: "Nov", mrr: 38 },
+  { month: "Dec", mrr: 52 },
+  { month: "Jan", mrr: 69 },
+  { month: "Feb", mrr: 84 },
+]
+
+export const customers = ["Northwind", "Halcyon", "Quanta", "Harbor", "Orbit", "Meridian"]
+
+export const testimonial = {
+  text: "Reports that took my team an afternoon now leave the site with the inspector.",
+  name: "Elena Novak",
+  role: "Operations Director, Harbor",
+  initials: "EN",
+}
+
+export const roadmap = [
+  { when: "Q2", what: "Offline mode for sites with no signal" },
+  { when: "Q3", what: "Client portal with live report status" },
+  { when: "Q4", what: "Integrations with the three largest asset registers" },
+]
+
+export const ask = {
+  amount: 2.5,
+  runway: "24 months",
+  uses: ["Four engineers", "First two sales hires", "SOC 2"],
+}
+```
+
+The `Metric` type is the useful part. If someone adds a metric and forgets the label, the build fails before an investor sees a blank.
+
+## Build the pitch deck slide by slide
+
+The page is one `Deck` with one `Slide` per slide. `Deck` fills its parent, so a full-screen deck sits in a `fixed inset-0` wrapper.
+
+### Title slide
+
+```tsx
+// app/pitch/page.tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { LinearGradient } from "@/components/ui/slide-cn/backgrounds/gradients/linear"
+import {
+  BrowserFrame,
+  BrowserFrameBar,
+  BrowserFrameContent,
+  BrowserFrameUrl,
+} from "@/components/ui/slide-cn/browser-frame"
+import { Deck } from "@/components/ui/slide-cn/deck"
+import {
+  HeaderWithContent,
+  HeaderWithContentContent,
+  HeaderWithContentHeader,
+} from "@/components/ui/slide-cn/header-with-content"
+import {
+  HorizontalSplit,
+  HorizontalSplitLeft,
+  HorizontalSplitRight,
+} from "@/components/ui/slide-cn/horizontal-split"
+import {
+  LogoCloud,
+  LogoCloudItem,
+  LogoCloudList,
+  LogoCloudTitle,
+} from "@/components/ui/slide-cn/logo-cloud"
+import {
+  Quote,
+  QuoteAuthor,
+  QuoteContent,
+  QuoteName,
+  QuoteRole,
+} from "@/components/ui/slide-cn/quote"
+import { Slide } from "@/components/ui/slide-cn/slide"
+import {
+  Stat,
+  StatDelta,
+  StatDescription,
+  StatGroup,
+  StatLabel,
+  StatNumber,
+  StatValue,
+} from "@/components/ui/slide-cn/stat"
+import { Step } from "@/components/ui/slide-cn/step"
+import { Timeline, TimelineItem } from "@/components/ui/slide-cn/timeline"
+import {
+  TitleSlide,
+  TitleSlideHeading,
+  TitleSlideMeta,
+  TitleSlideSubHeading,
+} from "@/components/ui/slide-cn/title-slide"
+
+import { ask, company, customers, problems, roadmap, testimonial, traction } from "./data"
+import { GrowthChart } from "./growth-chart"
+import { ProductDemo } from "./product-demo"
+
+export default function PitchDeck() {
+  return (
+    <div className="fixed inset-0">
+      <Deck aria-label={`${company.name} pitch deck`}>
+        <Slide background={<LinearGradient />}>
+          <TitleSlide>
+            <TitleSlideHeading>{company.name}</TitleSlideHeading>
+            <TitleSlideSubHeading>{company.tagline}</TitleSlideSubHeading>
+            <TitleSlideMeta>{company.round}</TitleSlideMeta>
+          </TitleSlide>
+        </Slide>
+
+        {/* the other slides go here */}
+      </Deck>
+    </div>
+  )
+}
+```
+
+Those imports cover every slide in this guide, including the two local files `growth-chart.tsx` and `product-demo.tsx` that come later. Every part is a named export from its component file, for example `TitleSlideHeading` from `title-slide`. The [background](/docs/backgrounds) is a prop on `Slide`.
+
+### Problem slide
+
+Write the claim in the heading and reveal the evidence one press at a time. `Step` hides its content until you press the next key, and `asChild` puts that behaviour on the `li` itself.
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>Inspection reports are still typed up by hand</HeaderWithContentHeader>
+    <HeaderWithContentContent>
+      <ul className="grid list-disc gap-4 pl-6">
+        {problems.map((problem) => (
+          <Step asChild key={problem}>
+            <li>{problem}</li>
+          </Step>
+        ))}
+      </ul>
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+### Traction slide with Stat and StatNumber
+
+`StatGroup` lays the metrics out in equal columns. `StatNumber` counts up to the value when the slide appears and takes `Intl.NumberFormat` options, so `84000` renders as `$84K` and `1.18` as `118%` without string handling.
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>Teams pay, stay and expand</HeaderWithContentHeader>
+    <HeaderWithContentContent className="flex items-center">
+      <StatGroup>
+        {traction.map((metric, i) => (
+          <Stat key={metric.label}>
+            <StatLabel>{metric.label}</StatLabel>
+            <StatValue>
+              <StatNumber value={metric.value} format={metric.format} delay={i * 0.1} />
+            </StatValue>
+            <StatDescription>
+              <StatDelta trend="up">{metric.delta}</StatDelta> {metric.context}
+            </StatDescription>
+          </Stat>
+        ))}
+      </StatGroup>
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+Three or four stats is the limit for one slide. If you have eight, pick the three an investor will repeat to a partner.
+
+### Growth slide with SlideChart
+
+`SlideChart` is a frame around the shadcn chart. You write Recharts as usual, and the frame sizes the plot and its type to the slide. Recharts needs the browser, so the chart goes in its own client file.
+
+```tsx
+// app/pitch/growth-chart.tsx
+"use client"
+
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
+
+import { ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
+import {
+  SlideChart,
+  SlideChartCaption,
+  SlideChartContent,
+  SlideChartHeader,
+  SlideChartTitle,
+} from "@/components/ui/slide-cn/slide-chart"
+
+import { growth } from "./data"
+
+const config = {
+  mrr: { label: "MRR ($k)", color: "var(--chart-1)" },
+} satisfies ChartConfig
+
+const multiple = growth[growth.length - 1].mrr / growth[0].mrr
+
+export function GrowthChart() {
+  return (
+    <SlideChart>
+      <SlideChartHeader>
+        <SlideChartTitle>
+          Revenue grew {multiple.toFixed(0)}x in {growth.length - 1} months
+        </SlideChartTitle>
+      </SlideChartHeader>
+      <SlideChartContent config={config}>
+        <AreaChart accessibilityLayer data={growth} margin={{ left: 8, right: 16, top: 8 }}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+          <YAxis tickLine={false} axisLine={false} width="auto" unit="k" />
+          <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+          <Area
+            dataKey="mrr"
+            type="monotone"
+            stroke="var(--color-mrr)"
+            strokeWidth={3}
+            fill="var(--color-mrr)"
+            fillOpacity={0.2}
+          />
+        </AreaChart>
+      </SlideChartContent>
+      <SlideChartCaption>Source: billing data, monthly recurring revenue in $k</SlideChartCaption>
+    </SlideChart>
+  )
+}
+```
+
+The chart needs a parent with a height, so give it the whole slide:
+
+```tsx
+<Slide>
+  <div className="h-full w-full p-8">
+    <GrowthChart />
+  </div>
+</Slide>
+```
+
+Look at the title. It is computed from the data, so the headline and the chart cannot disagree.
+
+### Customers slide with LogoCloud and Quote
+
+Logos on one side, one customer in their own words on the other. `tone="mono"` draws every logo in the text colour so a wall of brand colours does not fight your theme. The example uses names as text. Swap in an `img` or an inline SVG per item when you have the files.
+
+```tsx
+<Slide>
+  <HorizontalSplit className="gap-12 p-12">
+    <HorizontalSplitLeft className="flex items-center">
+      <LogoCloud tone="mono">
+        <LogoCloudTitle>Running inspections for</LogoCloudTitle>
+        <LogoCloudList className="[--logo-cloud-columns:2]">
+          {customers.map((name) => (
+            <LogoCloudItem key={name}>{name}</LogoCloudItem>
+          ))}
+        </LogoCloudList>
+      </LogoCloud>
+    </HorizontalSplitLeft>
+    <HorizontalSplitRight className="flex items-center">
+      <Quote>
+        <QuoteContent>{testimonial.text}</QuoteContent>
+        <QuoteAuthor>
+          <Avatar>
+            <AvatarFallback>{testimonial.initials}</AvatarFallback>
+          </Avatar>
+          <QuoteName>{testimonial.name}</QuoteName>
+          <QuoteRole>{testimonial.role}</QuoteRole>
+        </QuoteAuthor>
+      </Quote>
+    </HorizontalSplitRight>
+  </HorizontalSplit>
+</Slide>
+```
+
+Do not type quote marks into `QuoteContent`. It adds them.
+
+### Roadmap slide with Timeline
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>What the round pays for</HeaderWithContentHeader>
+    <HeaderWithContentContent className="flex items-center">
+      <Timeline>
+        {roadmap.map((item) => (
+          <TimelineItem key={item.when} label={item.when}>
+            {item.what}
+          </TimelineItem>
+        ))}
+      </Timeline>
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+### The ask
+
+The last slide is one number. `size="xl"` is made for a stat that has the slide to itself.
+
+```tsx
+<Slide background={<LinearGradient />}>
+  <div className="flex h-full flex-col items-center justify-center gap-8 p-12">
+    <Stat size="xl" align="center">
+      <StatLabel>Raising to reach {ask.runway} of runway</StatLabel>
+      <StatValue>
+        $<StatNumber value={ask.amount} />M
+      </StatValue>
+      <StatDescription>{ask.uses.join(" · ")}</StatDescription>
+    </Stat>
+  </div>
+</Slide>
+```
+
+## What a pitch deck in code gives you that slides do not
+
+### Numbers that update
+
+When February closes, you add one row to `growth` and change one value in `traction`. The chart redraws, its title recomputes, and the stat counts to the new figure. Nothing is retyped on a slide, and the pull request shows exactly which numbers changed since the last version an investor saw.
+
+Because the data is plain TypeScript, it does not have to be typed in by hand at all. `data.ts` can import a JSON file that a script exports from your billing system.
+
+### The live product in a BrowserFrame
+
+A screenshot shows that the product exists. A working component shows that it works. Anything you render inside a slide keeps its own state and handles its own clicks, so you can put a real piece of your app in a `BrowserFrame` and use it in the meeting.
+
+```tsx
+// app/pitch/product-demo.tsx
+"use client"
+
+import * as React from "react"
+
+import { Button } from "@/components/ui/button"
+
+const checklist = ["Fire exits clear", "Extinguishers in date", "Scaffold tagged"]
+
+export function ProductDemo() {
+  const [done, setDone] = React.useState<string[]>([])
+
+  return (
+    <div className="flex h-full flex-col gap-4 p-6 text-left">
+      <p className="text-lg font-semibold text-foreground">
+        Harbor Tower, level 4: {done.length} of {checklist.length} checked
+      </p>
+      {checklist.map((item) => (
+        <Button
+          key={item}
+          variant={done.includes(item) ? "default" : "outline"}
+          className="justify-start"
+          onClick={() =>
+            setDone((list) =>
+              list.includes(item) ? list.filter((i) => i !== item) : [...list, item]
+            )
+          }
+        >
+          {item}
+        </Button>
+      ))}
+      {done.length === checklist.length && (
+        <p className="text-base text-muted-foreground">Report sent to the client.</p>
+      )}
+    </div>
+  )
+}
+```
+
+In a real deck, `ProductDemo` is a component imported from your app, fed with fixture data.
+
+```tsx
+<Slide>
+  <HorizontalSplit ratio={0.4} className="gap-8 p-8">
+    <HorizontalSplitLeft className="flex flex-col justify-center gap-4">
+      <h2 className="text-4xl font-bold tracking-tight">This is the product, not a screenshot</h2>
+      <p className="text-xl text-muted-foreground">Tick the checklist. The report sends itself.</p>
+    </HorizontalSplitLeft>
+    <HorizontalSplitRight className="min-h-80">
+      <BrowserFrame className="h-full">
+        <BrowserFrameBar>
+          <BrowserFrameUrl>app.fieldnote.example/inspections/412</BrowserFrameUrl>
+        </BrowserFrameBar>
+        <BrowserFrameContent>
+          <ProductDemo />
+        </BrowserFrameContent>
+      </BrowserFrame>
+    </HorizontalSplitRight>
+  </HorizontalSplit>
+</Slide>
+```
+
+Space on a focused button presses the button, and the arrow keys still change slide. Do not make the demo depend on a network call. Use local state or fixtures, so the slide works on a conference room guest network.
+
+### The same design system as the product
+
+The deck uses your Tailwind theme tokens, so it matches the product without a template. See [presentation slides with shadcn/ui](/docs/shadcn-presentation-slides) for how the theme carries over.
+
+## Things to know before the meeting
+
+- **No PDF export.** Investors often ask for the deck as a file afterwards. Slide-CN does not produce one. Deploy the deck and send the link.
+- **Notes need a second window.** Add `notes` to each `<Slide>` and press P for the [presenter view](/docs/components/deck#presenting). It must be in the same browser as the deck, so it does not help if you present from someone else's machine.
+- **Add `hash` to link to a slide.** `<Deck hash>` keeps the slide in the URL, so "see slide 8" can be a link.
+
+If those matter more to you than live components, [Slidev is a better fit](/docs/slide-cn-vs-slidev). If you want an agent to write the first draft of the deck, see [build a presentation with Claude Code](/docs/build-a-presentation-with-claude-code).

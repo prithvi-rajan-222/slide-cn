@@ -1,49 +1,100 @@
 ---
 title: CodeBlock
-description: Display code snippets with syntax highlighting.
+description: Syntax-highlighted code sized for a slide, with line highlighting.
 ---
 
 ## Overview
-Add a code block to your slide. You can use it to display code snippets with syntax highlighting in your slides.
+
+`CodeBlock` shows a snippet of code on a slide. Its colours come from your theme tokens, so it follows light and dark mode and any theme you install. It can show a file name and can highlight the lines you are talking about while dimming the rest.
+
+It is for display only. There is no copy button, editing or execution. Keep snippets short: if the audience has to scroll, it is too long for a slide.
 
 ## Installation
+
 <InstallCommand packageName="code-block" />
 
 ## Demo
-<ComponentDemo description="A code block with syntax highlighting and line numbers" className="p-8">
-  <div className="w-full max-w-2xl">
-    <CodeBlockComponent 
-      code={`function greet(name) {\n  console.log("Hello, " + name + "!");\n  return true;\n}\n\nconst result = greet("World");`}
-      language="javascript"
-      showLineNumbers={true}
-    />
-  </div>
+
+<ComponentDemo description="A file name header and highlighted lines" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide>
+    <div className="flex h-full items-center justify-center p-6">
+      <CodeBlockComponent
+        title="greet.ts"
+        language="typescript"
+        highlightLines={[[2, 3]]}
+        code={`export function greet(name: string) {\n  const message = "Hello, " + name\n  console.log(message)\n  return message\n}`}
+        className="max-w-xl"
+      />
+    </div>
+  </Slide>
+</Deck>
 </ComponentDemo>
 
-
 ## Usage
+
 ```tsx
 import { CodeBlock } from "@/components/ui/slide-cn/code-block"
 
-const sampleCode = `function greet(name) {
-  return "Hello, " + name;
-}
+const code = `export function greet(name: string) {
+  return "Hello, " + name
+}`
 
-console.log(greet("World"));`
-
-export function FifthSlide() {
-	return (
-		<HeaderWithContent>
-			<HeaderWithContent.Header>Code Block Demo</HeaderWithContent.Header>
-			<HeaderWithContent.Content>
-				<div className="w-full max-w-3xl mx-auto">
-					<CodeBlock code={sampleCode} language="javascript" />
-				</div>
-			</HeaderWithContent.Content>
-		</HeaderWithContent>
-	)
-}
+<CodeBlock code={code} language="typescript" />
 ```
+
+### File name and highlighted lines
+
+`highlightLines` takes 1-based line numbers. A `[start, end]` pair is an inclusive range. When it is set, the other lines are dimmed.
+
+```tsx
+<CodeBlock
+  title="greet.ts"
+  language="typescript"
+  code={code}
+  highlightLines={[1, [3, 5]]}
+/>
+```
+
+### One-liners
+
+```tsx
+<CodeBlock
+  language="bash"
+  showLineNumbers={false}
+  code="pnpm dlx shadcn@latest add @slide-cn/slide-cn-default"
+/>
+```
+
+## Composition
+
+The block fills the width of its parent and scrolls sideways if a line is too long. Size it by sizing the parent, or with a `max-w-*` class.
+
+It is never taller than its parent (`max-h-full`). When the parent has a set height, such as a split pane or a grid cell with `min-h-0`, long code scrolls inside the block instead of running off the slide.
+
+```tsx
+<HorizontalSplit ratio={0.4}>
+  <HorizontalSplitLeft className="flex flex-col justify-center gap-4 p-8">
+    <h2 className="text-4xl font-bold">One function</h2>
+    <p className="text-xl text-muted-foreground">Lines 2 and 3 do the work.</p>
+  </HorizontalSplitLeft>
+  <HorizontalSplitRight className="flex items-center p-8">
+    <CodeBlock code={code} language="typescript" highlightLines={[[2, 3]]} />
+  </HorizontalSplitRight>
+</HorizontalSplit>
+```
+
+**Font size** steps up with the slide: 14px, then 16px, then 18px on a full-size slide. A size class replaces all three steps, so `className="text-2xl"` for a three-line snippet is 24px at every slide size.
+
+**Touch.** A swipe that starts on the code changes the slide as usual. Only a block that really overflows sideways keeps horizontal swipes for its own scrolling.
+
+**Colours** are CSS variables set on the root, built from `--chart-1` to `--chart-5`. Override one with a class:
+
+```tsx
+<CodeBlock code={code} className="[--code-keyword:var(--primary)]" />
+```
+
+The variables are `--code-comment`, `--code-punctuation`, `--code-keyword`, `--code-string`, `--code-function`, `--code-number` and `--code-tag`.
 
 ## Reference
 
@@ -51,18 +102,34 @@ export function FifthSlide() {
   type={{
     code: {
       type: "string",
-      description: "The code string to display.",
-      default: "-"
+      description: "The code to display.",
+      required: true,
     },
     language: {
       type: "string",
-      description: "The language for syntax highlighting.",
+      description: "Prism language name, for example tsx, python or bash.",
       default: '"javascript"'
     },
     showLineNumbers: {
       type: "boolean",
-      description: "Whether to show line numbers in the block.",
+      description: "Show line numbers in the gutter.",
       default: "true"
+    },
+    title: {
+      type: "ReactNode",
+      description: "File name or label shown in a header bar.",
+    },
+    highlightLines: {
+      type: "(number | [number, number])[]",
+      description: "1-based lines to emphasise. A pair is an inclusive range. Other lines are dimmed.",
+    },
+    className: {
+      type: "string",
+      description: "Classes for the root element.",
+    },
+    "...props": {
+      type: 'React.ComponentProps<"div">',
+      description: "Any other div prop is passed to the root.",
     }
   }}
 />

@@ -1,0 +1,184 @@
+---
+title: Whiteboard
+description: An Excalidraw drawing on a slide. Show a saved sketch, or draw live during the talk.
+---
+
+## Overview
+Use a Whiteboard when a hand-drawn sketch says it better than a tidy diagram, or when you want to draw while you talk. It is built on [Excalidraw](https://excalidraw.com) and has two modes:
+
+- **Static** (the default) shows a scene you saved from Excalidraw. It is drawn as an SVG, so it stays sharp at any size, has no background of its own and follows the light or dark scheme of the deck it is in. No editor is mounted and no keys are captured.
+- **Live** mounts the real Excalidraw editor on the slide, optionally starting from a saved scene.
+
+Be aware of the weight. Excalidraw is about 1 MB of JavaScript after gzip (2.8 MB before), and static mode needs the same download as live mode because the SVG is produced by Excalidraw itself. It is loaded on demand the first time a Whiteboard is shown, so slides that do not use one are not affected. If you only need a fixed picture and care about load time, export an SVG from Excalidraw and use [SlideImage](/docs/components/slide-image).
+
+For boxes and arrows that match your theme and build up step by step, use a [Diagram](/docs/components/diagram).
+
+## Installation
+<InstallCommand packageName="whiteboard" />
+
+This adds `@excalidraw/excalidraw`. Whiteboard is not part of `slide-cn-default`.
+
+There is nothing else to set up in Next.js: the component imports Excalidraw and its stylesheet itself, in the browser. Any bundler that can import a CSS file from JavaScript (Vite included) should behave the same way.
+
+## Before a talk
+
+Two things reach for the network the first time a whiteboard slide is shown. Sort both out before you are on stage.
+
+**1. Load Excalidraw when the deck opens.** Otherwise it is fetched when the slide appears, and the slide waits. Call `preloadWhiteboard()` once, next to your deck:
+
+```tsx
+"use client"
+
+import * as React from "react"
+
+import { Deck } from "@/components/ui/slide-cn/deck"
+import { preloadWhiteboard } from "@/components/ui/slide-cn/whiteboard"
+
+export default function Talk() {
+  React.useEffect(() => preloadWhiteboard(), [])
+
+  return <Deck>{/* slides */}</Deck>
+}
+```
+
+**2. Serve the fonts yourself.** Any scene with text downloads Excalidraw's hand-drawn fonts from a CDN (`esm.sh`). With no wifi the text falls back to a plain font. Copy the fonts into your project once:
+
+```bash
+mkdir -p public/excalidraw
+cp -R node_modules/@excalidraw/excalidraw/dist/prod/fonts public/excalidraw/fonts
+rm -rf public/excalidraw/fonts/Xiaolai
+```
+
+`Xiaolai` is the Chinese handwriting font and is 12 of the folder's 13 MB. Keep it only if your drawings have Chinese text. Then tell Excalidraw where the fonts are, before the deck renders:
+
+```tsx
+"use client"
+
+if (typeof window !== "undefined") {
+  ;(window as Window & { EXCALIDRAW_ASSET_PATH?: string }).EXCALIDRAW_ASSET_PATH = "/excalidraw/"
+}
+```
+
+## Demo
+<ComponentDemo description="Slide one is a saved sketch. Slide two is the live editor: draw on it, press Done drawing, change slide, and come back." className="p-8 h-[40rem] rounded-lg">
+<Deck keyboard="focus" className="h-[40rem]">
+  <Slide>
+    <div className="flex h-full items-center justify-center p-8">
+      <WhiteboardDemo className="h-full" />
+    </div>
+  </Slide>
+  <Slide>
+    <div className="h-full p-4">
+      <WhiteboardDemo live name="docs-demo" className="aspect-auto h-full" />
+    </div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+### Show a saved sketch
+
+Draw on [excalidraw.com](https://excalidraw.com), choose "Save to..." and save to disk. The `.excalidraw` file is JSON. Rename it to `.json` (or keep the name and configure your bundler to load it as JSON), put it next to your deck and import it.
+
+```tsx
+import { Whiteboard } from "@/components/ui/slide-cn/whiteboard"
+
+import scene from "./request-flow.excalidraw.json"
+
+<Whiteboard scene={scene} aria-label="Request flow: browser, API, then the cache and the database" />
+```
+
+The drawing's own background colour is ignored, so it sits on whatever the slide has behind it. On a dark deck Excalidraw's dark palette is used. The whiteboard works that out from the colour tokens around it (dark when `--background` is darker than `--foreground`), so a deck that sets its own tokens is followed even when the page around it is in the other mode. Set `theme` to override it.
+
+When the deck draws a slide as a still (the presenter's next-slide preview), a `live` whiteboard is shown as a picture of what has been drawn so far, with no editor.
+
+### Draw during the talk
+
+```tsx
+<Slide>
+  <div className="flex h-full flex-col gap-6 p-12">
+    <h2 className="text-5xl font-bold tracking-tight">Let's sketch it</h2>
+    <Whiteboard live name="sketch" className="aspect-auto flex-1" aria-label="Whiteboard" />
+  </div>
+</Slide>
+```
+
+`name` matters. A deck shows one slide at a time, so the editor is removed when you leave the slide. With a `name`, what you drew is kept in memory and put back when you return. It lasts until the page is reloaded. Use a different name for each live whiteboard.
+
+To annotate an existing sketch, pass both: `<Whiteboard live name="annotate" scene={scene} />`.
+
+### Keep the drawing
+
+`onSceneChange` is called with the scene on every change, which means dozens of times during one drag. Wait for a pause before you save it, then pass it back as `scene` next time.
+
+```tsx
+const timer = React.useRef<number | undefined>(undefined)
+
+<Whiteboard
+  live
+  name="sketch"
+  onSceneChange={(scene) => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      localStorage.setItem("sketch", JSON.stringify(scene))
+    }, 500)
+  }}
+/>
+```
+
+## Composition
+
+**Sizing.** A static whiteboard is as wide as its parent and takes the shape of the drawing, worked out from the scene before anything is downloaded, so the slide does not jump. A live one is 16:9 by default. Neither grows taller than its parent. To fill a region, give it a height: `className="h-full"` for static, `className="aspect-auto h-full"` or `"aspect-auto flex-1"` for live.
+
+**A full-slide board.** Drop the frame and the footer:
+
+```tsx
+<Slide footer={null}>
+  <Whiteboard live name="board" className="aspect-auto h-full rounded-none border-0" aria-label="Whiteboard" />
+</Slide>
+```
+
+**Keyboard and getting back to the slides.** A static whiteboard takes no keys. In live mode, once you click into the editor, the arrow keys and Space belong to Excalidraw (they nudge shapes and pan), so they do not change slide. To hand the keys back to the deck, press **Esc** when no tool, text box or menu is open, or press the **Done drawing** button in the bar under the board. The next arrow key then changes slide as usual.
+
+**Touch.** Swiping over the canvas draws or pans. Swipe on the bar under the board, or anywhere else on the slide, to change slide.
+
+**When something goes wrong.** A scene that is not valid Excalidraw data shows a quiet "could not be shown" box instead of breaking the deck (a live board starts empty), and the reason is logged in development. If Excalidraw itself cannot be downloaded, the box says so and offers to try again.
+
+**Small spaces.** The live editor needs room for its toolbars. Below 730 pixels wide or 500 pixels tall Excalidraw switches to its compact mobile layout, which works but leaves little canvas. Static mode has no such limit.
+
+## Reference
+
+### Whiteboard
+
+Also accepts every `div` prop. Give it an `aria-label` that says what the drawing shows.
+
+<TypeTable
+  type={{
+    scene: {
+      type: "WhiteboardScene",
+      description: "The parsed JSON of an .excalidraw file: { elements, appState?, files? }. In live mode it is the starting point.",
+    },
+    live: {
+      type: "boolean",
+      description: "Mount the Excalidraw editor. Without it the scene is a static SVG.",
+      default: "false",
+    },
+    name: {
+      type: "string",
+      description: "Live mode. Keeps the drawing in memory under this name, so it survives slide changes until the page reloads.",
+    },
+    theme: {
+      type: '"light" | "dark"',
+      description: "Defaults to the scheme of the colour tokens around the whiteboard: dark when --background is darker than --foreground. Falls back to the nearest .dark or .light ancestor.",
+    },
+    onSceneChange: {
+      type: "(scene: WhiteboardScene) => void",
+      description: "Live mode. Called on every change, many times per drag. Debounce before saving.",
+    },
+  }}
+/>
+
+### preloadWhiteboard
+
+`preloadWhiteboard(): void` starts downloading Excalidraw and its stylesheet. Call it once when the deck opens. It is safe to call more than once and does nothing on the server.

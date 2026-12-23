@@ -1,0 +1,292 @@
+---
+title: Terminal
+description: A terminal window that types out commands and shows their output when the slide appears.
+---
+
+## Overview
+Use a Terminal to walk an audience through a CLI session: installing a package, running a build, deploying. Each command is typed out, its output appears, and the next command starts. It plays on its own when the slide comes on screen, so you can keep talking.
+
+It is a scripted replay, not a real shell. To show source code, use [CodeBlock](/docs/components/code-block). To show a web page or a running component, use [BrowserFrame](/docs/components/browser-frame).
+
+## Installation
+<InstallCommand packageName="terminal" />
+
+## Demo
+<ComponentDemo description="Plays when the slide appears. Use the replay button in the title bar to run it again." className="p-8 h-96 rounded-lg">
+<Deck keyboard="focus" className="h-96">
+  <Slide>
+    <div className="flex h-full w-full items-center justify-center p-6">
+      <Terminal className="max-w-2xl">
+        <TerminalHeader>
+          <TerminalTitle>~/talks/react-conf</TerminalTitle>
+          <TerminalReplay />
+        </TerminalHeader>
+        <TerminalContent>
+          <TerminalCommand>pnpm dlx shadcn@latest add @slide-cn/terminal</TerminalCommand>
+          <TerminalOutput>Installing dependencies ...</TerminalOutput>
+          <TerminalOutput delay={900} variant="success">Done. Added terminal.tsx</TerminalOutput>
+          <TerminalCommand>pnpm dev</TerminalCommand>
+          <TerminalOutput>Ready on http://localhost:3000</TerminalOutput>
+          <TerminalCommand />
+        </TerminalContent>
+      </Terminal>
+    </div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+A terminal is a list of steps. `TerminalCommand` and `TerminalOutput` run one after the other, in the order they are written.
+
+```tsx
+import {
+  Terminal,
+  TerminalCommand,
+  TerminalContent,
+  TerminalHeader,
+  TerminalOutput,
+  TerminalTitle,
+} from "@/components/ui/slide-cn/terminal"
+
+<Terminal>
+  <TerminalHeader>
+    <TerminalTitle>zsh</TerminalTitle>
+  </TerminalHeader>
+  <TerminalContent>
+    <TerminalCommand>pnpm build</TerminalCommand>
+    <TerminalOutput>Compiled successfully in 4.2s</TerminalOutput>
+  </TerminalContent>
+</Terminal>
+```
+
+### Pacing
+
+`speed` on `Terminal` is the time per typed character. `delay` on a command is the pause before typing starts. `delay` on an output is how long the command appears to run before the output shows. Several outputs in a row appear one at a time, which reads as a log streaming in.
+
+End with an empty `TerminalCommand` to leave a prompt with a blinking cursor.
+
+```tsx
+<Terminal speed={30}>
+  <TerminalContent>
+    <TerminalCommand delay={1000}>pnpm test</TerminalCommand>
+    <TerminalOutput>Running 48 tests ...</TerminalOutput>
+    <TerminalOutput delay={1500} variant="success">47 passed</TerminalOutput>
+    <TerminalOutput variant="error">1 failed</TerminalOutput>
+    <TerminalCommand />
+  </TerminalContent>
+</Terminal>
+```
+
+### Without animation
+
+`animate={false}` renders the finished session straight away. Use it for screenshots or a slide you want to talk over without movement. The terminal also skips the animation on its own when the viewer has asked for reduced motion, when the page is printed, and when the deck draws the slide as a still (the print view and the presenter's next-slide preview).
+
+<ComponentDemo description="animate={false} and every output variant" className="p-8">
+  <Terminal animate={false} className="max-w-xl">
+    <TerminalHeader>
+      <TerminalTitle>pnpm test</TerminalTitle>
+    </TerminalHeader>
+    <TerminalContent>
+      <TerminalCommand>pnpm test</TerminalCommand>
+      <TerminalOutput>default: 48 tests in 6 files</TerminalOutput>
+      <TerminalOutput variant="success">success: 47 passed</TerminalOutput>
+      <TerminalOutput variant="error">error: 1 failed</TerminalOutput>
+    </TerminalContent>
+  </Terminal>
+</ComponentDemo>
+
+```tsx
+<Terminal animate={false}>
+  <TerminalContent>
+    <TerminalCommand>pnpm test</TerminalCommand>
+    <TerminalOutput variant="success">47 passed</TerminalOutput>
+  </TerminalContent>
+</Terminal>
+```
+
+### A dark window on a light slide
+
+The terminal follows the theme. `variant="dark"` keeps it dark on any slide. The window's surface is mixed from the deck's own `--background`, so it keeps the deck's tint, and it does not depend on a `.dark` block in your stylesheet or on the theme of the page around the deck.
+
+<ComponentDemo description='variant="dark"' className="p-8">
+  <Terminal variant="dark" animate={false} className="max-w-xl">
+    <TerminalHeader>
+      <TerminalTitle>deploy</TerminalTitle>
+    </TerminalHeader>
+    <TerminalContent>
+      <TerminalCommand>git push origin main</TerminalCommand>
+      <TerminalOutput>{"To github.com:acme/keynote.git\n   4f233d2..9b1c0aa  main -> main"}</TerminalOutput>
+    </TerminalContent>
+  </Terminal>
+</ComponentDemo>
+
+```tsx
+<Terminal variant="dark">
+  <TerminalContent>
+    <TerminalCommand>git push origin main</TerminalCommand>
+    <TerminalOutput>
+      {"To github.com:acme/keynote.git\n   4f233d2..9b1c0aa  main -> main"}
+    </TerminalOutput>
+  </TerminalContent>
+</Terminal>
+```
+
+### Prompts, long lines and rich commands
+
+- `prompt` changes the prompt for one command: `<TerminalCommand prompt=">>>">`.
+- Long lines wrap. Line breaks inside an output are kept, so a multi-line string works. Add `className="whitespace-pre"` to an output that must not wrap, such as a table; the window then scrolls sideways, and while it does a horizontal drag scrolls the terminal and does not change slide.
+- A command is typed character by character only when its children are plain text. If you pass elements, for example to colour a flag, the command appears in one go.
+- Screen readers get each command whole from the start, not letter by letter, and steps that have not played yet are transparent, not hidden, so the full session can be read at any point.
+
+## Composition
+
+The terminal is as wide as its parent and as tall as its content, and it never grows past its parent (`max-h-full`). Steps that have not played yet still take up their space, so the window does not change size while it plays.
+
+When the session is longer than the space, give the terminal a height with `className="h-full"`. The body then scrolls by itself to follow the output.
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>The build, start to finish</HeaderWithContentHeader>
+    <HeaderWithContentContent className="min-h-0">
+      <Terminal className="h-full">
+        <TerminalHeader>
+          <TerminalTitle>pnpm build</TerminalTitle>
+          <TerminalReplay />
+        </TerminalHeader>
+        <TerminalContent>
+          <TerminalCommand>pnpm build</TerminalCommand>
+          <TerminalOutput>Creating an optimized production build ...</TerminalOutput>
+          <TerminalOutput variant="success">Compiled successfully in 4.2s</TerminalOutput>
+        </TerminalContent>
+      </Terminal>
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+Next to other content, put it in one side of a split:
+
+```tsx
+<Slide>
+  <HorizontalSplit ratio={0.4} className="gap-8 p-8">
+    <HorizontalSplitLeft className="flex flex-col justify-center">
+      <h2 className="text-4xl font-bold">One command to deploy</h2>
+    </HorizontalSplitLeft>
+    <HorizontalSplitRight className="flex min-h-0 min-w-0 items-center">
+      <Terminal variant="dark">
+        <TerminalContent>
+          <TerminalCommand>vercel --prod</TerminalCommand>
+          <TerminalOutput variant="success">Production: https://keynote.acme.dev</TerminalOutput>
+        </TerminalContent>
+      </Terminal>
+    </HorizontalSplitRight>
+  </HorizontalSplit>
+</Slide>
+```
+
+The session restarts each time the slide is shown, because the deck mounts one slide at a time. To restart it yourself, add `<TerminalReplay />` to the header (it hands focus back afterwards, so Space still moves to the next slide), or call `replay()` from `useTerminal()` in any component inside the terminal.
+
+## Reference
+
+### Terminal
+
+<TypeTable
+  type={{
+    variant: {
+      type: '"default" | "dark"',
+      description: '"default" follows the theme. "dark" is always a dark window, tinted with the deck\'s background colour.',
+      default: '"default"'
+    },
+    animate: {
+      type: "boolean",
+      description: "Play the session when the terminal mounts. false renders the finished session.",
+      default: "true"
+    },
+    speed: {
+      type: "number",
+      description: "Milliseconds per typed character.",
+      default: "45"
+    },
+    className: {
+      type: "string",
+      description: "Additional CSS classes for the window. Use it for size, for example h-full or max-w-3xl.",
+    }
+  }}
+/>
+
+The root also sets `data-state="playing"` or `data-state="done"`, which you can style against or wait for in a screenshot script.
+
+### TerminalHeader
+
+The title bar with the window dots. Takes any `div` props. Leave it out for a plain panel.
+
+### TerminalTitle
+
+Centred text in the title bar. Takes any `div` props.
+
+### TerminalReplay
+
+A button in the title bar that plays the session again. Takes any `button` props. Children replace the default icon.
+
+### TerminalContent
+
+The scrolling body that holds the steps. Takes any `div` props. The text is 24px on a full-screen slide. A `text-*` class here or on `Terminal` replaces that at every slide size, for example `text-3xl` for a short session in a big room.
+
+### TerminalCommand
+
+<TypeTable
+  type={{
+    children: {
+      type: "ReactNode",
+      description: "The command. Plain text is typed out. Leave empty for an idle prompt.",
+    },
+    prompt: {
+      type: "ReactNode",
+      description: "Shown before the command.",
+      default: '"$"'
+    },
+    delay: {
+      type: "number",
+      description: "Milliseconds to wait before typing starts.",
+      default: "400"
+    }
+  }}
+/>
+
+### TerminalOutput
+
+<TypeTable
+  type={{
+    variant: {
+      type: '"default" | "success" | "error"',
+      description: "Text colour of the output. success and error are a green and a red mixed into the window's text colour, so they follow the deck's tokens and stay readable on tinted themes.",
+      default: '"default"'
+    },
+    delay: {
+      type: "number",
+      description: "Milliseconds between the previous step finishing and this output appearing.",
+      default: "200"
+    },
+    children: {
+      type: "ReactNode",
+      description: "The output. Line breaks in a string are kept.",
+    }
+  }}
+/>
+
+### useTerminal
+
+<TypeTable
+  type={{
+    replay: {
+      type: "() => void",
+      description: "Play the session again from the first step.",
+    },
+    state: {
+      type: '"playing" | "done"',
+      description: "Whether the session is still running.",
+    }
+  }}
+/>

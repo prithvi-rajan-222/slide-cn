@@ -1,0 +1,247 @@
+---
+title: Quote
+description: A testimonial or pull quote with real quote marks, balanced lines and an author.
+---
+
+## Overview
+Use a Quote when someone else's words make your point: a customer testimonial, a line from a review, a pull quote from a paper. It sets the text large and balanced, adds the quote marks for you, and lays out the author with an optional avatar.
+
+Its type scales with the slide, so it stays readable whether the deck is full screen or embedded in a page. Pick a `size` for how much room the quote has: `lg` for a slide of its own, the default beside an image or other content, `sm` for several quotes in cards.
+
+Do not use it to emphasise your own statement. That is a heading, or a [Callout](/docs/components/callout) for a note or warning.
+
+## Installation
+<InstallCommand packageName="quote" />
+
+The avatar is the shadcn [Avatar](https://ui.shadcn.com/docs/components/avatar). Install it if you want author photos: `pnpm dlx shadcn@latest add avatar`.
+
+## Demo
+<ComponentDemo description="Use the arrow buttons to step through a centred quote, a decorative mark, and a grid of small quotes" className="p-8 h-96 rounded-lg">
+<Deck keyboard="focus" className="h-96">
+  <Slide>
+    <div className="flex h-full items-center justify-center p-6">
+      <Quote align="center">
+        <QuoteContent>We stopped arguing about slide templates the day our decks moved into the repo.</QuoteContent>
+        <QuoteAuthor>
+          <Avatar><AvatarFallback>AP</AvatarFallback></Avatar>
+          <QuoteName>Ada Park</QuoteName>
+          <QuoteRole>Head of Design, Northwind</QuoteRole>
+        </QuoteAuthor>
+      </Quote>
+    </div>
+  </Slide>
+  <Slide>
+    <div className="flex h-full items-center p-10">
+      <Quote>
+        <QuoteMark />
+        <QuoteContent>A slide is a component. Once that clicked, everything else was just React.</QuoteContent>
+        <QuoteAuthor>
+          <QuoteName>Sam Whitfield</QuoteName>
+          <QuoteRole>Frontend Lead, Orbit</QuoteRole>
+        </QuoteAuthor>
+      </Quote>
+    </div>
+  </Slide>
+  <Slide>
+    <div className="grid h-full grid-cols-2 content-center gap-4 p-6">
+      <Card>
+        <CardContent className="flex h-full">
+          <Quote size="sm" className="justify-between">
+            <QuoteContent>Our architecture reviews are pull requests now.</QuoteContent>
+            <QuoteAuthor>
+              <Avatar><AvatarFallback>MO</AvatarFallback></Avatar>
+              <QuoteName>Maya Okafor</QuoteName>
+              <QuoteRole>Staff Engineer</QuoteRole>
+            </QuoteAuthor>
+          </Quote>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="flex h-full">
+          <Quote size="sm" className="justify-between">
+            <QuoteContent>Live code on a slide that actually runs.</QuoteContent>
+            <QuoteAuthor>
+              <Avatar><AvatarFallback>PS</AvatarFallback></Avatar>
+              <QuoteName>Priya Shah</QuoteName>
+              <QuoteRole>Developer Advocate</QuoteRole>
+            </QuoteAuthor>
+          </Quote>
+        </CardContent>
+      </Card>
+    </div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+Write the text without quote marks. `QuoteContent` adds the opening and closing marks. When the quote is left-aligned the opening mark hangs to the left of the text, so the first letter lines up with the lines below it and with the author. The quote keeps a small inset for the mark, so a parent with `overflow-hidden` cannot clip it.
+
+```tsx
+import {
+  Quote,
+  QuoteAuthor,
+  QuoteContent,
+  QuoteName,
+  QuoteRole,
+} from "@/components/ui/slide-cn/quote"
+
+<Quote>
+  <QuoteContent>
+    It is the first presentation tool my engineers did not ask to replace.
+  </QuoteContent>
+  <QuoteAuthor>
+    <QuoteName>Rafael Lindqvist</QuoteName>
+    <QuoteRole>CTO, Harbor</QuoteRole>
+  </QuoteAuthor>
+</Quote>
+```
+
+For a longer quote you can put `<p>` elements inside `QuoteContent`. The opening mark goes on the first paragraph and the closing mark on the last.
+
+### Full-slide quote
+`Quote` does not position itself. Centre it with the parent, and use `align="center"` to centre the text and stack the author.
+
+```tsx
+<Slide>
+  <div className="flex h-full items-center justify-center p-12">
+    <Quote size="lg" align="center">
+      <QuoteContent>
+        We stopped arguing about slide templates the day our decks moved into the repo.
+      </QuoteContent>
+      <QuoteAuthor>
+        <Avatar>
+          <AvatarFallback>AP</AvatarFallback>
+        </Avatar>
+        <QuoteName>Ada Park</QuoteName>
+        <QuoteRole>Head of Design, Northwind</QuoteRole>
+      </QuoteAuthor>
+    </Quote>
+  </div>
+</Slide>
+```
+
+### Avatar
+Drop a shadcn `Avatar` into `QuoteAuthor` as its first child. `QuoteAuthor` places it and sizes it to match the quote, so you do not set a size on it.
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+
+<QuoteAuthor>
+  <Avatar>
+    <AvatarImage src="/people/ada.jpg" alt="" />
+    <AvatarFallback>AP</AvatarFallback>
+  </Avatar>
+  <QuoteName>Ada Park</QuoteName>
+  <QuoteRole>Head of Design, Northwind</QuoteRole>
+</QuoteAuthor>
+```
+
+### Decorative mark
+Add `QuoteMark` for one large mark above the text. The inline marks turn off on their own, so you never get both.
+
+```tsx
+<Quote size="lg">
+  <QuoteMark />
+  <QuoteContent>
+    A slide is a component. Once that clicked, everything else was just React.
+  </QuoteContent>
+  <QuoteAuthor>
+    <QuoteName>Sam Whitfield</QuoteName>
+    <QuoteRole>Frontend Lead, Orbit</QuoteRole>
+  </QuoteAuthor>
+</Quote>
+```
+
+`QuoteMark` uses the muted foreground colour so it stays visible on every theme, and it scales with the quote. Change the colour with a class, for example `className="text-primary"`.
+
+## Composition
+
+### Next to an image
+Put the quote in one half of a split. The default size is made for this: large enough to read from the back of the room, small enough to fit half a slide.
+
+```tsx
+<HorizontalSplit className="gap-12 p-12">
+  <img src="/team.jpg" alt="The Fieldnote team" className="h-full w-full rounded-xl object-cover" />
+  <div className="flex flex-col justify-center">
+    <Quote>
+      <QuoteMark />
+      <QuoteContent>We ship the deck with the release now. Same repo, same review.</QuoteContent>
+      <QuoteAuthor>
+        <QuoteName>Elena Novak</QuoteName>
+        <QuoteRole>Product Manager, Fieldnote</QuoteRole>
+      </QuoteAuthor>
+    </Quote>
+  </div>
+</HorizontalSplit>
+```
+
+### Three quotes in cards
+Use `size="sm"` inside a `Card`. `justify-between` on the quote pins the authors to the bottom when the quotes are different lengths.
+
+```tsx
+<div className="grid gap-6 @3xl/slide:grid-cols-3">
+  {testimonials.map((t) => (
+    <Card key={t.name}>
+      <CardContent className="flex h-full">
+        <Quote size="sm" className="justify-between">
+          <QuoteContent>{t.text}</QuoteContent>
+          <QuoteAuthor>
+            <Avatar>
+              <AvatarFallback>{t.initials}</AvatarFallback>
+            </Avatar>
+            <QuoteName>{t.name}</QuoteName>
+            <QuoteRole>{t.role}</QuoteRole>
+          </QuoteAuthor>
+        </Quote>
+      </CardContent>
+    </Card>
+  ))}
+</div>
+```
+
+### Other languages
+The marks follow the language of the page. Set `lang` on the quote when it differs, and the browser picks the right marks.
+
+```tsx
+<Quote lang="de">
+  <QuoteContent>Die Folien liegen jetzt neben dem Code.</QuoteContent>
+</Quote>
+```
+
+To choose the marks yourself, set the CSS `quotes` property with a class on `QuoteContent`, for example `className="[quotes:'«'_'»']"`.
+
+## Reference
+
+### Quote
+Renders a `figure`. Accepts all `figure` props.
+
+<TypeTable
+  type={{
+    align: {
+      type: '"start" | "center"',
+      description: "Left-aligned with a hanging opening mark, or centred with the author stacked under the text.",
+      default: '"start"'
+    },
+    size: {
+      type: '"sm" | "default" | "lg"',
+      description: "How big the quote is. Every size also steps up with the width of the slide.",
+      default: '"default"'
+    },
+  }}
+/>
+
+### QuoteContent
+Renders a `blockquote`. Adds the quote marks, balances the lines and limits the line length. Override the length with a `max-w-*` class.
+
+### QuoteMark
+Renders a decorative `svg`, hidden from screen readers. When present, `QuoteContent` drops its inline marks.
+
+### QuoteAuthor
+Renders a `figcaption`. Lays out an optional avatar (any child with `data-slot="avatar"`) beside `QuoteName` and `QuoteRole`, or above them when the quote is centred.
+
+### QuoteName
+Renders a `div`. The person's name.
+
+### QuoteRole
+Renders a `div`. Their role, company or the source.

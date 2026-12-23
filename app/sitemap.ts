@@ -15,6 +15,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       priority: 1.0,
     },
+    ...["", "/presentations-as-code", "/pitch-deck", "/tech-talk", "/slide-cn-introduction"].map((path) => ({
+      url: `${SITE_URL}/demos${path}`,
+      lastModified: new Date(),
+      priority: 0.8 as const,
+    })),
     ...docsPages,
   ];
 }

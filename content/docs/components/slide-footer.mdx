@@ -1,54 +1,142 @@
 ---
 title: Slide Footer
-description: A footer component for slides
+description: The strip at the bottom of a slide with progress and a navigation hint.
 ---
 
 ## Overview
-Use this component to add a footer to your slides. The default footer shows the slide number, a hint to navigate, and a link to the website. You can customize it to show only the elements you want.
+
+`SlideFooter` shows the slide number on the left, an optional "Built with Slide-CN" credit in the middle and a navigation hint on the right. `Slide` renders one by default, so you only need this page when you want to change or remove it.
+
+It is informational. It does not navigate.
 
 ## Installation
+
 <InstallCommand packageName="slide-footer" />
 
 ## Demo
-<ComponentDemo description="A slide with footer" className="p-8 h-96 rounded-lg">
-<Deck className="h-96">
-  <Slide>
-  <TitleSlide>
-    <TitleSlide.Heading>Check the footer</TitleSlide.Heading>
-  </TitleSlide>
+
+<ComponentDemo description="A slide with the footer, credit turned on" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide footer={<SlideFooter showBranding />}>
+    <TitleSlide>
+      <TitleSlideHeading>Check the footer</TitleSlideHeading>
+    </TitleSlide>
+  </Slide>
+  <Slide footer={<SlideFooter progressLabel="" showHint={false} />}>
+    <TitleSlide>
+      <TitleSlideHeading>Just the number</TitleSlideHeading>
+    </TitleSlide>
   </Slide>
 </Deck>
 </ComponentDemo>
 
 ## Usage
-The slide compoonent already has a footer by default. You can customize it by passing your own footer component, or by modifying the footer component directly.
+
+Every slide has the default footer. Pass your own to `footer` to change it:
+
 ```tsx
-<Slide background={<PixelSnow />} footer={<SlideFooter showAdd={true} />}>
-  <TitleSlideComponent />
+import { SlideFooter } from "@/components/ui/slide-cn/slide-footer"
+
+<Slide footer={<SlideFooter showBranding />}>
+  <TitleSlide>
+    <TitleSlideHeading>Check the footer</TitleSlideHeading>
+  </TitleSlide>
 </Slide>
 ```
 
+Remove the footer from a slide with `null`:
+
+```tsx
+<Slide footer={null}>
+  <TitleSlide>
+    <TitleSlideHeading>No footer here</TitleSlideHeading>
+  </TitleSlide>
+</Slide>
+```
+
+### Other languages
+
+The words in the footer are props:
+
+```tsx
+<SlideFooter progressLabel="Folie" swipeLabel="Wischen" />
+<SlideFooter progressLabel="" />
+```
+
+The second example shows only "3 / 12".
+
+### Size
+
+The footer text is 14px in a small embed and 18px once the slide is about 1024px wide, so it can be read from the room. A larger text class wins at every width. To go smaller than 18px on a full slide, also clear the floor:
+
+```tsx
+<SlideFooter className="text-2xl" />
+<SlideFooter className="text-xs [--slide-footer-min:0px]" />
+```
+
+## Composition
+
+`footer` takes any node, so you can replace the footer with your own component. Read the slide number with [`useDeck()`](./deck):
+
+```tsx
+"use client"
+
+import { useDeck } from "@/components/ui/slide-cn/deck"
+
+export function ConferenceFooter() {
+  const deck = useDeck()
+  return (
+    <footer className="flex justify-between px-6 py-4 text-sm text-muted-foreground">
+      <span>ReactConf 2026</span>
+      <span>
+        {deck.index + 1} / {deck.total}
+      </span>
+    </footer>
+  )
+}
+```
+
 ## Reference
+
 <TypeTable
   type={{
-    className: {
-      type: "string",
-      description: "Optional class name to apply to the footer",
-    },
     showProgress: {
       type: "boolean",
-      description: "Whether to show the slide progress",
+      description: "Show the slide number.",
       default: "true",
     },
     showHint: {
       type: "boolean",
-      description: "Whether to show the navigation hint",
+      description: "Show the navigation hint: arrow keys on larger screens, swipe on small ones.",
       default: "true",
+    },
+    showBranding: {
+      type: "boolean",
+      description: 'Show the "Built with Slide-CN" credit.',
+      default: "false",
     },
     showAdd: {
       type: "boolean",
-      description: "Whether to show a link to a website",
+      description: "Deprecated. The old, misspelt name for showBranding. Still works.",
       default: "false",
     },
+    progressLabel: {
+      type: "string",
+      description: "Word before the slide number. Pass an empty string for just the number.",
+      default: '"Slide"',
+    },
+    swipeLabel: {
+      type: "string",
+      description: "Word next to the swipe arrows on small screens.",
+      default: '"Swipe"',
+    },
+    className: {
+      type: "string",
+      description: "Classes for the footer element.",
+    },
+    "...props": {
+      type: 'React.ComponentProps<"footer">',
+      description: "Any other footer prop is passed to the root.",
+    }
   }}
 />

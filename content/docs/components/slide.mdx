@@ -11,12 +11,12 @@ This is the main Slide component. Use this as the root component for each of you
 
 ## Demo
 <ComponentDemo description="A slide component" className="p-8 h-96 rounded-lg">
-<Deck className="h-96">
+<Deck keyboard="focus" className="h-96">
   <Slide>
   <TitleSlide>
-    <TitleSlide.Heading>Welcome to Slide-CN</TitleSlide.Heading>
-    <TitleSlide.SubHeading>Create beautiful presentations using code</TitleSlide.SubHeading>
-    <TitleSlide.Meta>Internal architecture review - Jan 2026</TitleSlide.Meta>
+    <TitleSlideHeading>Welcome to Slide-CN</TitleSlideHeading>
+    <TitleSlideSubHeading>Create beautiful presentations using code</TitleSlideSubHeading>
+    <TitleSlideMeta>Internal architecture review - Jan 2026</TitleSlideMeta>
   </TitleSlide>
   </Slide>
 </Deck>
@@ -29,10 +29,10 @@ export function FirstSlide() {
 	return (
     <Deck>
       <Slide>
-      <TitleSlide className="h-96 rounded-lg">
-        <TitleSlide.Heading>Welcome to Slide-CN</TitleSlide.Heading>
-        <TitleSlide.SubHeading>Create beautiful presentations using code</TitleSlide.SubHeading>
-        <TitleSlide.Meta>Internal architecture review - Jan 2026</TitleSlide.Meta>
+      <TitleSlide>
+        <TitleSlideHeading>Welcome to Slide-CN</TitleSlideHeading>
+        <TitleSlideSubHeading>Create beautiful presentations using code</TitleSlideSubHeading>
+        <TitleSlideMeta>Internal architecture review - Jan 2026</TitleSlideMeta>
       </TitleSlide>
       </Slide>
     </Deck>
@@ -42,12 +42,12 @@ export function FirstSlide() {
 
 ### With Background
 <ComponentDemo description="A slide component with a custom background" className="p-8 h-96 rounded-lg">
-<Deck className="h-96">
+<Deck keyboard="focus" className="h-96">
   <Slide background={<PixelSnow />}>
   <TitleSlide>
-    <TitleSlide.Heading>Welcome to Slide-CN</TitleSlide.Heading>
-    <TitleSlide.SubHeading>Create beautiful presentations using code</TitleSlide.SubHeading>
-    <TitleSlide.Meta>Internal architecture review - Jan 2026</TitleSlide.Meta>
+    <TitleSlideHeading>Welcome to Slide-CN</TitleSlideHeading>
+    <TitleSlideSubHeading>Create beautiful presentations using code</TitleSlideSubHeading>
+    <TitleSlideMeta>Internal architecture review - Jan 2026</TitleSlideMeta>
   </TitleSlide>
   </Slide>
 </Deck>
@@ -58,9 +58,9 @@ export function FirstSlide() {
     <Deck>
       <Slide background={<PixelSnow/>}>
       <TitleSlide>
-        <TitleSlide.Heading>Welcome to Slide-CN</TitleSlide.Heading>
-        <TitleSlide.SubHeading>Create beautiful presentations using code</TitleSlide.SubHeading>
-        <TitleSlide.Meta>Internal architecture review - Jan 2026</TitleSlide.Meta>
+        <TitleSlideHeading>Welcome to Slide-CN</TitleSlideHeading>
+        <TitleSlideSubHeading>Create beautiful presentations using code</TitleSlideSubHeading>
+        <TitleSlideMeta>Internal architecture review - Jan 2026</TitleSlideMeta>
       </TitleSlide>
       </Slide>
     </Deck>
@@ -68,10 +68,49 @@ export function FirstSlide() {
 }
 ```
 
-This is an easy way to add a background to your slide. Any react component can be used as a background.
-For this example I used the `PixelSnow` component from [ReactBits](https://reactbits.dev/components/pixel-snow).
+Any React component can be a background. Slide-CN ships [several](/docs/backgrounds). This example uses the `PixelSnow` component from [ReactBits](https://reactbits.dev/components/pixel-snow).
 
 
+
+## Padding and tall content
+
+`className` is applied to the slide's content area, so you can give every slide the same padding without a wrapper:
+
+```tsx
+<Slide className="p-8">
+  <h2 className="text-4xl font-bold">Padded content</h2>
+</Slide>
+```
+
+Content taller than the slide scrolls inside the slide. The footer stays in place below it. On a phone the whole slide scrolls, footer included.
+
+## Sizing to the slide
+
+The content area is a container named `slide`, so components size themselves to the slide and not to the browser window. Use the `@…/slide:` variants where you would have used `md:` or `lg:`:
+
+```tsx
+<h2 className="text-3xl @3xl/slide:text-5xl @5xl/slide:text-6xl">Quarterly review</h2>
+```
+
+On screens from the `md` breakpoint up the container also knows its height, so you can size against it with container units. `cqh` is one percent of the slide's height and `cqmin` one percent of its shorter side:
+
+```tsx
+<h1 className="text-[12cqmin] leading-none">80 ms</h1>
+```
+
+That is the way to make a slide look the same at 1280 x 720 and 1440 x 900, which share a width step. For a rule that depends on height, use an arbitrary variant: `[@container_slide_(min-height:50rem)]:gap-12`. On small screens the slide scrolls, it has no fixed height, and these units fall back to the small viewport.
+
+## Swiping and draggable content
+
+On touch screens a horizontal swipe changes the slide. A swipe does not start on an `input`, `textarea`, `select`, slider or `contenteditable` element. For anything else that needs its own horizontal drag (a carousel, a canvas, a map), add `data-no-swipe`:
+
+```tsx
+<Slide>
+  <div data-no-swipe className="overflow-x-auto">
+    <div className="w-[200%]">Drag me sideways without changing the slide</div>
+  </div>
+</Slide>
+```
 
 ## Reference
 <TypeTable
@@ -87,6 +126,14 @@ For this example I used the `PixelSnow` component from [ReactBits](https://react
     footer: {
       type: "ReactNode",
       description: "The footer you want to set for the slide. Set to null to remove the footer."
+    },
+    className: {
+      type: "string",
+      description: "Classes for the slide's content area, for example padding."
+    },
+    notes: {
+      type: "ReactNode",
+      description: "Speaker notes. Never drawn on the slide. Shown in the presenter view, which opens with the P key."
     }
   }}
 />

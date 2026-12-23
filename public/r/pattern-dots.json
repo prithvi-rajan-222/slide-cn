@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pattern-dots",
+  "title": "Dot Pattern",
+  "description": "A faded dot grid background",
+  "files": [
+    {
+      "path": "components/ui/slide-cn/backgrounds/patterns/dots.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst FADE = \"radial-gradient(ellipse at center, black 35%, transparent 90%)\"\n\n/**\n * DotPattern\n *\n * Slide background: a field of small dots in the foreground colour. Transparent\n * between the dots, so it can sit on its own or inside a gradient.\n *\n * ```tsx\n * <Slide background={<DotPattern />}>...</Slide>\n * <Slide background={<RadialGradient><DotPattern size={32} /></RadialGradient>}>...</Slide>\n * ```\n */\nfunction DotPattern({\n\tsize = 24,\n\tfade = true,\n\tclassName,\n\tstyle,\n\t...props\n}: React.ComponentProps<\"div\"> & {\n\t/** Distance between dots in pixels. */\n\tsize?: number\n\t/** Fade the pattern out towards the edges. */\n\tfade?: boolean\n}) {\n\tconst dot = \"color-mix(in oklab, var(--foreground) 32%, transparent)\"\n\treturn (\n\t\t<div\n\t\t\tdata-slot=\"dot-pattern\"\n\t\t\taria-hidden\n\t\t\tclassName={cn(\n\t\t\t\t\"relative isolate grid size-full overflow-hidden *:col-start-1 *:row-start-1\",\n\t\t\t\tclassName\n\t\t\t)}\n\t\t\tstyle={{\n\t\t\t\tbackgroundImage: `radial-gradient(circle at center, ${dot} 1.25px, transparent 1.75px)`,\n\t\t\t\tbackgroundSize: `${size}px ${size}px`,\n\t\t\t\tbackgroundPosition: \"center\",\n\t\t\t\tmaskImage: fade ? FADE : undefined,\n\t\t\t\tWebkitMaskImage: fade ? FADE : undefined,\n\t\t\t\t...style,\n\t\t\t}}\n\t\t\t{...props}\n\t\t/>\n\t)\n}\n\nexport { DotPattern }\n",
+      "type": "registry:component",
+      "target": "components/ui/slide-cn/backgrounds/patterns/dots.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

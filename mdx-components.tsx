@@ -20,20 +20,95 @@ import {
 	CardFooter,
 } from "./components/ui/card";
 import { Reveal } from "@/components/ui/slide-cn/reveal";
-import { TitleSlide } from "@/components/ui/slide-cn/title-slide";
-import { HorizontalSplit } from "@/components/ui/slide-cn/horizontal-split";
-import { VerticalSplit } from "@/components/ui/slide-cn/vertical-split";
-import { HeaderWithContent } from "@/components/ui/slide-cn/header-with-content";
-import { Callout } from "@/components/ui/slide-cn/callout";
+import { TitleSlide, TitleSlideHeading, TitleSlideSubHeading, TitleSlideMeta } from "@/components/ui/slide-cn/title-slide";
+import { HorizontalSplit, HorizontalSplitLeft, HorizontalSplitRight } from "@/components/ui/slide-cn/horizontal-split";
+import { VerticalSplit, VerticalSplitTop, VerticalSplitBottom } from "@/components/ui/slide-cn/vertical-split";
+import { HeaderWithContent, HeaderWithContentHeader, HeaderWithContentContent } from "@/components/ui/slide-cn/header-with-content";
+import { Callout, CalloutTitle, CalloutDescription } from "@/components/ui/slide-cn/callout";
 import { CodeBlock as CodeBlockComponent } from "@/components/ui/slide-cn/code-block";
 import { Slide } from "@/components/ui/slide-cn/slide";
-import { SlideImage } from "@/components/ui/slide-cn/slide-image";
+import { SlideImage, SlideImageImage, SlideImageCaption } from "@/components/ui/slide-cn/slide-image";
 import { Deck } from "@/components/ui/slide-cn/deck";
+import { Step } from "@/components/ui/slide-cn/step";
 import PixelSnow from "@/components/PixelSnow";
 import { SlideFooter } from "@/components/ui/slide-cn/slide-footer";
-import { Timeline } from "@/components/ui/slide-cn/timeline";
+import { Timeline, TimelineItem } from "@/components/ui/slide-cn/timeline";
 import { LinearGradient } from "@/components/ui/slide-cn/backgrounds/gradients/linear";
 import { RadialGradient } from "@/components/ui/slide-cn/backgrounds/gradients/radial";
+import { MeshGradient } from "@/components/ui/slide-cn/backgrounds/gradients/mesh";
+import { Aurora } from "@/components/ui/slide-cn/backgrounds/aurora";
+import { GridPattern } from "@/components/ui/slide-cn/backgrounds/patterns/grid";
+import { DotPattern } from "@/components/ui/slide-cn/backgrounds/patterns/dots";
+import { Noise } from "@/components/ui/slide-cn/backgrounds/noise";
+import {
+	LogoCloud,
+	LogoCloudTitle,
+	LogoCloudList,
+	LogoCloudMarquee,
+	LogoCloudItem,
+} from "@/components/ui/slide-cn/logo-cloud";
+import {
+	Agenda,
+	AgendaItem,
+	AgendaItemTitle,
+	AgendaItemDescription,
+	AgendaItemMeta,
+} from "@/components/ui/slide-cn/agenda";
+import {
+	Terminal,
+	TerminalHeader,
+	TerminalTitle,
+	TerminalReplay,
+	TerminalContent,
+	TerminalCommand,
+	TerminalOutput,
+} from "@/components/ui/slide-cn/terminal";
+import {
+	BrowserFrame,
+	BrowserFrameBar,
+	BrowserFrameUrl,
+	BrowserFrameContent,
+} from "@/components/ui/slide-cn/browser-frame";
+
+import {
+	ChartAreaDemo,
+	ChartBarDemo,
+	ChartEmphasisBarDemo,
+	ChartEmphasisLineDemo,
+	ChartLineDemo,
+	ChartPieDemo,
+	ChartPlainShadcnDemo,
+} from "./components/docs/chart-demos";
+import {
+	Stat,
+	StatDelta,
+	StatDescription,
+	StatGroup,
+	StatLabel,
+	StatNumber,
+	StatValue,
+} from "@/components/ui/slide-cn/stat";
+import {
+	Quote,
+	QuoteAuthor,
+	QuoteContent,
+	QuoteMark,
+	QuoteName,
+	QuoteRole,
+} from "@/components/ui/slide-cn/quote";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+	DiagramArchitectureDemo,
+	DiagramBuildDemo,
+	DiagramSpotlightDemo,
+	WhiteboardDemo,
+} from "./components/docs/diagram-demos";
+import {
+	GuideAgentIterationDemo,
+	GuidePitchDeckDemo,
+	GuideShadcnDemo,
+	GuideTechTalkDemo,
+} from "./components/docs/guide-demos";
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
 	return {
@@ -54,6 +129,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
 		ComponentDemo,
 		Timeline,
 		"Timeline.Item": Timeline.Item,
+		TimelineItem,
 		// Card components
 		Card,
 		CardHeader,
@@ -65,19 +141,97 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
 		Reveal,
 		// Layout components
 		TitleSlide,
+		TitleSlideHeading,
+		TitleSlideSubHeading,
+		TitleSlideMeta,
 		HorizontalSplit,
+		HorizontalSplitLeft,
+		HorizontalSplitRight,
 		VerticalSplit,
+		VerticalSplitTop,
+		VerticalSplitBottom,
 		HeaderWithContent,
+		HeaderWithContentHeader,
+		HeaderWithContentContent,
 		// Component components
 		Callout,
+		CalloutTitle,
+		CalloutDescription,
 		CodeBlockComponent,
 		Slide,
 		SlideImage,
+		SlideImageImage,
+		SlideImageCaption,
 		Deck,
+		Step,
 		PixelSnow,
 		SlideFooter,
 		LinearGradient,
 		RadialGradient,
+		MeshGradient,
+		Aurora,
+		GridPattern,
+		DotPattern,
+		Noise,
+
+		// LogoCloud and Agenda
+		LogoCloud,
+		LogoCloudTitle,
+		LogoCloudList,
+		LogoCloudMarquee,
+		LogoCloudItem,
+		Agenda,
+		AgendaItem,
+		AgendaItemTitle,
+		AgendaItemDescription,
+		AgendaItemMeta,
+		// Terminal and BrowserFrame
+		Terminal,
+		TerminalHeader,
+		TerminalTitle,
+		TerminalReplay,
+		TerminalContent,
+		TerminalCommand,
+		TerminalOutput,
+		BrowserFrame,
+		BrowserFrameBar,
+		BrowserFrameUrl,
+		BrowserFrameContent,
+		// Chart demos
+		ChartAreaDemo,
+		ChartBarDemo,
+		ChartEmphasisBarDemo,
+		ChartEmphasisLineDemo,
+		ChartLineDemo,
+		ChartPieDemo,
+		ChartPlainShadcnDemo,
+		// Stat and Quote
+		Stat,
+		StatDelta,
+		StatDescription,
+		StatGroup,
+		StatLabel,
+		StatNumber,
+		StatValue,
+		Quote,
+		QuoteAuthor,
+		QuoteContent,
+		QuoteMark,
+		QuoteName,
+		QuoteRole,
+		Avatar,
+		AvatarFallback,
+		AvatarImage,
+		// Diagram and Whiteboard demos (lazy, so their libraries stay off other pages)
+		DiagramArchitectureDemo,
+		DiagramBuildDemo,
+		DiagramSpotlightDemo,
+		WhiteboardDemo,
+		// Embedded decks for the guide pages
+		GuideAgentIterationDemo,
+		GuidePitchDeckDemo,
+		GuideShadcnDemo,
+		GuideTechTalkDemo,
 
 		...components,
 	};

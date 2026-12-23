@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pattern-grid",
+  "title": "Grid Pattern",
+  "description": "A faded grid background",
+  "files": [
+    {
+      "path": "components/ui/slide-cn/backgrounds/patterns/grid.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst FADE = \"radial-gradient(ellipse at center, black 35%, transparent 90%)\"\n\n/**\n * GridPattern\n *\n * Slide background: thin grid lines in the foreground colour. Transparent between\n * the lines, so it can sit on its own or inside a gradient.\n *\n * ```tsx\n * <Slide background={<GridPattern />}>...</Slide>\n * <Slide background={<LinearGradient><GridPattern size={64} /></LinearGradient>}>...</Slide>\n * ```\n */\nfunction GridPattern({\n\tsize = 48,\n\tfade = true,\n\tclassName,\n\tstyle,\n\t...props\n}: React.ComponentProps<\"div\"> & {\n\t/** Cell size in pixels. */\n\tsize?: number\n\t/** Fade the pattern out towards the edges. */\n\tfade?: boolean\n}) {\n\tconst line = \"color-mix(in oklab, var(--foreground) 14%, transparent)\"\n\treturn (\n\t\t<div\n\t\t\tdata-slot=\"grid-pattern\"\n\t\t\taria-hidden\n\t\t\tclassName={cn(\n\t\t\t\t\"relative isolate grid size-full overflow-hidden *:col-start-1 *:row-start-1\",\n\t\t\t\tclassName\n\t\t\t)}\n\t\t\tstyle={{\n\t\t\t\tbackgroundImage: `linear-gradient(to right, ${line} 1px, transparent 1px), linear-gradient(to bottom, ${line} 1px, transparent 1px)`,\n\t\t\t\tbackgroundSize: `${size}px ${size}px`,\n\t\t\t\tbackgroundPosition: \"center\",\n\t\t\t\tmaskImage: fade ? FADE : undefined,\n\t\t\t\tWebkitMaskImage: fade ? FADE : undefined,\n\t\t\t\t...style,\n\t\t\t}}\n\t\t\t{...props}\n\t\t/>\n\t)\n}\n\nexport { GridPattern }\n",
+      "type": "registry:component",
+      "target": "components/ui/slide-cn/backgrounds/patterns/grid.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

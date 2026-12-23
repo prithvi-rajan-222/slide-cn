@@ -1,51 +1,99 @@
 ---
 title: Vertical Split
-description: A component to split your content vertically
+description: Two panes stacked, with an adjustable ratio.
 ---
 
 ## Overview
-Use this component within a slide to split any content vertically.
+
+`VerticalSplit` divides its area into a top and a bottom pane. Use it for a statement above its supporting detail, or a chart above a row of numbers.
+
+For a heading above content, [Header with Content](./header-with-content) is the better fit: its heading takes only the height it needs.
 
 ## Installation
+
 <InstallCommand packageName="vertical-split" />
 
 ## Demo
-<ComponentDemo className="h-[400px]" description="Split content vertically with a customizable ratio">
-  <VerticalSplit ratio={0.7} className="h-full rounded-lg overflow-hidden">
-    <VerticalSplit.Top className="bg-gradient-to-br from-orange-50 to-amber-100 dark:from-orange-950 dark:to-amber-950 flex items-center justify-center p-8">
-      <div className="text-center">
-        <h3 className="text-2xl font-bold mb-2">Top Section (70%)</h3>
-        <p className="text-muted-foreground">This section takes up 70% of the vertical space</p>
-      </div>
-    </VerticalSplit.Top>
-    <VerticalSplit.Bottom className="bg-gradient-to-br from-cyan-50 to-blue-100 dark:from-cyan-950 dark:to-blue-950 flex items-center justify-center p-8">
-      <div className="text-center">
-        <h3 className="text-2xl font-bold mb-2">Bottom Section (30%)</h3>
-        <p className="text-muted-foreground">This section takes up the remaining 30%</p>
-      </div>
-    </VerticalSplit.Bottom>
-  </VerticalSplit>
+
+<ComponentDemo description="A 70 / 30 split" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide>
+    <VerticalSplit ratio={0.7}>
+      <VerticalSplitTop className="flex flex-col items-center justify-center gap-2 bg-muted p-6 text-center">
+        <h3 className="text-2xl font-bold">Top, 70%</h3>
+        <p className="text-muted-foreground">ratio is the top pane's share</p>
+      </VerticalSplitTop>
+      <VerticalSplitBottom className="flex items-center justify-center p-4 text-center">
+        <p className="text-muted-foreground">Bottom, 30%</p>
+      </VerticalSplitBottom>
+    </VerticalSplit>
+  </Slide>
+</Deck>
 </ComponentDemo>
 
 ## Usage
+
 ```tsx
-<VerticalSplit ratio={0.7}>
-	<VerticalSplit.Top>
-		This content will take up 70% of the available space on the top
-	</VerticalSplit.Top>
-	<VerticalSplit.Bottom>
-		This will take up only the bottom 30% of the parent container
-	</VerticalSplit.Bottom>
+import {
+  VerticalSplit,
+  VerticalSplitBottom,
+  VerticalSplitTop,
+} from "@/components/ui/slide-cn/vertical-split"
+
+<Slide>
+  <VerticalSplit ratio={0.7}>
+    <VerticalSplitTop>Takes 70% of the height</VerticalSplitTop>
+    <VerticalSplitBottom>Takes the remaining 30%</VerticalSplitBottom>
+  </VerticalSplit>
+</Slide>
+```
+
+## Composition
+
+Like the horizontal split, the panes are empty boxes. Each pane gets its share of the height while the content fits. If one pane's content is taller than its share, that pane grows and the slide scrolls, so the two never overlap. For a clean split, keep the content short or give that pane a larger ratio.
+
+A common use is a horizontal timeline or a row of stats along the bottom:
+
+```tsx
+<VerticalSplit ratio={0.4} className="p-8">
+  <VerticalSplitTop className="flex flex-col justify-center gap-2">
+    <h2 className="text-4xl font-bold">Roadmap</h2>
+    <p className="text-xl text-muted-foreground">Four quarters, four releases.</p>
+  </VerticalSplitTop>
+  <VerticalSplitBottom className="flex items-center">
+    <Timeline>
+      <TimelineItem label="Q1">Prototype</TimelineItem>
+      <TimelineItem label="Q2">Beta</TimelineItem>
+      <TimelineItem label="Q3">Launch</TimelineItem>
+    </Timeline>
+  </VerticalSplitBottom>
 </VerticalSplit>
 ```
 
+`VerticalSplit.Top` and `VerticalSplit.Bottom` still work as aliases for decks written against the older API.
+
 ## Reference
+
+### VerticalSplit
+
 <TypeTable
-	type={{
-		ratio: {
-			type: "number",
-			description: "The ratio in which you want the container to be split. The top half will have a weightage of 'ratio' and the botto will have a weight of '1 - ratio'. The maximum value of ratio is 0.8, and the minimum value is 0.2. You can change this directly in the component if you want",
-			default: 0.5
-		},
-	}}
+  type={{
+    ratio: {
+      type: "number",
+      description: "The top pane's share of the height, from 0.2 to 0.8. Values outside that range are clamped.",
+      default: "0.5"
+    },
+    className: {
+      type: "string",
+      description: "Classes for the grid root, for example gap and padding.",
+    },
+    "...props": {
+      type: 'React.ComponentProps<"div">',
+      description: "Any other div prop is passed to the root.",
+    }
+  }}
 />
+
+### VerticalSplitTop, VerticalSplitBottom
+
+Both render a `div` and accept every `div` prop, including `className`.

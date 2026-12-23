@@ -1,60 +1,138 @@
 ---
 title: Slide Image
-description: Simple way to add media to your slides
+description: A framed image with an optional caption.
 ---
 
 ## Overview
-Use this component to add any form of media to your slides. You can specify if you want the image to fill the parent container, or if you want to show the image in a certain aspect ratio.
+
+`SlideImage` puts an image in a rounded frame with a fixed aspect ratio, so the slide does not jump while the image loads, and adds an optional caption underneath. It renders a `figure` with a plain `img`, so it works in any React project.
+
+If you only need an image with no frame or caption, a plain `img` with `rounded-lg` is enough. You do not need this component for that.
 
 ## Installation
+
 <InstallCommand packageName="slide-image" />
 
 ## Demo
-<ComponentDemo description="Display media with optional captions" className="p-8">
+
+<ComponentDemo description="A 16 / 9 image with a caption" className="p-8">
   <div className="w-full max-w-2xl">
     <SlideImage>
-      <SlideImage.Image
-        src="/Wallpaper.jpg"
-        alt="Wallpaper"
-        aspectRatio={16/9}
-        objectFit="cover"
-      />
-      <SlideImage.Caption>Modern presentation visuals</SlideImage.Caption>
+      <SlideImageImage src="/Wallpaper.jpg" alt="A fairground at dusk" />
+      <SlideImageCaption>The frame keeps its shape while the image loads</SlideImageCaption>
     </SlideImage>
   </div>
 </ComponentDemo>
 
-
 ## Usage
+
 ```tsx
-<SlideImage className="my-auto">
-	<SlideImage.Image
-		src="/spinning-cat.gif"
-		alt="oiia cat"
-		aspectRatio={1}
-		objectFit="contain"
-	/>
-	<SlideImage.Caption>Spinning cat</SlideImage.Caption>
+import {
+  SlideImage,
+  SlideImageCaption,
+  SlideImageImage,
+} from "@/components/ui/slide-cn/slide-image"
+
+<SlideImage>
+  <SlideImageImage src="/chart.png" alt="Revenue by quarter" />
+  <SlideImageCaption>Revenue by quarter</SlideImageCaption>
 </SlideImage>
 ```
 
+Change the shape with `aspectRatio` and how the image fits with `objectFit`:
+
+```tsx
+<SlideImage className="max-w-xs">
+  <SlideImageImage
+    src="/spinning-cat.gif"
+    alt="A spinning cat"
+    aspectRatio={1}
+    objectFit="contain"
+  />
+  <SlideImageCaption>Spinning cat</SlideImageCaption>
+</SlideImage>
+```
+
+### With next/image or another image component
+
+Pass your own image element as the child instead of `src`. The frame still sets the shape:
+
+```tsx
+import Image from "next/image"
+
+<SlideImageImage aspectRatio={4 / 3}>
+  <Image src="/chart.png" alt="Revenue by quarter" fill className="object-cover" />
+</SlideImageImage>
+```
+
+## Composition
+
+The figure fills the width of its parent. Size it by sizing the parent or with a `max-w-*` class. To make the image fill the height of a pane, use `fillContainer` and let the figure stretch:
+
+```tsx
+<HorizontalSplit>
+  <HorizontalSplitLeft className="flex p-8">
+    <SlideImage className="h-full">
+      <SlideImageImage src="/team.jpg" alt="The team at the offsite" fillContainer />
+    </SlideImage>
+  </HorizontalSplitLeft>
+  <HorizontalSplitRight className="flex items-center p-8">
+    <h2 className="text-4xl font-bold">Meet the team</h2>
+  </HorizontalSplitRight>
+</HorizontalSplit>
+```
+
+`SlideImage.Image` and `SlideImage.Caption` still work as aliases for decks written against the older API.
+
 ## Reference
-### Image
-Use this component to add an image to your slide. This wraps [Aspect Ratio](https://ui.shadcn.com/docs/components/aspect-ratio) from shadcn as well as [Image](https://nextjs.org/docs/app/api-reference/components/image) from NextJs.
+
+### SlideImage
+
+Renders a `figure` and accepts every `figure` prop, including `className`.
+
+### SlideImageImage
+
 <TypeTable
-	type={{
-		aspectRatio: {
-			type: "number",
-			description: "This specifies the ratio between the width and height for your media.",
-			default: 16/9
-		},
-		fillContainer: {
-			type: "boolean",
-			description: "This will force your media to fill the parent container. This will ignore anything set in aspect ratio",
-			default: false
-		},
-	}}
+  type={{
+    src: {
+      type: "string",
+      description: "Image URL. Required unless you pass a child.",
+    },
+    alt: {
+      type: "string",
+      description: "Text alternative. Required with src.",
+    },
+    children: {
+      type: "ReactNode",
+      description: "Your own image element, used instead of src and alt.",
+    },
+    aspectRatio: {
+      type: "number",
+      description: "Width divided by height of the frame.",
+      default: "16 / 9"
+    },
+    objectFit: {
+      type: '"cover" | "contain" | "fill" | "none" | "scale-down"',
+      description: "How the image fits the frame.",
+      default: '"cover"'
+    },
+    fillContainer: {
+      type: "boolean",
+      description: "Fill the parent's height instead of keeping an aspect ratio.",
+      default: "false"
+    },
+    priority: {
+      type: "boolean",
+      description: "Load the image eagerly. Use it for the first slide.",
+      default: "false"
+    },
+    className: {
+      type: "string",
+      description: "Classes for the frame.",
+    }
+  }}
 />
 
-### Caption
-You can use this component to add a caption to your media.
+### SlideImageCaption
+
+Renders a `figcaption` and accepts every `figcaption` prop, including `className`.

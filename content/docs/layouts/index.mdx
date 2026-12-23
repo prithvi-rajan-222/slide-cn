@@ -1,7 +1,53 @@
 ---
 title: Layouts
+description: Components that decide where things go on a slide.
 ---
 
-In this section we are going to go over all of the layouts that we provide out of the box.
+A layout fills the slide (or the area it is given) and arranges what you put inside it. Layouts carry very little styling of their own, so they combine freely with each other and with any [component](/docs/components).
 
-This will include layouts for entire slides, like "Title Slide" as well as components that will help you lay out the contents within a slide like splitting an area vertically or horizontally
+## Which layout to use
+
+| Layout | Use it for |
+| --- | --- |
+| [Title Slide](./layouts/title-slide) | The opening slide, section breaks and the closing slide. Everything is centred. |
+| [Header with Content](./layouts/header-with-content) | Most slides. A heading at the top and a body that fills the rest. |
+| [Horizontal Split](./layouts/horizontal-split) | Two things side by side: text and an image, a claim and a chart, code and its explanation. |
+| [Vertical Split](./layouts/vertical-split) | Two things stacked with a fixed share of the height each: a statement above a timeline or a row of numbers. |
+
+## Combining layouts
+
+Layouts nest. The outer one fills the slide and the inner one fills the area it is placed in:
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>Before and after</HeaderWithContentHeader>
+    <HeaderWithContentContent>
+      <HorizontalSplit ratio={0.5} className="gap-6">
+        <HorizontalSplitLeft>Before</HorizontalSplitLeft>
+        <HorizontalSplitRight>After</HorizontalSplitRight>
+      </HorizontalSplit>
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+## Sizing follows the slide
+
+A deck is not always full screen. It can sit in a docs page, a blog post or a panel. So layouts respond to the size of the slide, not the browser window: `HorizontalSplit` stacks its panes when the slide is narrow, and headings step down in size.
+
+You can do the same in your own classes with the `@…/slide:` variants. This grid has three columns only when the slide is at least 48rem wide:
+
+```tsx
+<div className="grid gap-4 @3xl/slide:grid-cols-3">...</div>
+```
+
+## You do not have to use a layout
+
+A slide's children can be any JSX. If a slide needs something none of these cover, write the flex or grid classes directly:
+
+```tsx
+<Slide>
+  <div className="grid h-full grid-cols-3 gap-6 p-8">...</div>
+</Slide>
+```

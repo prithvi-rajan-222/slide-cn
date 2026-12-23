@@ -1,79 +1,96 @@
-import * as React from "react";
+import * as React from "react"
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 
 /**
  * Timeline
  *
- * A compound component for rendering horizontal or vertical timelines in slides.
- * Useful for chronological events, process steps, roadmaps, or any ordered sequence.
+ * Ordered steps joined by a line: a roadmap, a history, a process.
  *
- * Responsibilities:
- * - Render items connected by a continuous line through their markers
- * - Support horizontal layout (converts to vertical on mobile) and vertical layout
- * - Support left-aligned and center (alternating) vertical layouts
- * - Accept custom markers (icons, numbers) or default filled dot
+ * - `orientation="horizontal"` (default) lays items in a row, and stacks them when the
+ *   timeline itself is narrower than 36rem
+ * - `orientation="vertical"` always stacks; `align="center"` alternates sides
  *
- * Usage:
  * ```tsx
- * // Horizontal (default) — auto-converts to vertical on mobile
  * <Timeline>
- *   <Timeline.Item label="Q1 2024">Shipped v1</Timeline.Item>
- *   <Timeline.Item label="Q2 2024" marker={<Rocket />}>Shipped v2</Timeline.Item>
- * </Timeline>
- *
- * // Always vertical, left-aligned
- * <Timeline orientation="vertical">
- *   <Timeline.Item label="2020">Founded the company</Timeline.Item>
- * </Timeline>
- *
- * // Vertical alternating sides
- * <Timeline orientation="vertical" align="center">
- *   <Timeline.Item label="2020">Founded</Timeline.Item>
- *   <Timeline.Item label="2021">First product</Timeline.Item>
+ * 	<TimelineItem label="Q1">Shipped v1</TimelineItem>
+ * 	<TimelineItem label="Q2" marker={<Rocket />}>Shipped v2</TimelineItem>
  * </Timeline>
  * ```
  *
- * Notes:
- * - Horizontal timelines auto-convert to vertical left-aligned on screens below md (768px)
- * - orientation, align, index, isFirst, isLast are injected by Timeline via cloneElement
- * - Pass any ReactNode to the `marker` prop for custom icons or step numbers
+ * Layout is plain CSS driven by `data-layout` on the root, so items need no props
+ * from their parent and can be wrapped or mapped freely. In a row the items share
+ * one grid (subgrid), so markers stay on one line even when a label wraps.
  */
 
-// ─── Marker ─────────────────────────────────────────────────────────────────
-
-function TimelineMarker({ children }: { children?: React.ReactNode }) {
-	if (children) {
-		return (
-			<div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/30 bg-background text-primary [&_svg]:h-4 [&_svg]:w-4">
-				{children}
-			</div>
-		);
-	}
-	return (
-		<div className="relative z-10 h-3 w-3 shrink-0 rounded-full bg-primary ring-4 ring-background" />
-	);
+type TimelineProps = React.ComponentProps<"div"> & {
+	/** Layout direction. "horizontal" stacks when the timeline is narrow. */
+	orientation?: "horizontal" | "vertical"
+	/** Vertical only. "left" keeps content on one side, "center" alternates sides. */
+	align?: "left" | "center"
 }
 
-// ─── Timeline.Item ──────────────────────────────────────────────────────────
+function Timeline({
+	orientation = "horizontal",
+	align = "left",
+	className,
+	children,
+	...props
+}: TimelineProps) {
+	const layout =
+		orientation === "horizontal"
+			? "horizontal"
+			: align === "center"
+				? "alternate"
+				: "vertical"
 
-export interface TimelineItemProps {
-	/** Date, step label, or any node shown near the marker */
-	label?: React.ReactNode;
+	return (
+		<div
+			data-slot="timeline"
+			data-orientation={orientation}
+			data-align={align}
+			data-layout={layout}
+			className={cn(
+				"group/timeline w-full min-w-0",
+				// Type steps with the slide through a CSS variable, so "text-sm" on the root still wins.
+				"text-[length:var(--timeline-size)] [--timeline-size:1rem] @3xl/slide:[--timeline-size:1.125rem] @5xl/slide:[--timeline-size:1.25rem]",
+				className
+			)}
+			{...props}
+		>
+			{/*
+			  The size container is this inner element, never the root: a size container has
+			  no intrinsic width, so the min-width keeps the timeline from collapsing inside
+			  w-fit, flex-row and auto-column parents.
+			*/}
+			<div data-slot="timeline-container" className="@container/timeline w-full min-w-56">
+				<ol
+					data-slot="timeline-list"
+					className="flex flex-col group-data-[layout=horizontal]/timeline:@xl/timeline:grid group-data-[layout=horizontal]/timeline:@xl/timeline:grid-flow-col group-data-[layout=horizontal]/timeline:@xl/timeline:auto-cols-fr group-data-[layout=horizontal]/timeline:@xl/timeline:grid-rows-[auto_auto_auto]"
+				>
+					{children}
+				</ol>
+			</div>
+		</div>
+	)
+}
+
+type TimelineItemProps = Omit<React.ComponentProps<"li">, "children"> & {
+	/** Date, step name, or any node shown next to the marker */
+	label?: React.ReactNode
 	/** Custom marker content (icon, number). Defaults to a filled dot. */
-	marker?: React.ReactNode;
-	className?: string;
-	children?: React.ReactNode;
-	/** Injected by Timeline via cloneElement — do not pass manually */
-	orientation?: "horizontal" | "vertical";
-	/** Injected by Timeline via cloneElement — do not pass manually */
-	align?: "left" | "center";
-	/** Injected by Timeline via cloneElement — do not pass manually */
-	index?: number;
-	/** Injected by Timeline via cloneElement — do not pass manually */
-	isFirst?: boolean;
-	/** Injected by Timeline via cloneElement — do not pass manually */
-	isLast?: boolean;
+	marker?: React.ReactNode
+	children?: React.ReactNode
+	/** @deprecated No longer needed. Layout comes from the parent Timeline through CSS. */
+	orientation?: "horizontal" | "vertical"
+	/** @deprecated No longer needed. */
+	align?: "left" | "center"
+	/** @deprecated No longer needed. */
+	index?: number
+	/** @deprecated No longer needed. */
+	isFirst?: boolean
+	/** @deprecated No longer needed. */
+	isLast?: boolean
 }
 
 function TimelineItem({
@@ -81,163 +98,91 @@ function TimelineItem({
 	marker,
 	className,
 	children,
-	orientation = "horizontal",
-	align = "left",
-	index = 0,
-	isFirst = false,
-	isLast = false,
+	...rest
 }: TimelineItemProps) {
-	// ── Vertical left-aligned ──
-	if (orientation === "vertical" && align !== "center") {
-		return (
-			<div className={cn("flex flex-row items-stretch", className)}>
-				{/* Left column: marker at top, line fills downward */}
-				<div className="flex flex-col items-center mr-5 shrink-0">
-					<TimelineMarker>{marker}</TimelineMarker>
-					<div className={cn("w-px flex-1 bg-border mt-1", isLast && "opacity-0")} />
-				</div>
-				{/* Right column: label + content */}
-				<div className={cn("flex flex-col gap-1.5", isLast ? "pb-0" : "pb-10")}>
-					{label && <p className="text-sm font-semibold leading-none">{label}</p>}
-					{children && (
-						<div className="text-sm text-muted-foreground leading-relaxed">
-							{children}
-						</div>
-					)}
-				</div>
-			</div>
-		);
-	}
+	// The old parent-injected props are accepted and dropped, so decks written
+	// against the previous API keep compiling and nothing leaks to the DOM.
+	const props = { ...rest }
+	delete props.orientation
+	delete props.align
+	delete props.index
+	delete props.isFirst
+	delete props.isLast
 
-	// ── Vertical center (alternating) ──
-	if (orientation === "vertical" && align === "center") {
-		const isEven = index % 2 === 0;
-		return (
-			<div className={cn("grid grid-cols-[1fr_auto_1fr]", className)}>
-				{/* Left cell: content for even items, empty for odd */}
-				<div
-					className={cn(
-						"flex flex-col gap-1.5 items-end text-right pr-6",
-						isLast ? "pb-0" : "pb-10"
-					)}
-				>
-					{isEven && label && (
-						<p className="text-sm font-semibold leading-none">{label}</p>
-					)}
-					{isEven && children && (
-						<div className="text-sm text-muted-foreground leading-relaxed">
-							{children}
-						</div>
-					)}
-				</div>
-				{/* Center cell: connector always at the same horizontal position */}
-				<div className="flex flex-col items-center">
-					<TimelineMarker>{marker}</TimelineMarker>
-					<div className={cn("w-px flex-1 bg-border mt-1", isLast && "opacity-0")} />
-				</div>
-				{/* Right cell: content for odd items, empty for even */}
-				<div
-					className={cn(
-						"flex flex-col gap-1.5 items-start text-left pl-6",
-						isLast ? "pb-0" : "pb-10"
-					)}
-				>
-					{!isEven && label && (
-						<p className="text-sm font-semibold leading-none">{label}</p>
-					)}
-					{!isEven && children && (
-						<div className="text-sm text-muted-foreground leading-relaxed">
-							{children}
-						</div>
-					)}
-				</div>
-			</div>
-		);
-	}
-
-	// ── Horizontal (default) — vertical on mobile, horizontal on desktop ──
-	return (
-		<div className={cn("flex-1 min-w-0", className)}>
-			{/* Mobile: left-aligned vertical */}
-			<div className="flex flex-row items-stretch md:hidden">
-				<div className="flex flex-col items-center mr-5 shrink-0">
-					<TimelineMarker>{marker}</TimelineMarker>
-					<div className={cn("w-px flex-1 bg-border mt-1", isLast && "opacity-0")} />
-				</div>
-				<div className={cn("flex flex-col gap-1.5", isLast ? "pb-0" : "pb-10")}>
-					{label && <p className="text-sm font-semibold leading-none">{label}</p>}
-					{children && (
-						<div className="text-sm text-muted-foreground leading-relaxed">
-							{children}
-						</div>
-					)}
-				</div>
-			</div>
-
-			{/* Desktop: horizontal */}
-			<div className="hidden md:flex flex-col items-center gap-3">
-				{/* Label above — fixed min-height keeps all markers on the same horizontal axis */}
-				<div className="min-h-8 flex items-end pb-1">
-					{label && (
-						<p className="text-sm font-semibold text-center leading-snug">{label}</p>
-					)}
-				</div>
-				{/* Connector row: left arm — marker — right arm */}
-				<div className="flex items-center w-full">
-					<div className={cn("h-px flex-1 bg-border", isFirst && "opacity-0")} />
-					<TimelineMarker>{marker}</TimelineMarker>
-					<div className={cn("h-px flex-1 bg-border", isLast && "opacity-0")} />
-				</div>
-				{/* Content below */}
-				<div className="text-sm text-muted-foreground text-center leading-relaxed max-w-[90%]">
-					{children}
-				</div>
-			</div>
-		</div>
-	);
-}
-
-// ─── Timeline (root) ─────────────────────────────────────────────────────────
-
-export interface TimelineProps {
-	/** Layout direction. "horizontal" converts to vertical on mobile. */
-	orientation?: "horizontal" | "vertical";
-	/** Vertical only — "left" keeps content on the right; "center" alternates sides. */
-	align?: "left" | "center";
-	className?: string;
-	children?: React.ReactNode;
-}
-
-export function Timeline({
-	orientation = "horizontal",
-	align = "left",
-	className,
-	children,
-}: TimelineProps) {
-	const items = React.Children.toArray(children);
-	const count = items.length;
+	const hasLabel = label != null && label !== false && label !== ""
 
 	return (
-		<div
+		<li
+			data-slot="timeline-item"
+			data-labeled={hasLabel}
 			className={cn(
-				"w-full",
-				orientation === "horizontal" ? "flex flex-col md:flex-row" : "flex flex-col",
+				"group/timeline-item grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-[1.25em]",
+				"group-data-[layout=alternate]/timeline:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] group-data-[layout=alternate]/timeline:gap-x-[1.5em]",
+				// In a row every item spans the list's three rows: label, marker, content.
+				"group-data-[layout=horizontal]/timeline:@xl/timeline:row-span-3 group-data-[layout=horizontal]/timeline:@xl/timeline:grid-cols-1 group-data-[layout=horizontal]/timeline:@xl/timeline:grid-rows-subgrid group-data-[layout=horizontal]/timeline:@xl/timeline:justify-items-center group-data-[layout=horizontal]/timeline:@xl/timeline:gap-x-0 group-data-[layout=horizontal]/timeline:@xl/timeline:gap-y-[0.6em]",
 				className
 			)}
+			{...props}
 		>
-			{items.map((child, index) => {
-				if (!React.isValidElement(child)) return child;
-				return React.cloneElement(child as React.ReactElement<TimelineItemProps>, {
-					key: index,
-					orientation,
-					align,
-					index,
-					isFirst: index === 0,
-					isLast: index === count - 1,
-				});
-			})}
-		</div>
-	);
+			<div
+				data-slot="timeline-indicator"
+				aria-hidden
+				className={cn(
+					"col-start-1 row-span-2 row-start-1 flex flex-col items-center",
+					// One custom marker widens every indicator, so dots and icons share an axis.
+					"group-has-data-[marker=custom]/timeline:min-w-9",
+					"group-data-[layout=alternate]/timeline:col-start-2",
+					"group-data-[layout=horizontal]/timeline:@xl/timeline:row-span-1 group-data-[layout=horizontal]/timeline:@xl/timeline:row-start-2 group-data-[layout=horizontal]/timeline:@xl/timeline:w-full group-data-[layout=horizontal]/timeline:@xl/timeline:flex-row group-has-data-[marker=custom]/timeline:group-data-[layout=horizontal]/timeline:@xl/timeline:min-h-9"
+				)}
+			>
+				<span className="hidden h-px flex-1 bg-border group-first/timeline-item:opacity-0 group-data-[layout=horizontal]/timeline:@xl/timeline:block" />
+				{marker ? (
+					<span
+						data-slot="timeline-marker"
+						data-marker="custom"
+						className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/30 bg-background text-base text-primary [&_svg]:size-4"
+					>
+						{marker}
+					</span>
+				) : (
+					<span
+						data-slot="timeline-marker"
+						data-marker="dot"
+						className="mt-[calc(0.625em-6px)] size-3 shrink-0 rounded-full bg-primary ring-4 ring-background group-has-data-[marker=custom]/timeline:mt-3 group-data-[labeled=false]/timeline-item:mt-[calc(0.8125em-6px)] group-data-[layout=horizontal]/timeline:@xl/timeline:mt-0"
+					/>
+				)}
+				<span className="mt-1 w-px flex-1 bg-border group-last/timeline-item:opacity-0 group-data-[layout=horizontal]/timeline:@xl/timeline:mt-0 group-data-[layout=horizontal]/timeline:@xl/timeline:h-px group-data-[layout=horizontal]/timeline:@xl/timeline:w-auto" />
+			</div>
+
+			{hasLabel && (
+				<div
+					data-slot="timeline-label"
+					className={cn(
+						"col-start-2 row-start-1 pb-[0.3em] leading-tight font-semibold text-foreground",
+						"group-data-[layout=alternate]/timeline:group-odd/timeline-item:col-start-1 group-data-[layout=alternate]/timeline:group-odd/timeline-item:text-right group-data-[layout=alternate]/timeline:group-even/timeline-item:col-start-3",
+						"group-data-[layout=horizontal]/timeline:@xl/timeline:col-start-1 group-data-[layout=horizontal]/timeline:@xl/timeline:self-end group-data-[layout=horizontal]/timeline:@xl/timeline:px-[0.5em] group-data-[layout=horizontal]/timeline:@xl/timeline:pb-0 group-data-[layout=horizontal]/timeline:@xl/timeline:text-center group-data-[layout=horizontal]/timeline:@xl/timeline:leading-snug group-data-[layout=horizontal]/timeline:@xl/timeline:text-balance"
+					)}
+				>
+					{label}
+				</div>
+			)}
+
+			<div
+				data-slot="timeline-content"
+				className={cn(
+					"col-start-2 row-start-2 pb-[2em] leading-relaxed text-muted-foreground group-last/timeline-item:pb-0",
+					"group-data-[layout=alternate]/timeline:group-odd/timeline-item:col-start-1 group-data-[layout=alternate]/timeline:group-odd/timeline-item:text-right group-data-[layout=alternate]/timeline:group-even/timeline-item:col-start-3",
+					"group-data-[layout=horizontal]/timeline:@xl/timeline:col-start-1 group-data-[layout=horizontal]/timeline:@xl/timeline:row-start-3 group-data-[layout=horizontal]/timeline:@xl/timeline:px-[0.5em] group-data-[layout=horizontal]/timeline:@xl/timeline:pb-0 group-data-[layout=horizontal]/timeline:@xl/timeline:text-center"
+				)}
+			>
+				{children}
+			</div>
+		</li>
+	)
 }
 
-Timeline.Item = TimelineItem;
+// Dot-notation alias, kept so existing decks keep compiling. Prefer the flat export.
+Timeline.Item = TimelineItem
+
+export { Timeline, TimelineItem }
+export type { TimelineProps, TimelineItemProps }

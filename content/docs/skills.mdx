@@ -1,9 +1,11 @@
 ---
 title: Skills
-description: Install the slide-cn skill for AI-assisted slide creation.
+description: Install the Slide-CN agent skill so your coding agent builds decks with the right components, layout and file structure.
 ---
 
-The slide-cn skill gives your agent the component rules it needs to build decks with the right layout components, file structure, and slide patterns.
+A skill is a set of instructions a coding agent loads when a task calls for it. The Slide-CN skill teaches your agent how this library works: which component to use for what, the exact names and props, how to size things to a slide, and what makes a slide readable from the back of a room.
+
+With it installed, you ask for a deck in plain words and get real React components in your own app, written the way the docs on this site would have you write them.
 
 ## Installation
 
@@ -13,15 +15,59 @@ Run this in your project:
 npx skills add prithvi-rajan-222/slide-cn
 ```
 
+The repository holds two skills, and the command lets you choose between them and pick which agents to install for:
 
-## Usage
+- `slide-cn` builds and edits decks. This is the one you want.
+- `slide-cn-themes` generates a colour theme from your brand colours. Optional.
 
-Once installed, ask your agent for the deck you want:
+To skip the questions:
 
-> "Create a 5-slide pitch deck for a dev tool startup"
+```bash
+npx skills add prithvi-rajan-222/slide-cn --skill slide-cn
+```
 
-> "Add a slide with a code demo on the right and explanation on the left"
+The skill only writes code. The components still need to be in your project, so [install Slide-CN](/docs/installation) first. If something is missing, the skill tells the agent which install command to run.
 
-> "Replace the benefits slide with reveal cards"
+## What it covers
 
-The skill covers the core slide-cn components, layout choices, deck structure, backgrounds, and file organization.
+- **Structure.** One route per deck, `page.tsx` owns the `Deck` and the `Slide`s, and each slide's content is its own file in `slides/`.
+- **Deck mechanics.** Full-screen and embedded decks, keyboard modes, footers, and [steps](/docs/components/step) that reveal a slide one piece at a time.
+- **Every layout and component.** [Layouts](/docs/layouts), [Stat](/docs/components/stat), [Quote](/docs/components/quote), [Callout](/docs/components/callout), [Timeline](/docs/components/timeline), [Agenda](/docs/components/agenda), [Logo Cloud](/docs/components/logo-cloud), [Slide Image](/docs/components/slide-image), [CodeBlock](/docs/components/code-block), [Terminal](/docs/components/terminal), [Browser Frame](/docs/components/browser-frame), [Reveal](/docs/components/reveal), [Chart](/docs/components/chart), [Diagram](/docs/components/diagram) and [Whiteboard](/docs/components/whiteboard), with a table for choosing between them.
+- **Backgrounds and themes.** All seven [backgrounds](/docs/backgrounds), how to layer them, and the three [themes](/docs/themes).
+- **What is installed separately.** Chart, Diagram, Whiteboard and three of the backgrounds are not in the default preset. The skill knows which, and the command for each.
+- **Slide design.** One idea per slide, type sizes that read from a distance, how much fits on a slide, when steps help, and keeping data in named constants so the numbers are easy to change.
+
+The skill is a short main file plus four reference files. The agent reads the main file first and opens a reference file only when it is about to use those components, so a small request does not load everything.
+
+## What to ask for
+
+Say what the deck is for and who it is for. Give it your real numbers, names and quotes if you have them.
+
+> "Build a 10-slide seed pitch deck for our analytics product. Include a traction slide with our three headline numbers, a revenue chart by quarter, a customer quote and a logo row. Here are the figures: ..."
+
+> "Create a 20-minute technical talk about our move from a monolith to services. I want an agenda that comes back between sections, and an architecture diagram that builds up one layer at a time."
+
+> "Add a terminal demo slide after the install slide that runs our CLI's init and deploy commands."
+
+> "Trace a request through the architecture diagram, one hop per key press."
+
+> "Put the dashboard screenshot in a browser frame next to the two numbers that changed."
+
+> "Embed the first three slides as a small deck on the landing page."
+
+> "This slide has too much on it. Split it into two and reveal the bullets one at a time."
+
+## What it does not do
+
+- **It does not invent your content.** Without real figures, quotes or logos, the agent uses clearly fictional ones and marks them as placeholders in the code. Replace them before you present.
+- **It does not draw.** A [Whiteboard](/docs/components/whiteboard) needs a sketch you saved from Excalidraw. The agent can write a very simple scene by hand, or set up a live board for you to draw on, but for anything structured it will reach for a Diagram instead.
+- **It does not see the result unless your agent can.** The skill tells the agent to check each slide in a browser. An agent with no browser tool can only typecheck, so look through the deck yourself.
+- **It does not install a theme without asking.** A theme changes the colours of the whole app, not just the deck.
+- **It does not export.** There is no PDF or PowerPoint output. A deck is a page in your app.
+- **It can be out of date.** The skill describes the components as they were when you installed it. After updating Slide-CN, run the install command again.
+
+## Which agents
+
+The `skills` command installs for the agents you pick. Claude Code reads skills from `.claude/skills/`. Most others, including Codex, Cursor, OpenCode and GitHub Copilot, read them from `.agents/skills/`. The skill is plain Markdown with nothing specific to one agent in it.
+
+It is tested with Claude Code. If it misbehaves in another agent, [open an issue](https://github.com/prithvi-rajan-222/slide-cn/issues).

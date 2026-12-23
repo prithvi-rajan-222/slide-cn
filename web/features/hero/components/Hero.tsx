@@ -17,7 +17,7 @@ export function Hero() {
 	}
 
 	function navigateToDemo() {
-		router.push("/demos/slide-cn-introduction");
+		router.push("/demos/presentations-as-code");
 	}
 
 	function copyInstallCommand() {

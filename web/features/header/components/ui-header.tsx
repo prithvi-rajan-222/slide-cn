@@ -17,7 +17,7 @@ export function UIHeader() {
 		},
 		{
 			label: "Demo",
-			href: "/demos/slide-cn-introduction"
+			href: "/demos"
 		}
 	];
 	const [open, setOpen] = useState(false);

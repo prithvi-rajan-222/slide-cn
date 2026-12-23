@@ -6,7 +6,7 @@ description: The main component to create a slide deck
 ## Overview
 This is the root component of your presentation. It controls which slide is shown. 
 
-The Deck component handles everything from Keyboard navigations and swipe guestures, to animations and more.
+The Deck component handles everything from keyboard navigation and swipe gestures to slide transitions.
 
 The children of this component are the different slides of the presentation.
 
@@ -16,7 +16,7 @@ The children of this component are the different slides of the presentation.
 ## Demo
 <ComponentDemo description="A mini deck with keyboard navigation (use arrow keys or swipe)" className="p-8">
   <div className="relative w-full max-w-4xl h-[500px] bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900 dark:to-slate-950 rounded-lg overflow-hidden border-2 border-slate-300 dark:border-slate-700">
-    <Deck>
+    <Deck keyboard="focus">
       <Slide key={0}>
         <div className="flex items-center justify-center h-full bg-gradient-to-br from-blue-500 to-purple-600 text-white">
           <div className="text-center p-8">
@@ -58,7 +58,135 @@ The children of this component are the different slides of the presentation.
 </Deck>
 ```
 
+## Embedding a deck in a page
+
+By default a deck listens for the arrow keys and Space anywhere on the page, which is what you want when the deck fills the screen. If the deck is one part of a longer page, set `keyboard="focus"` so it only responds after someone clicks or tabs into it, and the rest of the page keeps scrolling normally.
+
+```tsx
+<Deck keyboard="focus" className="h-96">
+	<Slide>...</Slide>
+</Deck>
+```
+
+### Keys the deck leaves alone
+
+Whatever the mode, the deck does not act on a key when:
+
+- the key is pressed in something you type in or adjust: `input`, `textarea`, `select`, `video`, `audio`, a `contenteditable` element, or an element with the role `textbox`, `combobox`, `slider`, `spinbutton`, `listbox`, `menu`, `menubar`, `tablist`, `tree`, `grid` or `radiogroup`
+- Space is pressed on something Space activates: a button, link, `summary`, or an element with the role `button`, `link`, `tab`, `menuitem`, `option`, `checkbox`, `radio` or `switch`. The arrow keys still change slides from there.
+- focus is in a focusable region that scrolls in that direction, for example a long code block you have tabbed into
+- Shift, Ctrl, Alt or Cmd is held
+- another handler has already called `preventDefault()`
+- the key was pressed inside a different deck
+
+## Labels and translation
+
+The deck's own text is set through props:
+
+```tsx
+<Deck
+  aria-label="Quarterly review"
+  slideNavProps={{
+    prevLabel: "Zurück",
+    nextLabel: "Weiter",
+    prevAriaLabel: "Vorherige Folie",
+    nextAriaLabel: "Nächste Folie",
+  }}
+  navigationToastProps={{
+    desktopMessage: "Mit den Pfeiltasten blättern",
+    mobileMessage: "Zum Blättern wischen",
+    dismissLabel: "Hinweis schließen",
+  }}
+>
+  <Slide>...</Slide>
+</Deck>
+```
+
+The previous and next buttons appear when the mouse is near the left or right edge of the deck, or when they have keyboard focus. They never cover slide content, and they are hidden on small screens where you swipe.
+
+## Presenting
+
+A full-screen deck (the default, `keyboard="window"`) has a presenter view, speaker notes and a full-screen key built in. A deck embedded with `keyboard="focus"` has none of these, so several decks on one page do not interfere with each other.
+
+| Key | What it does |
+| --- | --- |
+| Right arrow, Space | Next step, then next slide |
+| Left arrow | Previous step, then previous slide |
+| P | Open the presenter view in a second window |
+| F | Enter or leave full screen |
+
+### Speaker notes and the presenter view
+
+Give a slide its notes with the `notes` prop. They are never drawn on the slide.
+
+```tsx
+<Slide notes="Ask who has shipped a cache that made things worse. Wait for hands.">
+  ...
+</Slide>
+```
+
+Press P and a second window opens with the current slide, the next slide, the notes, a timer and the clock. Put that window on your laptop and the deck on the projector. The two windows follow each other: moving in either one moves both, steps included.
+
+Two things to know:
+
+- The windows are synced by slide and step, not by what happens inside a slide. If you click a button in a live demo on a slide, the other window does not see that click.
+- Notes are read from the `notes` prop of each `<Slide>` you pass to `<Deck>`. If you wrap `Slide` in a component of your own, pass `notes` through to it.
+
+The presenter view is the same page opened with `?presenter`, so you can also open it by hand. Both windows must be in the same browser on the same computer.
+
+### Linking to a slide
+
+Add `hash` and the deck keeps its position in the URL: `#/3` is the third slide and `#/3/2` is its second step. A reload stays on the same slide, and you can send someone a link to it.
+
+```tsx
+<Deck hash>...</Deck>
+```
+
+Use it on one deck per page.
+
 ## Reference
+
+<TypeTable
+  type={{
+    children: {
+      type: "ReactNode",
+      description: "The slides. Each direct child is one slide.",
+    },
+    keyboard: {
+      type: '"window" | "focus" | false',
+      description: "Where the deck listens for arrow keys and Space. Use \"focus\" for a deck embedded in a page, or false to turn keys off.",
+      default: '"window"',
+    },
+    hash: {
+      type: "boolean",
+      description: "Keep the current slide and step in the URL hash, so a slide can be linked to and survives a reload.",
+      default: "false",
+    },
+    showNavigationToast: {
+      type: "boolean",
+      description: "Show the navigation hint when the deck first loads.",
+      default: "true",
+    },
+    navigationToastProps: {
+      type: "{ duration?: number; desktopMessage?: string; mobileMessage?: string; dismissLabel?: string; className?: string }",
+      description: "Options passed to the navigation hint.",
+    },
+    slideNavProps: {
+      type: "{ prevLabel?: ReactNode; nextLabel?: ReactNode; prevAriaLabel?: string; nextAriaLabel?: string }",
+      description: "Text and accessible names of the previous and next buttons.",
+    },
+    "aria-label": {
+      type: "string",
+      description: "Accessible name of the deck, which is exposed as a group.",
+      default: '"Slide deck"',
+    },
+    className: {
+      type: "string",
+      description: "Classes for the deck root, for example a fixed height when embedding.",
+    },
+  }}
+/>
+
 ### useDeck()
 This hook allows you to control the slide navigation. For most use cases it is already taken care of, but if you want a fine grained way of going to the next/previous slide, or jumping to any slide, then you can use this hook.
 
@@ -71,4 +199,15 @@ function handleContactInfoClick() {
 }
 ```
 
-For more info checkout the [useDeck hook](./index.mdx)
+`useDeck()` must be called from a component rendered inside `Deck`. It returns:
+
+| Field | What it is |
+| --- | --- |
+| `index`, `total` | The current slide (from 0) and the number of slides |
+| `step`, `stepCount` | Steps revealed on the current slide, and how many it has. `step` can be larger than `stepCount` just after going back to a slide, so use `Math.min(step, stepCount)` to display it |
+| `next()`, `prev()` | Move one step, or one slide when the steps run out |
+| `goTo(index, step?)` | Jump to a slide, and optionally to a step on it |
+| `setStep(step)` | Jump to a step on the current slide, for example from a button |
+| `static` | `true` when the slide is being drawn as a still (the next-slide preview in the presenter view). A component that animates in should show its final state |
+
+`useOptionalDeck()` is the same but returns `null` outside a deck, for components that also work on an ordinary page.

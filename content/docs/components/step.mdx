@@ -1,0 +1,144 @@
+---
+title: Step
+description: Reveal a slide one piece at a time with the next key.
+---
+
+## Overview
+
+Wrap anything in `Step` to hold it back until you reach it. The deck's next key (right arrow, Space, a swipe, the Next button) reveals the steps on a slide one at a time, in the order they appear, and only then moves to the next slide. The previous key hides them again. If you go back to a slide from the one after it, every step is already showing.
+
+A hidden step keeps its space, so nothing on the slide moves when it appears.
+
+Use `Step` when the order of ideas matters and you want the audience to stay with you. If you only want content hidden until someone clicks it, use [Reveal](/docs/components/reveal).
+
+## Installation
+
+<InstallCommand packageName="step" />
+
+## Demo
+
+<ComponentDemo description="Click the deck, then use the arrow keys" className="p-8">
+  <div className="relative h-96 w-full">
+    <Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+      <Slide>
+        <HeaderWithContent>
+          <HeaderWithContentHeader>Why code-first</HeaderWithContentHeader>
+          <HeaderWithContentContent>
+            <ul className="grid list-disc gap-3 pl-6">
+              <li>Slides live in the repo</li>
+              <Step asChild><li>They are reviewed like any other change</li></Step>
+              <Step asChild><li>They reuse your real components</li></Step>
+              <Step asChild><li>They deploy as a link</li></Step>
+            </ul>
+          </HeaderWithContentContent>
+        </HeaderWithContent>
+      </Slide>
+      <Slide>
+        <TitleSlide>
+          <TitleSlideHeading>Next slide</TitleSlideHeading>
+          <TitleSlideSubHeading>Press left to go back. The list is fully revealed.</TitleSlideSubHeading>
+        </TitleSlide>
+      </Slide>
+    </Deck>
+  </div>
+</ComponentDemo>
+
+## Usage
+
+```tsx
+import { Step } from "@/components/ui/slide-cn/step";
+
+<Slide>
+  <h2>Three reasons</h2>
+  <Step>First reason</Step>
+  <Step>Second reason</Step>
+  <Step>Third reason</Step>
+</Slide>
+```
+
+`Step` renders a `div`. To step an element of your own, such as a list item, pass `asChild` and `Step` adds its behaviour to the child instead of wrapping it:
+
+```tsx
+<ul className="list-disc pl-6">
+  <li>Always visible</li>
+  <Step asChild><li>Revealed first</li></Step>
+  <Step asChild><li>Revealed second</li></Step>
+</ul>
+```
+
+## Composition
+
+A step can hold anything: a `Card`, a `Callout`, a chart, one half of a split.
+
+```tsx
+<HorizontalSplit>
+  <HorizontalSplitLeft>
+    <CodeBlock code={before} language="tsx" />
+  </HorizontalSplitLeft>
+  <HorizontalSplitRight>
+    <Step>
+      <CodeBlock code={after} language="tsx" />
+    </Step>
+  </HorizontalSplitRight>
+</HorizontalSplit>
+```
+
+### Building your own stepped component
+
+`Step` is a thin wrapper around the `useSlideSteps` hook, which is exported from `slide.tsx`. Call it with the number of steps your component needs and it returns how many have been revealed so far.
+
+```tsx
+"use client";
+
+import { useSlideSteps } from "@/components/ui/slide-cn/slide";
+
+function Countdown() {
+  const revealed = useSlideSteps(3); // 0, 1, 2 or 3
+  return <p className="text-8xl font-bold">{3 - revealed}</p>;
+}
+```
+
+Several stepped components on one slide take their turns in the order they appear in the tree: a parent before the stepped content inside it, and siblings top to bottom. Outside a `Slide` the hook returns the full count, so the component renders in its finished state.
+
+## Things to know
+
+- Hidden steps are `inert`: they cannot be focused or clicked, and screen readers skip them.
+- Printing a deck shows every step.
+- With reduced motion turned on, steps appear without the fade.
+- `useDeck().goTo(n)` lands on a slide with no steps revealed.
+
+## Reference
+
+<TypeTable
+  type={{
+    asChild: {
+      type: "boolean",
+      description: "Apply the step to the single child element instead of wrapping it in a div.",
+      default: "false",
+    },
+    className: {
+      type: "string",
+      description: "Classes for the step element.",
+    },
+    children: {
+      type: "ReactNode",
+      description: "The content to reveal.",
+    },
+  }}
+/>
+
+### useSlideSteps(count)
+
+<TypeTable
+  type={{
+    count: {
+      type: "number",
+      description: "How many steps this component claims on the slide.",
+      default: "1",
+    },
+    returns: {
+      type: "number",
+      description: "How many of those steps are revealed, from 0 to count.",
+    },
+  }}
+/>

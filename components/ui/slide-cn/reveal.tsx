@@ -1,110 +1,138 @@
-"use client";
+"use client"
 
-import { motion } from "motion/react";
-import { useState, useRef, useEffect } from "react";
-import { cn } from "@/lib/utils";
+import * as React from "react"
 
+import { cn } from "@/lib/utils"
 
 /**
  * Reveal
  *
- * Progressive disclosure wrapper that reveals its content via a 3D card flip on click.
+ * Hides its children behind a cover until the presenter activates it, then flips
+ * the cover away. One way: once revealed it stays revealed.
  *
- * Responsibilities:
- * - Hides content behind a frosted-glass back face until revealed
- * - Measures content dimensions and flips about the longer axis for a natural look:
- *     - Landscape content (width >= height): flips top-to-bottom (rotateX)
- *     - Portrait content (width < height): flips left-to-right (rotateY)
- * - Tracks dimension changes via ResizeObserver so the axis stays correct on resize
- * - Handles one-way reveal interaction
- * - Works with any child content (text, cards, layouts)
- *
- * Interaction model:
- * - Click to reveal
- * - One-way only (cannot be hidden again)
- * - No hover or keyboard interaction by default
- *
- * Usage:
  * ```tsx
- * <Reveal>
- *   <p>This bullet is revealed on click</p>
+ * <Reveal label="Show the answer">
+ * 	<p>42</p>
  * </Reveal>
  * ```
  *
- * Notes:
- * - Reveal is a presentation affordance, not a security feature
- * - Intended for step-by-step storytelling inside slides
- * - The back face uses backdrop-blur, so it needs a non-transparent background
- *   somewhere in the ancestor tree to look correct
+ * - The cover is a real button: reachable with Tab, activated with Enter or Space
+ * - While hidden, the children are `inert` and out of the accessibility tree
+ * - Flips about the longer axis of the content; fades instead under reduced motion
+ * - Not a security feature: the hidden content is in the DOM
+ *
+ * The flip and the reduced-motion fade are both plain CSS (`motion-reduce:`), so the
+ * server render and the first client render always agree.
  */
 
-
-interface RevealProps {
-	children: React.ReactNode;
-	className?: string;
+type RevealProps = Omit<React.ComponentProps<"div">, "onClick"> & {
+	/** Text on the cover. */
+	label?: React.ReactNode
+	/** Start revealed. */
+	defaultRevealed?: boolean
+	/** Called once, when the content is revealed. */
+	onReveal?: () => void
 }
 
-export function Reveal({ children, className }: RevealProps) {
-	const [isRevealed, setIsRevealed] = useState(false);
-	// "X" = flip top-to-bottom (landscape content, longer horizontal axis)
-	// "Y" = flip left-to-right (portrait content, longer vertical axis)
-	const [axis, setAxis] = useState<"X" | "Y">("X");
-	const contentRef = useRef<HTMLDivElement>(null);
+function Reveal({
+	children,
+	className,
+	style,
+	label = "Click to reveal",
+	defaultRevealed = false,
+	onReveal,
+	...props
+}: RevealProps) {
+	const [revealed, setRevealed] = React.useState(defaultRevealed)
+	// "x" flips top to bottom (wide content), "y" flips left to right (tall content).
+	const [axis, setAxis] = React.useState<"x" | "y">("x")
+	const contentRef = React.useRef<HTMLDivElement>(null)
 
-	useEffect(() => {
-		if (!contentRef.current) return;
-
-		const update = (width: number, height: number) => {
-			setAxis(width >= height ? "X" : "Y");
-		};
-
-		const { width, height } = contentRef.current.getBoundingClientRect();
-		update(width, height);
-
+	// Follow the content's shape while hidden. Once revealed the axis is locked, so a
+	// later resize cannot send the open content tumbling.
+	React.useEffect(() => {
+		const node = contentRef.current
+		if (!node || revealed) return
 		const observer = new ResizeObserver(([entry]) => {
-			const { width, height } = entry.contentRect;
-			update(width, height);
-		});
-		observer.observe(contentRef.current);
-		return () => observer.disconnect();
-	}, []);
+			const { width, height } = entry.contentRect
+			setAxis(width >= height ? "x" : "y")
+		})
+		observer.observe(node)
+		return () => observer.disconnect()
+	}, [revealed])
 
-	const faceTransform = axis === "X" ? "rotateX(180deg)" : "rotateY(180deg)";
-	const animateProps = axis === "X"
-		? { rotateX: isRevealed ? 180 : 0 }
-		: { rotateY: isRevealed ? 180 : 0 };
+	// The cover becomes inert once revealed. If it had focus, hand focus to the
+	// content so it stays inside the slide and the deck keeps receiving arrow keys.
+	const moveFocus = React.useRef(false)
+	React.useEffect(() => {
+		if (revealed && moveFocus.current) {
+			moveFocus.current = false
+			contentRef.current?.focus({ preventScroll: true })
+		}
+	}, [revealed])
+
+	const reveal = (event: React.MouseEvent<HTMLButtonElement>) => {
+		if (revealed) return
+		moveFocus.current = document.activeElement === event.currentTarget
+		setRevealed(true)
+		onReveal?.()
+	}
 
 	return (
 		<div
-			onClick={() => !isRevealed && setIsRevealed(true)}
-			className={cn(!isRevealed && "cursor-pointer", className)}
-			style={{ perspective: "1200px" }}
+			data-slot="reveal"
+			data-state={revealed ? "revealed" : "hidden"}
+			data-axis={axis}
+			className={cn("group/reveal min-w-0", className)}
+			style={{ perspective: "1200px", ...style }}
+			{...props}
 		>
-			<motion.div
-				style={{ transformStyle: "preserve-3d", position: "relative" }}
-				animate={animateProps}
-				transition={{ duration: 0.6, ease: "easeInOut" }}
+			<div
+				data-slot="reveal-flipper"
+				className={cn(
+					"relative h-full transition-transform duration-[600ms] ease-in-out [transform-style:preserve-3d]",
+					"group-data-[state=revealed]/reveal:group-data-[axis=x]/reveal:[transform:rotateX(180deg)]",
+					"group-data-[state=revealed]/reveal:group-data-[axis=y]/reveal:[transform:rotateY(180deg)]",
+					"motion-reduce:[transform:none]! motion-reduce:transition-none"
+				)}
 			>
-				{/* Back face — absolute so it doesn't affect layout height */}
-				<div
-					className="absolute inset-0 rounded-md bg-background/30 backdrop-blur-sm border border-border/40 flex items-center justify-center"
-					style={{ backfaceVisibility: "hidden" }}
+				{/* Cover: absolute against the flipper so the content sets the size */}
+				<button
+					type="button"
+					data-slot="reveal-cover"
+					onClick={reveal}
+					inert={revealed}
+					aria-expanded={revealed}
+					className={cn(
+						"absolute inset-0 flex cursor-pointer items-center justify-center rounded-md border border-dashed border-foreground/20 bg-muted/40 px-4 font-medium text-foreground/70 outline-none backdrop-blur-sm select-none [backface-visibility:hidden]",
+						// The size steps through a CSS variable, so it can be overridden from a parent.
+						"text-[length:var(--reveal-label-size)] [--reveal-label-size:0.875rem] @3xl/slide:[--reveal-label-size:1rem] @5xl/slide:[--reveal-label-size:1.25rem]",
+						"focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+						"motion-reduce:transition-opacity motion-reduce:duration-300 motion-reduce:group-data-[state=revealed]/reveal:opacity-0"
+					)}
 				>
-					<span className="text-foreground/60 text-sm select-none font-medium">
-						Click to reveal
-					</span>
-				</div>
+					{label}
+				</button>
 
-				{/* Front face — in normal flow to set height, starts facing away */}
+				{/* Content: in normal flow, starts facing away */}
 				<div
 					ref={contentRef}
-					className={cn("w-full", !isRevealed && "select-none")}
-					style={{ backfaceVisibility: "hidden", transform: faceTransform }}
+					data-slot="reveal-content"
+					tabIndex={-1}
+					inert={!revealed}
+					className={cn(
+						"h-full w-full outline-none [backface-visibility:hidden]",
+						"group-data-[axis=x]/reveal:[transform:rotateX(180deg)] group-data-[axis=y]/reveal:[transform:rotateY(180deg)]",
+						"motion-reduce:[transform:none]! motion-reduce:transition-opacity motion-reduce:duration-300",
+						"motion-reduce:opacity-0 motion-reduce:group-data-[state=revealed]/reveal:opacity-100"
+					)}
 				>
 					{children}
 				</div>
-			</motion.div>
+			</div>
 		</div>
-	);
+	)
 }
 
+export { Reveal }
+export type { RevealProps }

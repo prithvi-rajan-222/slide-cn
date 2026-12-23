@@ -1,0 +1,235 @@
+---
+title: BrowserFrame
+description: Browser chrome around a screenshot, a live component or a live page.
+---
+
+## Overview
+BrowserFrame puts a browser window around whatever you give it. That can be a screenshot, but the content is ordinary React children, so it can also be the real thing: a working component from your app, or an `<iframe>` of a live page. You can click and type in it during the talk.
+
+Use it when "this is a web page" is part of the point. For a plain picture with a caption, use [SlideImage](/docs/components/slide-image). For a command line session, use [Terminal](/docs/components/terminal).
+
+## Installation
+<InstallCommand packageName="browser-frame" />
+
+## Demo
+<ComponentDemo description="A live form inside the frame. Typing in it does not change the slide." className="p-8 h-96 rounded-lg">
+<Deck keyboard="focus" className="h-96">
+  <Slide>
+    <div className="flex h-full w-full items-center justify-center p-6">
+      <BrowserFrame className="h-full max-w-2xl">
+        <BrowserFrameBar>
+          <BrowserFrameUrl>localhost:3000/waitlist</BrowserFrameUrl>
+        </BrowserFrameBar>
+        <BrowserFrameContent>
+          <div className="flex h-full min-h-fit flex-col items-center justify-center gap-4 p-6 text-center">
+            <div className="text-2xl font-bold">Join the waitlist</div>
+            <input
+              aria-label="Name"
+              placeholder="Type here, spaces and arrows included"
+              className="h-9 w-full max-w-xs rounded-md border bg-background px-3 text-sm"
+            />
+          </div>
+        </BrowserFrameContent>
+      </BrowserFrame>
+    </div>
+  </Slide>
+</Deck>
+</ComponentDemo>
+
+## Usage
+
+```tsx
+import {
+  BrowserFrame,
+  BrowserFrameBar,
+  BrowserFrameContent,
+  BrowserFrameUrl,
+} from "@/components/ui/slide-cn/browser-frame"
+
+<BrowserFrame>
+  <BrowserFrameBar>
+    <BrowserFrameUrl>acme.dev</BrowserFrameUrl>
+  </BrowserFrameBar>
+  <BrowserFrameContent ratio={16 / 9}>
+    <img src="/screenshot.png" alt="The Acme dashboard" />
+  </BrowserFrameContent>
+</BrowserFrame>
+```
+
+An `img`, `video` or `iframe` placed directly inside `BrowserFrameContent` fills the page area without extra classes. With `ratio`, an image is cropped from the top to fit.
+
+<ComponentDemo description="A screenshot at a fixed ratio" className="p-8">
+  <BrowserFrame className="max-w-xl">
+    <BrowserFrameBar>
+      <BrowserFrameUrl>slide-cn.com</BrowserFrameUrl>
+    </BrowserFrameBar>
+    <BrowserFrameContent ratio={1200 / 630}>
+      <img src="/og-image.png" alt="The Slide-CN home page" />
+    </BrowserFrameContent>
+  </BrowserFrame>
+</ComponentDemo>
+
+### A live component
+
+Render your component as the child. It keeps its own state and handles its own events.
+
+```tsx
+<BrowserFrame className="h-full">
+  <BrowserFrameBar>
+    <BrowserFrameUrl>localhost:3000/waitlist</BrowserFrameUrl>
+  </BrowserFrameBar>
+  <BrowserFrameContent>
+    <WaitlistForm />
+  </BrowserFrameContent>
+</BrowserFrame>
+```
+
+The deck leaves the keyboard alone while focus is in an input, a textarea or a select, so typing a space or pressing an arrow key in a form does not change the slide. Space on a focused button presses the button. If the content has its own horizontal drag (a carousel, a canvas), add `data-no-swipe` to it so a touch swipe does not change the slide.
+
+### A live page
+
+```tsx
+<BrowserFrame className="h-full">
+  <BrowserFrameBar>
+    <BrowserFrameUrl>acme.dev/docs</BrowserFrameUrl>
+  </BrowserFrameBar>
+  <BrowserFrameContent>
+    <iframe src="https://acme.dev/docs" title="Acme documentation" />
+  </BrowserFrameContent>
+</BrowserFrame>
+```
+
+Three things to know about iframes:
+
+- An iframe has no height of its own. Give the frame a height (`className="h-full"`) or give the content a `ratio`.
+- Many sites refuse to be embedded (`X-Frame-Options` or a `frame-ancestors` policy). Check the page loads before the talk, and have a screenshot ready if you depend on the venue network.
+- Once you click inside an iframe, key presses and swipes go to that page, not to the deck. Click the slide outside the frame, or use the deck's navigation buttons, to move on.
+
+### Less chrome
+
+The bar and the address are optional parts. Leave out `BrowserFrameUrl` for a bar with only the window dots, or leave out `BrowserFrameBar` for a plain rounded frame.
+
+<ComponentDemo description="Dots only, and no bar" className="p-8">
+  <div className="grid w-full max-w-2xl gap-6 sm:grid-cols-2">
+    <BrowserFrame>
+      <BrowserFrameBar />
+      <BrowserFrameContent className="p-6">A bar with no address.</BrowserFrameContent>
+    </BrowserFrame>
+    <BrowserFrame>
+      <BrowserFrameContent className="p-6">No bar at all.</BrowserFrameContent>
+    </BrowserFrame>
+  </div>
+</ComponentDemo>
+
+An icon can sit before the address. A long address is cut at the end, so the domain always stays visible.
+
+```tsx
+import { Lock } from "lucide-react"
+
+<BrowserFrameUrl>
+  <Lock aria-hidden />
+  acme.dev
+</BrowserFrameUrl>
+```
+
+When the end of the address is the point (a path or a query string), set `truncate="start"`. The start is cut instead and the tail stays. An icon still sits in front. Write the address as plain text for this: only text children are cut, and an element such as a `span` is kept whole like an icon.
+
+```tsx
+<BrowserFrameUrl truncate="start">
+  shop.acme.dev/search/results/everything?category=shoes&size=42&sort=price
+</BrowserFrameUrl>
+```
+
+## Composition
+
+The frame is as wide as its parent and never taller than it (`max-h-full`). There are two ways to size the page area:
+
+- **Fill the space.** Put `className="h-full"` on `BrowserFrame`. The content takes the height that is left under the bar and scrolls if its children are taller.
+- **Fixed shape.** Pass `ratio` to `BrowserFrameContent`. The frame is then as tall as its width requires. If the parent is too short, the frame shrinks to fit and the ratio gives way.
+
+Use one or the other. If you set both, `ratio` wins and the frame's own height is ignored.
+
+Under a slide header:
+
+```tsx
+<Slide>
+  <HeaderWithContent>
+    <HeaderWithContentHeader>This is not a screenshot</HeaderWithContentHeader>
+    <HeaderWithContentContent className="min-h-0">
+      <BrowserFrame className="h-full">
+        <BrowserFrameBar>
+          <BrowserFrameUrl>localhost:3000</BrowserFrameUrl>
+        </BrowserFrameBar>
+        <BrowserFrameContent>
+          <iframe src="/docs" title="Documentation" />
+        </BrowserFrameContent>
+      </BrowserFrame>
+    </HeaderWithContentContent>
+  </HeaderWithContent>
+</Slide>
+```
+
+In one side of a split:
+
+```tsx
+<Slide>
+  <HorizontalSplit ratio={0.35} className="gap-8 p-8">
+    <HorizontalSplitLeft className="flex flex-col justify-center">
+      <h2 className="text-4xl font-bold">The real docs, live</h2>
+    </HorizontalSplitLeft>
+    <HorizontalSplitRight className="min-h-80 min-w-0">
+      <BrowserFrame className="h-full">
+        <BrowserFrameBar>
+          <BrowserFrameUrl>acme.dev/docs</BrowserFrameUrl>
+        </BrowserFrameBar>
+        <BrowserFrameContent>
+          <iframe src="/docs" title="Documentation" />
+        </BrowserFrameContent>
+      </BrowserFrame>
+    </HorizontalSplitRight>
+  </HorizontalSplit>
+</Slide>
+```
+
+## Reference
+
+### BrowserFrame
+
+The window. Takes any `div` props. Use `className` for size, for example `h-full` or `max-w-4xl`.
+
+### BrowserFrameBar
+
+The top bar with the window dots. Takes any `div` props. Children are placed after the dots.
+
+### BrowserFrameUrl
+
+The address field, centred in the bar. Takes any `div` props. It is display only, not an input.
+
+<TypeTable
+  type={{
+    truncate: {
+      type: '"end" | "start"',
+      description: 'Which end of an address that does not fit is cut. "end" keeps the domain. "start" keeps the tail, such as the query string.',
+      default: '"end"'
+    }
+  }}
+/>
+
+### BrowserFrameContent
+
+<TypeTable
+  type={{
+    ratio: {
+      type: "number",
+      description: "Width divided by height of the page area, for example 16 / 9. Without it the content takes the height that is left. Takes priority over a height set on BrowserFrame.",
+    },
+    className: {
+      type: "string",
+      description: "Additional CSS classes for the page area, for example padding or a background.",
+    },
+    children: {
+      type: "ReactNode",
+      description: "An image, a video, an iframe or any React content.",
+    }
+  }}
+/>

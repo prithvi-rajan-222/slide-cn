@@ -1,51 +1,98 @@
 ---
 title: Horizontal Split
-description: A component to split your content horizontally
+description: Two panes side by side, with an adjustable ratio.
 ---
 
 ## Overview
-Use this component within a slide to split any content horizontally.
+
+`HorizontalSplit` divides its area into a left and a right pane. Use it for text next to an image, a claim next to its evidence, or code next to its explanation.
+
+On a narrow slide (under 36rem wide, which covers phones) the panes stack, left on top.
 
 ## Installation
+
 <InstallCommand packageName="horizontal-split" />
 
 ## Demo
-<ComponentDemo description="Split content horizontally with a customizable ratio">
-  <HorizontalSplit ratio={0.4} className="h-96 rounded-lg overflow-hidden">
-    <HorizontalSplit.Left className="bg-gradient-to-br from-purple-50 to-pink-100 dark:from-purple-950 dark:to-pink-950 flex items-center justify-center p-8">
-      <div className="text-center">
-        <h3 className="text-2xl font-bold mb-2">Left Side (40%)</h3>
-        <p className="text-muted-foreground">This side takes up 40% of the space</p>
-      </div>
-    </HorizontalSplit.Left>
-    <HorizontalSplit.Right className="bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-950 dark:to-emerald-950 flex items-center justify-center p-8">
-      <div className="text-center">
-        <h3 className="text-2xl font-bold mb-2">Right Side (60%)</h3>
-        <p className="text-muted-foreground">This side takes up the remaining 60%</p>
-      </div>
-    </HorizontalSplit.Right>
-  </HorizontalSplit>
+
+<ComponentDemo description="A 40 / 60 split" className="h-96 overflow-hidden rounded-lg">
+<Deck keyboard="focus" className="h-96" showNavigationToast={false}>
+  <Slide>
+    <HorizontalSplit ratio={0.4}>
+      <HorizontalSplitLeft className="flex flex-col items-center justify-center gap-2 bg-muted p-8 text-center">
+        <h3 className="text-2xl font-bold">Left, 40%</h3>
+        <p className="text-muted-foreground">ratio is the left pane's share</p>
+      </HorizontalSplitLeft>
+      <HorizontalSplitRight className="flex flex-col items-center justify-center gap-2 p-8 text-center">
+        <h3 className="text-2xl font-bold">Right, 60%</h3>
+        <p className="text-muted-foreground">The right pane takes the rest</p>
+      </HorizontalSplitRight>
+    </HorizontalSplit>
+  </Slide>
+</Deck>
 </ComponentDemo>
 
 ## Usage
+
 ```tsx
-<HorizontalSplit ratio=0.4 >
-	<HorizontalSplit.Left>
-		<div className="w-full h-full" >This content will only take up 40% of the horizontal space available</div>
-	</HorizontalSplit.Left>
-	<HorizontalSplit.Right>
-		<div className="w-full h-full" >The right half will take up the remaining space.</div>
-	</HorizontalSplit.Right>
+import {
+  HorizontalSplit,
+  HorizontalSplitLeft,
+  HorizontalSplitRight,
+} from "@/components/ui/slide-cn/horizontal-split"
+
+<Slide>
+  <HorizontalSplit ratio={0.4}>
+    <HorizontalSplitLeft>Takes 40% of the width</HorizontalSplitLeft>
+    <HorizontalSplitRight>Takes the remaining 60%</HorizontalSplitRight>
+  </HorizontalSplit>
+</Slide>
+```
+
+## Composition
+
+The panes are empty boxes that fill their half. They add no padding and do not centre anything, so say what you want with classes:
+
+```tsx
+<HorizontalSplit ratio={0.45} className="gap-8 p-8">
+  <HorizontalSplitLeft className="flex flex-col justify-center gap-4">
+    <h2 className="text-4xl font-bold">Ship faster</h2>
+    <p className="text-xl text-muted-foreground">Every slide is a component.</p>
+  </HorizontalSplitLeft>
+  <HorizontalSplitRight className="flex items-center">
+    <CodeBlock code={code} language="tsx" />
+  </HorizontalSplitRight>
 </HorizontalSplit>
 ```
 
+`gap-*` on the split is safe: the columns are sized as fractions, so a gap does not cause overflow.
+
+Splits nest. Put a [Vertical Split](./vertical-split) in a pane for a three-area layout, or put a split inside [Header with Content](./header-with-content) to keep the slide heading.
+
+`HorizontalSplit.Left` and `HorizontalSplit.Right` still work as aliases for decks written against the older API.
+
 ## Reference
+
+### HorizontalSplit
+
 <TypeTable
-	type={{
-		ratio: {
-			type: "number",
-			description: "The ratio in which you want the container to be split. The left half will have a weightage of 'ratio' and the right half will have a weight of '1 - ratio'. The maximum value of ratio is 0.8, and the minimum value is 0.2. You can change this directly in the component if you want",
-			default: 0.5
-		},
-	}}
+  type={{
+    ratio: {
+      type: "number",
+      description: "The left pane's share of the width, from 0.2 to 0.8. Values outside that range are clamped.",
+      default: "0.5"
+    },
+    className: {
+      type: "string",
+      description: "Classes for the grid root, for example gap and padding.",
+    },
+    "...props": {
+      type: 'React.ComponentProps<"div">',
+      description: "Any other div prop is passed to the root.",
+    }
+  }}
 />
+
+### HorizontalSplitLeft, HorizontalSplitRight
+
+Both render a `div` and accept every `div` prop, including `className`.

@@ -1,4 +1,3 @@
-
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { AlertCircle, AlertTriangle, CheckCircle, Info } from "lucide-react"
@@ -8,35 +7,45 @@ import { cn } from "@/lib/utils"
 /**
  * Callout
  *
- * Semantic container for highlighting contextual information within content. It is not an alert, it is more like a card. It does not popup or dismiss or anything. It is static
+ * A static, highlighted box for a note, tip, warning or error. It is not an alert:
+ * it does not pop up, announce itself or dismiss.
  *
- * Responsibilities:
- * - Visually distinguish important messages (info, success, warning, error)
- * - Provide consistent iconography and styling across variants
- * - Render arbitrary child content (text, lists, inline elements)
- *
- * Usage:
  * ```tsx
- * <Callout variant="warning" title="Heads up">
- *   This action cannot be undone.
+ * <Callout variant="warning">
+ * 	<CalloutTitle>Heads up</CalloutTitle>
+ * 	<CalloutDescription>This action cannot be undone.</CalloutDescription>
  * </Callout>
- * ```
  *
- * Notes:
- * - Intended for emphasis and guidance, not alerts or dialogs
- * - Styling is opinionated and theme-aware (light / dark)
- * - Does not manage visibility, dismissal, or state
+ * // Shorthand
+ * <Callout variant="warning" title="Heads up">This action cannot be undone.</Callout>
+ * ```
  */
 
+// The status colours are a hue mixed into `--foreground` and `--background`, not a
+// light and dark pair. They follow whichever tokens are in scope, so a light deck on
+// a dark page (or the reverse) is coloured by the deck, never by the page. The hue is
+// far more saturated than any screen can show: only a third of it reaches the text.
+const calloutStatus =
+	"border-[color-mix(in_oklab,var(--callout-hue)_45%,transparent)] bg-[color-mix(in_oklab,var(--callout-hue)_14%,var(--background))] text-[color-mix(in_oklab,var(--callout-hue)_32%,var(--foreground))]"
+
 const calloutVariants = cva(
-	"w-full rounded-lg border p-4 flex items-start gap-4",
+	[
+		"grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-[0.75em] rounded-lg border p-[1em]",
+		// The size steps through a CSS variable, so a plain className such as "text-sm" still wins.
+		"text-[length:var(--callout-size)] leading-relaxed",
+		"[--callout-size:1rem] @3xl/slide:[--callout-size:1.125rem] @5xl/slide:[--callout-size:1.5rem]",
+		"[&>svg]:mt-[0.2em] [&>svg]:size-[1.25em] [&>svg]:shrink-0",
+	],
 	{
 		variants: {
 			variant: {
-				info: "border-blue-500/25 bg-blue-500/10 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/50 dark:text-blue-200",
-				success: "border-green-500/25 bg-green-500/10 text-green-900 dark:border-green-900/50 dark:bg-green-950/50 dark:text-green-200",
-				warning: "border-yellow-500/25 bg-yellow-500/10 text-yellow-900 dark:border-yellow-900/50 dark:bg-yellow-950/50 dark:text-yellow-200",
-				error: "border-red-500/25 bg-red-500/10 text-red-900 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-200",
+				info: "border-primary/20 bg-primary/5 text-foreground [&>svg]:text-primary",
+				// Theme tokens have no success or warning, and `destructive` text on a tinted
+				// box is unreadable in themes whose background is already red. So each of
+				// these sets one hue, and `calloutStatus` mixes it into the tokens in scope.
+				success: `${calloutStatus} [--callout-hue:oklch(0.78_0.3_150)]`,
+				warning: `${calloutStatus} [--callout-hue:oklch(0.82_0.25_85)]`,
+				error: `${calloutStatus} [--callout-hue:oklch(0.82_0.3_25)]`,
 			},
 		},
 		defaultVariants: {
@@ -45,40 +54,73 @@ const calloutVariants = cva(
 	}
 )
 
-const icons = {
+const calloutIcons = {
 	info: Info,
 	success: CheckCircle,
 	warning: AlertTriangle,
 	error: AlertCircle,
 }
 
-export interface CalloutProps
-	extends React.HTMLAttributes<HTMLDivElement>,
-	VariantProps<typeof calloutVariants> {
-	title?: string
-}
+type CalloutProps = Omit<React.ComponentProps<"div">, "title"> &
+	VariantProps<typeof calloutVariants> & {
+		/** Shorthand for a `<CalloutTitle>` rendered above the children. */
+		title?: React.ReactNode
+		/** Replaces the variant's icon. Pass `null` to render no icon. */
+		icon?: React.ReactNode
+	}
 
-export function Callout({
+function Callout({
 	className,
-	variant = "info",
+	variant,
 	title,
+	icon,
 	children,
 	...props
 }: CalloutProps) {
-	const Icon = icons[variant || "info"]
+	const resolved = variant ?? "info"
+	const Icon = calloutIcons[resolved]
 
 	return (
 		<div
-			className={cn(calloutVariants({ variant }), className)}
+			data-slot="callout"
+			data-variant={resolved}
+			role="note"
+			className={cn(
+				calloutVariants({ variant: resolved }),
+				icon === null && "grid-cols-1",
+				className
+			)}
 			{...props}
 		>
-			<Icon className="h-5 w-5 shrink-0 mt-0.5" />
-			<div className="grid gap-1">
-				{title && <h5 className="font-medium leading-none tracking-tight">{title}</h5>}
-				<div className="text-sm opacity-90 [&_p]:leading-relaxed">
-					{children}
-				</div>
+			{icon === undefined ? <Icon aria-hidden /> : icon}
+			{/* One block wrapper, so text mixed with inline elements flows as a sentence */}
+			<div data-slot="callout-content" className="min-w-0">
+				{title != null && title !== false && <CalloutTitle>{title}</CalloutTitle>}
+				{children}
 			</div>
 		</div>
 	)
 }
+
+function CalloutTitle({ className, ...props }: React.ComponentProps<"div">) {
+	return (
+		<div
+			data-slot="callout-title"
+			className={cn("mb-[0.25em] leading-snug font-semibold tracking-tight last:mb-0", className)}
+			{...props}
+		/>
+	)
+}
+
+function CalloutDescription({ className, ...props }: React.ComponentProps<"div">) {
+	return (
+		<div
+			data-slot="callout-description"
+			className={cn("opacity-90 [&_p]:leading-relaxed", className)}
+			{...props}
+		/>
+	)
+}
+
+export { Callout, CalloutTitle, CalloutDescription, calloutVariants }
+export type { CalloutProps }

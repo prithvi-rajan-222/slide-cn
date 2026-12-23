@@ -3,7 +3,7 @@ import Link from "next/link";
 const links = [
 	{ label: "Docs", href: "/docs" },
 	{ label: "GitHub", href: "https://github.com/prithvi-rajan-222/slide-cn" },
-	{ label: "Demo", href: "/demos/slide-cn-introduction" },
+	{ label: "Demos", href: "/demos" },
 ];
 
 export function Footer() {
