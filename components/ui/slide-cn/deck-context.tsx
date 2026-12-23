@@ -21,7 +21,7 @@ const noop = () => {};
 
 /**
  * A deck state that shows one slide at one step and ignores navigation. Used to draw a
- * slide that is not the live one: the "next slide" preview and the pages of a printout.
+ * slide that is not the live one: the "next slide" preview in the presenter view.
  */
 export function frozenDeck(deck: DeckState, index: number, step: number): DeckState {
 	return {

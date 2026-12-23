@@ -3,9 +3,8 @@ import { useDeckController } from "@/components/ui/slide-cn/use-deck-controller"
 import { useKeyboardNavigation } from "@/components/ui/slide-cn/use-keyboard-navigation";
 import { NavigationToast, type NavigationToastProps } from "@/components/ui/slide-cn/navigation-toast";
 import React from "react";
-import { flushSync } from "react-dom";
 import { DeckContext, useDeck, useOptionalDeck } from "@/components/ui/slide-cn/deck-context";
-import { PresenterView, PrintView } from "@/components/ui/slide-cn/deck-views";
+import { PresenterView } from "@/components/ui/slide-cn/deck-views";
 import { AnimatePresence } from "motion/react";
 import { SlideNav, type SlideNavProps } from "@/components/ui/slide-cn/slide-nav";
 import { cn } from "@/lib/utils";
@@ -48,14 +47,13 @@ import { cn } from "@/lib/utils";
  * - Presenter view: press P. A second window opens with the current slide, the next
  *   one, the notes you gave `<Slide notes>` and a timer. The two windows stay in step.
  * - Full screen: press F.
- * - PDF: open the page with `?print`, or print it. Every slide becomes one page.
  * - `hash`: keeps the slide in the URL (`#/3`, or `#/3/2` for a step) so a slide can
  *   be linked to and survives a reload.
  */
 
 
 
-type Mode = "deck" | "presenter" | "print";
+type Mode = "deck" | "presenter";
 
 const subscribeToUrl = (onChange: () => void) => {
 	window.addEventListener("popstate", onChange);
@@ -63,7 +61,7 @@ const subscribeToUrl = (onChange: () => void) => {
 };
 const modeFromUrl = (): Mode => {
 	const params = new URLSearchParams(window.location.search);
-	return params.has("presenter") ? "presenter" : params.has("print") ? "print" : "deck";
+	return params.has("presenter") ? "presenter" : "deck";
 };
 const serverMode = (): Mode => "deck";
 
@@ -105,24 +103,10 @@ export function Deck({ children, className, showNavigationToast = true, navigati
 			root.focus({ preventScroll: true });
 		}
 	}, [deck.index]);
-	// Presenter view, printing and shortcuts belong to the deck that owns the page.
+	// The presenter view and shortcuts belong to the deck that owns the page.
 	const primary = keyboard === "window";
 	const urlMode = React.useSyncExternalStore(subscribeToUrl, modeFromUrl, serverMode);
-	const [printing, setPrinting] = React.useState(false);
-	const mode: Mode = !primary ? "deck" : printing ? "print" : urlMode;
-
-	React.useEffect(() => {
-		if (!primary) return;
-		// The print dialog takes its snapshot as soon as this handler returns.
-		const before = () => flushSync(() => setPrinting(true));
-		const after = () => setPrinting(false);
-		window.addEventListener("beforeprint", before);
-		window.addEventListener("afterprint", after);
-		return () => {
-			window.removeEventListener("beforeprint", before);
-			window.removeEventListener("afterprint", after);
-		};
-	}, [primary]);
+	const mode: Mode = primary ? urlMode : "deck";
 
 	// Slide in the URL hash: "#/3" is the third slide, "#/3/2" its second step.
 	const { goTo, index, step: rawStep, stepCount } = deck;
@@ -236,18 +220,14 @@ export function Deck({ children, className, showNavigationToast = true, navigati
 				}}
 				data-mode={mode === "deck" ? undefined : mode}
 				className={cn(
-					mode === "print"
-						? "relative"
-						: "absolute inset-0 overflow-hidden touch-pan-y md:touch-none h-screen",
+					"absolute inset-0 overflow-hidden touch-pan-y md:touch-none h-screen",
 					"outline-none",
 					keyboard === "focus" && "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
 					className
 				)}
 			>
 
-				{mode === "print" ? (
-					<PrintView slides={slides} deck={deck} rootRef={rootRef} />
-				) : mode === "presenter" ? (
+				{mode === "presenter" ? (
 					<PresenterView slides={slides} deck={deck} />
 				) : (
 					<>

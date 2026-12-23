@@ -3,9 +3,8 @@ import * as React from "react";
 import { DeckContext, frozenDeck, type DeckState } from "@/components/ui/slide-cn/deck-context";
 import { cn } from "@/lib/utils";
 
-/** The size a slide is drawn at in previews and printouts, before scaling. */
+/** The size a slide is drawn at in previews, before scaling. */
 const PAGE = { width: 1280, height: 720 };
-const ALL_STEPS = Number.MAX_SAFE_INTEGER;
 
 type SlideElement = React.ReactElement<{ notes?: React.ReactNode }>;
 
@@ -157,57 +156,6 @@ export function PresenterView({ slides, deck }: { slides: React.ReactNode[]; dec
 					</div>
 				</section>
 			</div>
-		</div>
-	);
-}
-
-/**
- * PrintView
- *
- * Every slide as its own 1280 x 720 page with all steps revealed. Rendered by `Deck`
- * when the page is opened with `?print` or sent to the printer, so "Save as PDF" in the
- * browser's print dialog gives one page per slide.
- */
-export function PrintView({ slides, deck, rootRef }: { slides: React.ReactNode[]; deck: DeckState; rootRef: React.RefObject<HTMLElement | null> }) {
-	// The deck usually sits in a fixed, clipped wrapper. Pages have to flow down the
-	// document instead, so release every ancestor and hide what is beside them.
-	React.useLayoutEffect(() => {
-		const marked: Element[] = [];
-		for (let el = rootRef.current?.parentElement; el && el !== document.documentElement; el = el.parentElement) {
-			el.setAttribute("data-deck-print-path", "");
-			marked.push(el);
-		}
-		return () => marked.forEach((el) => el.removeAttribute("data-deck-print-path"));
-	}, [rootRef]);
-
-	const pages = React.useMemo(
-		() => slides.map((_, index) => frozenDeck(deck, index, ALL_STEPS)),
-		[slides, deck],
-	);
-
-	return (
-		<div data-slot="deck-print" className="flex flex-col items-center gap-6 py-6 print:block print:gap-0 print:py-0">
-			<style>{`
-@page { size: ${PAGE.width}px ${PAGE.height}px; margin: 0; }
-[data-deck-print-path] { position: static !important; display: block !important; height: auto !important; min-height: 0 !important; max-height: none !important; width: auto !important; overflow: visible !important; transform: none !important; }
-[data-deck-print-path] > :not([data-deck-print-path]):not([data-slot="deck"]) { display: none !important; }
-html:has([data-slot="deck-print"]), html:has([data-slot="deck-print"]) body { height: auto !important; overflow: visible !important; }
-@media print { html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-`}</style>
-			<p className="max-w-xl text-center text-sm text-muted-foreground print:hidden">
-				{slides.length} pages, one per slide, with every step shown. Print this page and choose “Save as PDF”.
-			</p>
-			{slides.map((slide, index) => (
-				<DeckContext.Provider key={index} value={pages[index]}>
-					<div
-						data-slot="deck-print-page"
-						className="relative shrink-0 overflow-hidden border bg-background text-foreground print:border-0"
-						style={{ ...PAGE, breakAfter: index === slides.length - 1 ? "auto" : "page", breakInside: "avoid" }}
-					>
-						{slide}
-					</div>
-				</DeckContext.Provider>
-			))}
 		</div>
 	);
 }

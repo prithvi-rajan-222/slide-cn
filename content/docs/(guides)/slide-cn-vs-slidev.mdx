@@ -5,7 +5,7 @@ description: An honest comparison of Slide-CN and Slidev for developer presentat
 
 Slidev and Slide-CN both let you write a presentation as code and keep it in Git. They start from different places. Slidev is a presentation app you write Markdown for. Slide-CN is a set of React components you add to an app you already have.
 
-Slidev is the more complete presentation tool. Both have a presenter view, speaker notes and PDF output, but Slidev's are older and do more. If you are choosing between the two for a conference talk next week, read that section first.
+Slidev is the more complete presentation tool. Both have a presenter view and speaker notes, but Slidev's are older and do more, and only Slidev exports to PDF. If you are choosing between the two for a conference talk next week, read that section first.
 
 ## Slidev vs Slide-CN at a glance
 
@@ -18,7 +18,7 @@ Slidev is the more complete presentation tool. Both have a presenter view, speak
 | Step-by-step reveals | Yes | Yes |
 | Presenter view | Yes | Yes, basic |
 | Speaker notes | Yes, in the Markdown | Yes, a prop on the slide |
-| PDF export | Yes, from the command line, plus PPTX and PNG | Yes, through the browser's print dialog |
+| PDF export | Yes, plus PPTX and PNG | No |
 | Ecosystem | Many community themes and addons | A small set of components, plus anything in your React app |
 
 ## Authoring: Markdown vs React components
@@ -116,15 +116,15 @@ Slide-CN's content components are built for slides that would otherwise be scree
 
 ## Presenter view, speaker notes and PDF export
 
-Both tools have all three. Slidev's versions do more.
+Both tools have a presenter view and speaker notes. Only Slidev exports.
 
 - **Presenter view.** Both open a second window for the speaker with the current slide, the next slide, the notes and a timer, and keep it in step with the audience window. In Slide-CN you press P. Its two windows are synced by slide and step only, and both must be in the same browser on the same computer. Slidev also has drawing and annotation on slides, and recording with a camera view.
 - **Speaker notes.** Slidev reads them from a comment at the end of each slide in the Markdown. In Slide-CN they are the `notes` prop of a slide.
-- **PDF export.** Slidev exports from the command line to PDF, PPTX or PNG, which you can run in CI. Slide-CN lays the deck out as one page per slide when you open it with `?print`, and you save the PDF from the browser's print dialog. There is no command for it and no PPTX or PNG output.
+- **PDF export.** Slidev exports to PDF, PPTX or PNG, which is what you need when an organiser or an investor asks for "the slides". Slide-CN does not export. You share a deck as a URL.
 
 Slide-CN can also keep the current slide in the URL, so you can link someone to slide twelve. See [presenting](/docs/components/deck#presenting).
 
-If you need export in a build pipeline, a PowerPoint file, or drawing over slides, use Slidev.
+If you need a PDF or PowerPoint file, or drawing over slides, use Slidev.
 
 ## Ecosystem and maturity
 
@@ -135,7 +135,7 @@ What Slide-CN has in its favour here is that it does not need its own ecosystem 
 ## When to choose Slidev
 
 - The talk is mostly text, bullets and code.
-- You need export from the command line, a PowerPoint file, recording, or drawing over slides.
+- You need a PDF or PowerPoint file, recording, or drawing over slides.
 - You want to pick a theme and start writing.
 - Your components are in Vue.
 - You want a standalone deck that is not tied to an app.
@@ -146,7 +146,7 @@ What Slide-CN has in its favour here is that it does not need its own ecosystem 
 - The slides need real React components: a live product demo, your own charts, your own design system.
 - The deck is something people open at a URL, or a deck [embedded in a docs or marketing page](/docs/components/deck).
 - You want a coding agent to [write and revise the deck](/docs/build-a-presentation-with-claude-code) as ordinary TSX files.
-- A presenter view with notes and a PDF saved from the browser are enough for how you present.
+- A presenter view with notes is enough for how you present, and nobody will ask you for a PDF.
 
 ## Try both before you decide
 

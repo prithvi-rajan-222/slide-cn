@@ -20,7 +20,7 @@ import { useOptionalDeck } from "@/components/ui/slide-cn/deck"
  * - Steps that have not run yet are invisible but keep their space, so the
  *   window does not grow or jump while it plays.
  * - `animate={false}`, `prefers-reduced-motion`, printing and a slide drawn as a
- *   still by the deck (print view, presenter preview) all render the finished
+ *   still by the deck (the presenter's next-slide preview) all render the finished
  *   session straight away.
  *
  * Usage:
@@ -243,7 +243,7 @@ function Terminal({
 	...props
 }: TerminalProps) {
 	const prefersStatic = usePrefersStatic()
-	// A slide drawn as a still (a printed page, the presenter's next-slide preview)
+	// A slide drawn as a still (the presenter's next-slide preview)
 	// shows the finished session.
 	const still = useOptionalDeck()?.static === true
 	const animated = animate && !prefersStatic && !still

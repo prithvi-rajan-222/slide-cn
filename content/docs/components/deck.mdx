@@ -106,7 +106,7 @@ The previous and next buttons appear when the mouse is near the left or right ed
 
 ## Presenting
 
-A full-screen deck (the default, `keyboard="window"`) has a presenter view, speaker notes, a full-screen key and PDF output built in. A deck embedded with `keyboard="focus"` has none of these, so several decks on one page do not interfere with each other.
+A full-screen deck (the default, `keyboard="window"`) has a presenter view, speaker notes and a full-screen key built in. A deck embedded with `keyboard="focus"` has none of these, so several decks on one page do not interfere with each other.
 
 | Key | What it does |
 | --- | --- |
@@ -143,12 +143,6 @@ Add `hash` and the deck keeps its position in the URL: `#/3` is the third slide 
 ```
 
 Use it on one deck per page.
-
-### Export to PDF
-
-Open the deck with `?print` at the end of the URL. Every slide is laid out as one 16:9 page with all of its steps revealed. Then print the page and choose "Save as PDF". Printing the deck directly (Ctrl or Cmd + P) gives the same pages, but opening `?print` first gives charts, diagrams and whiteboards time to load.
-
-A PDF is a picture of each slide: live components show the state they start in, and animations are captured wherever they happen to be.
 
 ## Reference
 
@@ -214,6 +208,6 @@ function handleContactInfoClick() {
 | `next()`, `prev()` | Move one step, or one slide when the steps run out |
 | `goTo(index, step?)` | Jump to a slide, and optionally to a step on it |
 | `setStep(step)` | Jump to a step on the current slide, for example from a button |
-| `static` | `true` when the slide is being drawn as a still (a PDF page or the next-slide preview). A component that animates in should show its final state |
+| `static` | `true` when the slide is being drawn as a still (the next-slide preview in the presenter view). A component that animates in should show its final state |
 
 `useOptionalDeck()` is the same but returns `null` outside a deck, for components that also work on an ordinary page.

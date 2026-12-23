@@ -181,7 +181,7 @@ function StatNumber({
 	const tickerRef = React.useRef<HTMLSpanElement>(null);
 	const inView = useInView(finalRef, { once: true });
 	const reduceMotion = useReducedMotion();
-	// A slide drawn as a still (a printed page, the presenter's next-slide preview)
+	// A slide drawn as a still (the presenter's next-slide preview)
 	// shows the final value: nothing there waits to be scrolled into view.
 	const still = useOptionalDeck()?.static === true;
 	// What the ticker last showed, so a changed value counts on from there and a live

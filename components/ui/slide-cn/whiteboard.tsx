@@ -483,7 +483,7 @@ function Whiteboard({
 	const apiRef = React.useRef<ExcalidrawApi | null>(null);
 	const probeRef = React.useRef<HTMLSpanElement>(null);
 	const theme = useScheme(probeRef, themeProp);
-	// A slide drawn as a still (a printed page, the presenter's next-slide preview) gets
+	// A slide drawn as a still (the presenter's next-slide preview) gets
 	// a picture of the board, with what was drawn on it so far, and no editor.
 	const still = useOptionalDeck()?.static === true;
 	const editing = live && !still;
